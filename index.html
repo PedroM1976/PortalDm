@@ -12651,8 +12651,8 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     {id:'gestao-shared',name:'Utilização da Gestão Comercial',icon:'📊',desc:'Consultar sessões, ações e abas utilizadas na Gestão Comercial.',type:'admin-tools'},
     {id:'sales-form',name:'Formulário de Vendas',icon:'🧾',desc:'Introduzir, consultar e corrigir registos de vendas.',published:['formulario-vendas.html','DMFormulario/index.html','DmFormulario/DMFormulario/index.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DmFormulario/DMFormulario/index.html'},
     {id:'crm-clients',name:'CRM Clientes',icon:'👥',desc:'Gerir as fichas e os dados dos clientes no CRM.',published:['crm-clientes.html','DmCRMClientes/index.html','DMCRMClientes/index.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DmCRMClientes/index.html'},
-    {id:'client-groups',name:'Grupos de Clientes',icon:'🏷️',desc:'Importar e trabalhar a atribuição de grupos e dados de clientes.',published:['grupos-clientes.html','clientes_excel_supabase.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/Importa%C3%A7ao%20clientes/clientes_excel_supabase.html'},
-    {id:'client-list',name:'Listagem de Clientes',icon:'📋',desc:'Consultar a listagem geral de clientes e respetivos dados.',published:['listagem-clientes.html','DMListagemClientes/index.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DMListagemClientes/index.html'},
+    {id:'client-groups',name:'Grupos de Clientes',icon:'🏷️',desc:'Importar e trabalhar a atribuição de grupos e dados de clientes.',file:'grupos-clientes.html',published:['clientes_excel_supabase.html']},
+    {id:'client-list',name:'Listagem de Clientes',icon:'📋',desc:'Consultar a listagem geral de clientes e respetivos dados.',file:'listagem-clientes.html',published:['DMListagemClientes/index.html']},
     {id:'purchase-import',name:'Importação de Compras',icon:'📥',desc:'Carregar e validar compras de ficheiros Excel no Supabase.',published:['importador_compras_excel_supabase.html','importacao-compras.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/importa%C3%A7ao%20de%20fatura/importador_compras_excel_supabase.html'}
   ];
   let active=null,dbRows=[],dbEditing=null,dbReady=false,imgReady=false,imgClient=null,imgClients=[];
@@ -12731,10 +12731,13 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
   let moduleLookup=0;
   function moduleAddress(value){
     try{
-      const path=new URL(String(value||'').trim(),location.href);
-      if(!['https:','http:'].includes(path.protocol)||path.username||path.password)return null;
+      const raw=String(value||'').trim();
+      if(!raw)return null;
+      const path=new URL(raw,location.href);
       const portal=new URL(location.href),folder=new URL('.',portal),index=new URL('index.html',folder);
-      if(path.origin===portal.origin&&[portal.pathname,folder.pathname,index.pathname].includes(path.pathname))return null;
+      const local=portal.protocol==='file:'&&path.protocol==='file:'&&path.host===portal.host&&path.pathname.startsWith(folder.pathname);
+      if((!local&&!['https:','http:'].includes(path.protocol))||path.username||path.password)return null;
+      if((local||path.origin===portal.origin)&&[portal.pathname,folder.pathname,index.pathname].includes(path.pathname))return null;
       return path;
     }catch(_){return null}
   }
@@ -12779,7 +12782,8 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     const live=()=>request===moduleLookup&&isAllowed()&&active===module&&$('dmAssistanceCentral').classList.contains('open');
     const form=$('dmAcLinkForm'),panel=$('dmAcLinkPanel'),status=$('dmAcLinkStatus');
     const chooser=$('dmAcChooseLink'),field=form.elements.url,files=form.elements.files;
-    const storageKey='dmAssistancePublishedLink:'+module.id;
+    const defaultFile=module.file?moduleAddress(module.file):null;
+    const storageKey='dmAssistancePublishedLink:'+(defaultFile?'relative:':'')+module.id;
     let saved,manualRequest=0;
     try{saved=moduleAddress(localStorage.getItem(storageKey))}catch(_){}
     $('dmAcFrame').hidden=true;$('dmAcFrame').src='about:blank';
@@ -12794,9 +12798,10 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     }
     async function showChoices(){
       panel.hidden=false;form.hidden=false;
-      const choices=await Promise.all([...module.published,...numberedModuleFiles].map(probeModule));
+      const choices=location.protocol==='file:'?[]:await Promise.all([...module.published,...numberedModuleFiles].map(probeModule));
       if(!live())return;
       const found=choices.filter(Boolean);
+      if(defaultFile&&!found.some(item=>item.url===defaultFile.href))found.unshift({path:module.file,url:defaultFile.href,title:module.name});
       files.replaceChildren(new Option(found.length?'Selecionar ficheiro':'Nenhum ficheiro detetado',''),
         ...found.map(item=>new Option(item.path+(item.title?' · '+item.title:''),item.url)));
     }
@@ -12811,9 +12816,9 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
       event.preventDefault();
       if(!live())return;
       const url=moduleAddress(field.value);
-      if(!url){status.textContent='Indique um ficheiro do módulo ou um endereço HTTP ou HTTPS.';return}
+      if(!url){status.textContent='Indique um ficheiro na pasta do Portal ou um endereço HTTP ou HTTPS.';return}
       const attempt=++manualRequest;
-      if(url.origin===location.origin){
+      if(url.origin===location.origin&&url.protocol!=='file:'&&url.href!==defaultFile?.href){
         status.textContent='A verificar o ficheiro escolhido…';
         const file=await probeModule(url.href);
         if(!live()||attempt!==manualRequest)return;
@@ -12829,7 +12834,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
       try{localStorage.removeItem(storageKey)}catch(_){}
       moduleProbes.clear();void openPublishedModule(module);
     };
-    if(saved){openLink(saved.href);return}
+    if(saved||defaultFile){openLink((saved||defaultFile).href);return}
     const known=(await Promise.all(module.published.map(probeModule))).find(item=>item&&(!item.type||item.type===module.id));
     if(!live()||manualRequest)return;
     if(known){if(form.hidden)openLink(known.url);else status.textContent='';return}
@@ -12874,7 +12879,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     if(m.type==='usage'){$('dmAcOpenExternal').hidden=true;const usage=$('dmUsageButton');if(usage)usage.click();else alert('O painel de utilização ainda não está disponível.');return}
     if(m.type==='gestao-usage'){$('dmAcOpenExternal').hidden=true;window.dmOpenGestaoUsage?.();return}
     show('module');
-    if(m.published&&location.protocol!=='file:'){void openPublishedModule(m);return}
+    if(m.file||(m.published&&location.protocol!=='file:')){void openPublishedModule(m);return}
     openModuleFrame(m.url);
     if(id==='forecast-center'){
       const compare=$('dmAcForecastCompare');

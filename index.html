@@ -12475,6 +12475,15 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
   .dm-ac-home{height:100%;overflow:auto;padding:24px}.dm-ac-home h1{margin:0;color:#081a3a;font-size:27px}.dm-ac-home>p{color:#64748b;margin:7px 0 20px}
   .dm-ac-cards{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:14px}.dm-ac-card{border:1px solid #dae3ee;border-radius:17px;background:#fff;padding:17px;text-align:left;color:#12213a;box-shadow:0 8px 24px rgba(15,23,42,.07)}.dm-ac-card:hover{transform:translateY(-2px);border-color:#80aaff}.dm-ac-card .dm-ac-icon{margin-bottom:13px}.dm-ac-card h3{margin:0 0 5px}.dm-ac-card p{margin:0;color:#6a7c92;font-size:12px;line-height:1.45}.dm-ac-card span{display:block;margin-top:13px;color:#0657ff;font-size:12px;font-weight:900}
   .dm-ac-view{position:absolute;inset:0;display:none;background:#fff}.dm-ac-view.show{display:block}.dm-ac-frame{width:100%;height:100%;border:0;background:#fff}.dm-ac-settings{height:100%;overflow:auto;padding:18px}
+  #dmAcModule.show{display:flex;flex-direction:column}
+  #dmAcFrame{flex:1;min-height:0}
+  #dmAcLinkPanel{padding:12px 16px;border-bottom:1px solid #dee7f1;background:#f3f7fc}
+  #dmAcLinkPanel p{margin:0}
+  #dmAcLinkForm{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-top:10px}
+  #dmAcLinkForm[hidden]{display:none}
+  #dmAcLinkForm label{display:grid;gap:4px}
+  #dmAcLinkForm input,#dmAcLinkForm select{max-width:100%;padding:7px;border:1px solid #c6d4e5;border-radius:7px}
+  #dmAcLinkForm label:first-child{flex:1 1 245px;min-width:0}
   .dm-ac-empty{display:grid;place-items:center;height:100%;padding:30px;text-align:center;color:#64748b}.dm-ac-empty strong{display:block;color:#081a3a;font-size:20px;margin-bottom:7px}
   .dm-ac-custom{margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0}.dm-ac-custom form{display:grid;gap:7px}.dm-ac-custom input{width:100%;border:1px solid #cfd9e6;border-radius:9px;padding:9px 10px;font:inherit}.dm-ac-custom-actions{display:flex;gap:6px}.dm-ac-custom-actions button{flex:1;padding:8px;border:0;border-radius:8px;background:#075fff;color:#fff;font-weight:850}.dm-ac-custom-actions button.secondary{background:#e9eef5;color:#24364e}
   .dm-ac-db{height:100%;overflow:auto;padding:18px;background:#f4f7fb}.dm-ac-db-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}.dm-ac-db-head h2{margin:0;color:#081a3a}.dm-ac-db-head p{margin:5px 0 0;color:#64748b;font-size:12px}.dm-ac-db-status{padding:8px 11px;border-radius:9px;background:#e8eef6;color:#52657b;font-size:11px;font-weight:850}.dm-ac-db-status.ok{background:#dcfce7;color:#166534}.dm-ac-db-status.error{background:#fee2e2;color:#991b1b}.dm-ac-db-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #dbe4ee;border-radius:13px;padding:11px;margin-bottom:12px}.dm-ac-db-tools select,.dm-ac-db-tools input{border:1px solid #cdd8e5;border-radius:9px;padding:9px 10px;background:#fff;min-width:190px}.dm-ac-db-tools input{flex:1}.dm-ac-db-tools button{padding:9px 12px;border:0;border-radius:9px;background:#075fff;color:#fff;font-weight:850}.dm-ac-db-tools button.secondary{background:#e8eef6;color:#24364e}.dm-ac-db-note{padding:10px 12px;border:1px solid #f5d58a;border-left:4px solid #f59e0b;background:#fffbeb;color:#78510b;border-radius:9px;font-size:11px;margin-bottom:12px}.dm-ac-db-table{overflow:auto;background:#fff;border:1px solid #dbe4ee;border-radius:13px;max-height:calc(100vh - 275px)}.dm-ac-db-table table{width:max-content;min-width:100%;border-collapse:collapse;font-size:11px}.dm-ac-db-table th{position:sticky;top:0;z-index:1;background:#eef3f9;color:#53677e;text-transform:none;white-space:nowrap}.dm-ac-db-table th,.dm-ac-db-table td{padding:8px 9px;border-bottom:1px solid #edf1f5;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-ac-db-row-actions{display:flex;gap:5px}.dm-ac-db-row-actions button{border:0;border-radius:7px;padding:6px 8px;background:#eaf2ff;color:#0753b9;font-weight:850}.dm-ac-db-row-actions button.danger{background:#fee2e2;color:#991b1b}.dm-ac-db-empty{padding:35px;text-align:center;color:#64748b}.dm-ac-db-modal{position:fixed;inset:0;z-index:2147483400;background:rgba(8,26,58,.68);display:none;align-items:center;justify-content:center;padding:18px}.dm-ac-db-modal.open{display:flex}.dm-ac-db-card{width:min(850px,96vw);background:#fff;border-radius:17px;box-shadow:0 28px 70px rgba(0,0,0,.3);overflow:hidden}.dm-ac-db-card header{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;background:#081a3a;color:#fff}.dm-ac-db-card header h3{margin:0}.dm-ac-db-card textarea{display:block;width:calc(100% - 28px);min-height:430px;margin:14px;padding:13px;border:1px solid #cdd8e5;border-radius:10px;font:12px/1.45 Consolas,monospace;resize:vertical}.dm-ac-db-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 14px 14px}.dm-ac-db-actions button{padding:9px 13px;border:0;border-radius:9px;background:#075fff;color:#fff;font-weight:850}.dm-ac-db-actions button.secondary{background:#e8eef6;color:#24364e}
@@ -12522,7 +12531,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
   <header class="dm-ac-head">
     <div class="dm-ac-brand"><strong>Centro de Assistência</strong><small>Configurações, correções e ferramentas do Portal DM</small></div>
     <div id="dmAcCurrent" class="dm-ac-current">Página inicial</div>
-    <div class="dm-ac-head-actions"><button id="dmAcForecastCompare" type="button" hidden>Comparar com faturação</button><button id="dmAcOpenExternal" type="button" hidden>Abrir à parte ↗</button><button id="dmAcHome" type="button">Início</button><button id="dmAcClose" type="button">Voltar ao Portal</button></div>
+    <div class="dm-ac-head-actions"><button id="dmAcForecastCompare" type="button" hidden>Comparar com faturação</button><button id="dmAcChooseLink" type="button" hidden>Escolher ficheiro</button><button id="dmAcOpenExternal" type="button" hidden>Abrir à parte ↗</button><button id="dmAcHome" type="button">Início</button><button id="dmAcClose" type="button">Voltar ao Portal</button></div>
   </header>
   <div class="dm-ac-shell">
     <aside class="dm-ac-sidebar">
@@ -12567,7 +12576,18 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
         </form>
       </section>
       <section id="dmAcVisual" class="dm-ac-view dm-v2"><h2>Metas, gráficos e cores</h2><p class="dm-v2-sub">Personalize as metas mensais, as barras dos comerciais, os gráficos e os KPI mensal, semanal e diário.</p><div class="dm-v2-panel"><h3>Metas por área de negócio</h3><div class="dm-v2-form"><label>Equipamentos (€)<input id="dmCfgTargetEquipment" type="number" min="0" step="100"></label><label>Cor Equipamentos<input id="dmCfgColorEquipment" type="color"></label><label>Retalho (€)<input id="dmCfgTargetRetail" type="number" min="0" step="100"></label><label>Cor Retalho<input id="dmCfgColorRetail" type="color"></label><label>Assistência Técnica (€)<input id="dmCfgTargetTechnical" type="number" min="0" step="100"></label><label>Cor Assistência Técnica<input id="dmCfgColorTechnical" type="color"></label></div></div><div class="dm-v2-panel"><h3>Metas mensais dos comerciais</h3><div class="dm-v2-form"><label>Vendas sem IVA (€)<input id="dmCfgSellerSales" type="number" min="0" step="100"></label><label>CRM — Ganho para faturar (€)<input id="dmCfgSellerCrm" type="number" min="0" step="100"></label><label>Total Vendas + CRM (€)<input id="dmCfgSellerTotal" type="number" min="0" step="100"></label></div></div><div class="dm-v2-panel"><h3>Cores dos gráficos e KPI</h3><div class="dm-v2-form"><label>Gráfico principal<input id="dmCfgChart1" type="color"></label><label>Gráfico comparativo<input id="dmCfgChart2" type="color"></label><label>KPI mensal<input id="dmCfgMonthColor" type="color"></label><label>KPI semanal<input id="dmCfgWeekColor" type="color"></label><label>KPI diário<input id="dmCfgDayColor" type="color"></label></div><div class="dm-v2-actions"><button id="dmCfgSave" type="button">Guardar e aplicar</button><button id="dmCfgReset" class="secondary" type="button">Repor predefinições</button></div><div id="dmCfgStatus" class="dm-v2-status">As alterações ficam guardadas neste navegador e são aplicadas imediatamente.</div></div></section>
-      <section id="dmAcModule" class="dm-ac-view"><iframe id="dmAcFrame" class="dm-ac-frame" title="Módulo da Central de Assistência"></iframe></section>
+      <section id="dmAcModule" class="dm-ac-view">
+        <div id="dmAcLinkPanel" hidden>
+          <p id="dmAcLinkStatus" role="status" aria-live="polite"></p>
+          <form id="dmAcLinkForm" hidden>
+            <label>Ficheiro ou endereço publicado<input name="url" type="text" maxlength="2000" required spellcheck="false" placeholder="Ex. index2.html"></label>
+            <label>Ficheiros encontrados<select name="files"><option value="">Selecionar ficheiro</option></select></label>
+            <button type="submit">Guardar e abrir</button>
+            <button id="dmAcResetLink" type="button">Voltar a procurar</button>
+          </form>
+        </div>
+        <iframe id="dmAcFrame" class="dm-ac-frame" title="Módulo da Central de Assistência"></iframe>
+      </section>
     </main>
   </div>
 </div>
@@ -12629,11 +12649,11 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     {id:'visual',name:'Metas, Gráficos e Cores',icon:'🎨',desc:'Alterar metas mensais e personalizar cores dos gráficos e KPI.',type:'visual'},
     {id:'usage-shared',name:'Utilização do Portal',icon:'📈',desc:'Consultar sessões, ações, áreas utilizadas e atividade recente do Portal DM.',type:'admin-tools'},
     {id:'gestao-shared',name:'Utilização da Gestão Comercial',icon:'📊',desc:'Consultar sessões, ações e abas utilizadas na Gestão Comercial.',type:'admin-tools'},
-    {id:'sales-form',name:'Formulário de Vendas',icon:'🧾',desc:'Introduzir, consultar e corrigir registos de vendas.',url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DmFormulario/DMFormulario/index.html'},
-    {id:'crm-clients',name:'CRM Clientes',icon:'👥',desc:'Gerir as fichas e os dados dos clientes no CRM.',url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DmCRMClientes/index.html'},
-    {id:'client-groups',name:'Grupos de Clientes',icon:'🏷️',desc:'Importar e trabalhar a atribuição de grupos e dados de clientes.',url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/Importa%C3%A7ao%20clientes/clientes_excel_supabase.html'},
-    {id:'client-list',name:'Listagem de Clientes',icon:'📋',desc:'Consultar a listagem geral de clientes e respetivos dados.',url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DMListagemClientes/index.html'},
-    {id:'purchase-import',name:'Importação de Compras',icon:'📥',desc:'Carregar e validar compras de ficheiros Excel no Supabase.',url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/importa%C3%A7ao%20de%20fatura/importador_compras_excel_supabase.html'}
+    {id:'sales-form',name:'Formulário de Vendas',icon:'🧾',desc:'Introduzir, consultar e corrigir registos de vendas.',published:['formulario-vendas.html','DMFormulario/index.html','DmFormulario/DMFormulario/index.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DmFormulario/DMFormulario/index.html'},
+    {id:'crm-clients',name:'CRM Clientes',icon:'👥',desc:'Gerir as fichas e os dados dos clientes no CRM.',published:['crm-clientes.html','DmCRMClientes/index.html','DMCRMClientes/index.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DmCRMClientes/index.html'},
+    {id:'client-groups',name:'Grupos de Clientes',icon:'🏷️',desc:'Importar e trabalhar a atribuição de grupos e dados de clientes.',published:['grupos-clientes.html','clientes_excel_supabase.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/Importa%C3%A7ao%20clientes/clientes_excel_supabase.html'},
+    {id:'client-list',name:'Listagem de Clientes',icon:'📋',desc:'Consultar a listagem geral de clientes e respetivos dados.',published:['listagem-clientes.html','DMListagemClientes/index.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/DMListagemClientes/index.html'},
+    {id:'purchase-import',name:'Importação de Compras',icon:'📥',desc:'Carregar e validar compras de ficheiros Excel no Supabase.',published:['importador_compras_excel_supabase.html','importacao-compras.html'],url:'file:///C:/Users/Pedro%20Morgado/Desktop/Dashboard/Geral/importa%C3%A7ao%20de%20fatura/importador_compras_excel_supabase.html'}
   ];
   let active=null,dbRows=[],dbEditing=null,dbReady=false,imgReady=false,imgClient=null,imgClients=[];
   const CORRECTIONS_KEY='dmAssistanceCorrectionRequestsV2',AUDIT_KEY='dmAssistanceAuditV2';
@@ -12699,10 +12719,133 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     groupCards();
   }
   function show(view){$('dmAcDashboardTools').classList.toggle('show',view==='dashboard-tools');$('dmAcKpiStyle').classList.toggle('show',view==='kpi-look');$('dmAcAdminTools').classList.toggle('show',view==='admin-tools');$('dmAcLanding').style.display=view==='home'?'block':'none';$('dmAcSettings').classList.toggle('show',view==='settings');$('dmAcSupabase').classList.toggle('show',view==='supabase');$('dmAcQuality').classList.toggle('show',view==='quality');$('dmAcDiagnostics').classList.toggle('show',view==='diagnostics');$('dmAcCorrections').classList.toggle('show',view==='corrections');$('dmAcAudit').classList.toggle('show',view==='audit');$('dmAcImages').classList.toggle('show',view==='images');$('dmAcVisual').classList.toggle('show',view==='visual');$('dmAcModule').classList.toggle('show',view==='module')}
+  const numberedModuleFiles=['index1.html','index2.html','index3.html','index4.html'];
+  const moduleIdentities=[
+    ['crm-clients',/\bcrm\b.{0,30}\bclientes?\b|\bclientes?\b.{0,30}\bcrm\b/],
+    ['client-groups',/\bgrupos? (?:de )?clientes?\b|\bimport(?:ar|ador|acao) (?:de )?clientes?\b/],
+    ['client-list',/\b(?:listagem|lista|diretorio) (?:de )?clientes?\b/],
+    ['sales-form',/\b(?:formulario|registo|lancamento) (?:de |das )?vendas?\b/],
+    ['purchase-import',/\bimport(?:ador|acao|ar)\b.{0,45}\bcompras?\b/]
+  ];
+  const moduleProbes=new Map();
+  let moduleLookup=0;
+  function moduleAddress(value){
+    try{
+      const path=new URL(String(value||'').trim(),location.href);
+      if(!['https:','http:'].includes(path.protocol)||path.username||path.password)return null;
+      const portal=new URL(location.href),folder=new URL('.',portal),index=new URL('index.html',folder);
+      if(path.origin===portal.origin&&[portal.pathname,folder.pathname,index.pathname].includes(path.pathname))return null;
+      return path;
+    }catch(_){return null}
+  }
+  function moduleTitle(value){
+    return value.replace(/<[^>]+>/g,' ').replace(/&(?:nbsp|amp);/gi,' ').replace(/&([aeiouc])(?:acute|grave|circ|tilde|cedil);/gi,'$1').replace(/\s+/g,' ').trim();
+  }
+  function identifyModule(labels){
+    const matches=new Set();
+    for(const label of labels){
+      const key=label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s\-–—_:]+/g,' ');
+      for(const [id,pattern] of moduleIdentities)if(pattern.test(key))matches.add(id);
+    }
+    return matches.size===1?[...matches][0]:'';
+  }
+  function probeModule(path){
+    if(!moduleProbes.has(path))moduleProbes.set(path,(async()=>{
+      try{
+        const url=moduleAddress(path);
+        if(url?.origin!==location.origin)return null;
+        const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(6500)});
+        const target=moduleAddress(response.url||url.href);
+        if(!response.ok||target?.origin!==location.origin)return null;
+        const source=await response.text();
+        if(!/<(?:!doctype\s+html|html\b|title\b|body\b)/i.test(source)||/id\s*=\s*["']dmAssistanceCentral(?:Script)?["']/i.test(source))return null;
+        const text=source.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+        const title=moduleTitle(text.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'');
+        const headings=[...text.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)].slice(0,8).map(item=>moduleTitle(item[1]));
+        return {path,url:target.href,title:title||headings[0]||'',type:identifyModule([title])||identifyModule(headings)};
+      }catch(_){return null}
+    })());
+    return moduleProbes.get(path);
+  }
+  function openModuleFrame(url){
+    const frame=$('dmAcFrame'),external=$('dmAcOpenExternal');
+    frame.hidden=false;
+    frame.src=url;
+    external.hidden=false;
+    external.onclick=()=>window.open(url,'_blank','noopener');
+  }
+  async function openPublishedModule(module){
+    const request=++moduleLookup;
+    const live=()=>request===moduleLookup&&isAllowed()&&active===module&&$('dmAssistanceCentral').classList.contains('open');
+    const form=$('dmAcLinkForm'),panel=$('dmAcLinkPanel'),status=$('dmAcLinkStatus');
+    const chooser=$('dmAcChooseLink'),field=form.elements.url,files=form.elements.files;
+    const storageKey='dmAssistancePublishedLink:'+module.id;
+    let saved,manualRequest=0;
+    try{saved=moduleAddress(localStorage.getItem(storageKey))}catch(_){}
+    $('dmAcFrame').hidden=true;$('dmAcFrame').src='about:blank';
+    $('dmAcOpenExternal').hidden=true;
+    status.textContent='A procurar o ficheiro publicado…';panel.hidden=false;form.hidden=true;
+    chooser.hidden=false;field.value=saved?.href||'';files.replaceChildren(new Option('Selecionar ficheiro',''));
+    function openLink(url){
+      field.value=url;
+      status.textContent='';
+      panel.hidden=true;form.hidden=true;
+      openModuleFrame(url);
+    }
+    async function showChoices(){
+      panel.hidden=false;form.hidden=false;
+      const choices=await Promise.all([...module.published,...numberedModuleFiles].map(probeModule));
+      if(!live())return;
+      const found=choices.filter(Boolean);
+      files.replaceChildren(new Option(found.length?'Selecionar ficheiro':'Nenhum ficheiro detetado',''),
+        ...found.map(item=>new Option(item.path+(item.title?' · '+item.title:''),item.url)));
+    }
+    chooser.onclick=()=>{
+      if(!live())return;
+      if(!form.hidden&&!$('dmAcFrame').hidden){form.hidden=true;panel.hidden=true;return}
+      void showChoices();
+      field.focus();
+    };
+    files.onchange=()=>{if(files.value)field.value=files.value};
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(!live())return;
+      const url=moduleAddress(field.value);
+      if(!url){status.textContent='Indique um ficheiro do módulo ou um endereço HTTP ou HTTPS.';return}
+      const attempt=++manualRequest;
+      if(url.origin===location.origin){
+        status.textContent='A verificar o ficheiro escolhido…';
+        const file=await probeModule(url.href);
+        if(!live()||attempt!==manualRequest)return;
+        if(!file){status.textContent='Não foi encontrado um ficheiro HTML de módulo nesse endereço.';return}
+      }
+      try{localStorage.setItem(storageKey,url.href)}catch(_){
+        openLink(url.href);panel.hidden=false;status.textContent='Ficheiro aberto. O navegador não guardou a escolha.';return;
+      }
+      openLink(url.href);
+    };
+    $('dmAcResetLink').onclick=()=>{
+      if(!live())return;
+      try{localStorage.removeItem(storageKey)}catch(_){}
+      moduleProbes.clear();void openPublishedModule(module);
+    };
+    if(saved){openLink(saved.href);return}
+    const known=(await Promise.all(module.published.map(probeModule))).find(item=>item&&(!item.type||item.type===module.id));
+    if(!live()||manualRequest)return;
+    if(known){if(form.hidden)openLink(known.url);else status.textContent='';return}
+    const variants=await Promise.all(numberedModuleFiles.map(probeModule));
+    if(!live()||manualRequest)return;
+    const matches=variants.filter(item=>item?.type===module.id);
+    if(matches.length===1){if(form.hidden)openLink(matches[0].url);else status.textContent='';return}
+    status.textContent=matches.length?'Foram encontrados vários ficheiros possíveis. Escolha o que corresponde a este módulo.':'Escolha o ficheiro deste módulo ou introduza o endereço publicado.';
+    void showChoices();
+  }
   function select(id,context){
     if(!isAllowed())return;
     const m=modules().find(x=>x.id===id);if(!m)return;
     $('dmAcForecastCompare').hidden=true;
+    $('dmAcChooseLink').hidden=true;
+    $('dmAcLinkPanel').hidden=true;
     const navButton=[...$('dmAcNav').querySelectorAll('[data-ac-id]')].find(button=>button.dataset.acId===id);
     const details=navButton?.closest('details');
     if(details)details.open=true;
@@ -12730,7 +12873,9 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     if(m.type==='visual'){$('dmAcOpenExternal').hidden=true;show('visual');initVisual();return}
     if(m.type==='usage'){$('dmAcOpenExternal').hidden=true;const usage=$('dmUsageButton');if(usage)usage.click();else alert('O painel de utilização ainda não está disponível.');return}
     if(m.type==='gestao-usage'){$('dmAcOpenExternal').hidden=true;window.dmOpenGestaoUsage?.();return}
-    $('dmAcFrame').src=m.url;$('dmAcOpenExternal').hidden=false;$('dmAcOpenExternal').onclick=()=>window.open(m.url,'_blank','noopener');show('module');
+    show('module');
+    if(m.published&&location.protocol!=='file:'){void openPublishedModule(m);return}
+    openModuleFrame(m.url);
     if(id==='forecast-center'){
       const compare=$('dmAcForecastCompare');
       compare.hidden=false;
@@ -12743,7 +12888,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
       };
     }
   }
-  function home(){groupCards();active=null;$('dmAcCurrent').textContent='Página inicial';$('dmAcOpenExternal').hidden=true;$('dmAcForecastCompare').hidden=true;document.querySelectorAll('#dmAcNav button').forEach(b=>b.classList.remove('active'));show('home')}
+  function home(){groupCards();active=null;$('dmAcCurrent').textContent='Página inicial';$('dmAcOpenExternal').hidden=true;$('dmAcForecastCompare').hidden=true;$('dmAcChooseLink').hidden=true;document.querySelectorAll('#dmAcNav button').forEach(b=>b.classList.remove('active'));show('home')}
   function open(){if(!isAllowed())return;render();$('dmAssistanceCentral').classList.add('open');$('dmAssistanceCentral').setAttribute('aria-hidden','false');document.body.classList.add('dm-assistance-central-open');home()}
   function close(){
     window.dmCloseGestaoUsage?.();

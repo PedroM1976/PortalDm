@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM Clientes · Supabase</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#18323b;background:#f4f7f8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1180px;margin:auto;padding:22px}.top{background:linear-gradient(135deg,#17365d,#0f6674);color:#fff;padding:24px;border-radius:15px;margin-bottom:18px}.top h1{margin:0 0 7px}.bar,.actions,.recordsbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.card{background:#fff;border:1px solid #d8e2e5;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0000000d}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}.field input,.field textarea{width:100%;padding:9px 10px;border:1px solid #bfcfd4;border-radius:8px;background:#fff;font-size:15px}.field input{height:42px}.field textarea{min-height:95px;resize:vertical}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}.primary{background:#0f6674;color:#fff}.secondary{background:#e7eff1;color:#18323b}.status{margin-top:12px;background:#ffffff22;padding:10px;border-radius:8px}.msg{padding:11px;border-radius:8px;margin:12px 0;display:none}.ok{display:block;background:#ddf3e4;color:#155d2f}.err{display:block;background:#f8dddd;color:#8b1c1c}.records{overflow:auto;max-height:430px;border:1px solid #d8e2e5;border-radius:9px;margin-top:10px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid #e3eaec;text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#edf6f7;z-index:1}tbody tr:hover{background:#f4fafb;cursor:pointer}tbody tr.active{background:#fff0c7}.mode{font-weight:700;padding:9px 12px;border-radius:9px;background:#e7eff1}.mode.edit{background:#fff0c7;color:#775500}.muted{color:#60737a}.note{background:#fff6d9;border:1px solid #ecd98a;padding:11px;border-radius:9px;margin-top:12px}.toggle{display:flex;gap:10px;align-items:center}.toggle input{width:20px;height:20px}.required{color:#a93434}.search{height:40px;min-width:300px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.grid{grid-template-columns:1fr}.actions .btn,.bar .btn{width:100%}.search{min-width:100%;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>CRM · Gestão de Clientes</h1>
+    <div>Consulta, cria e edita clientes diretamente na tabela <b>crm_clients</b> do Supabase.</div>
+    <div class="bar" style="margin-top:14px"><button class="btn secondary" id="refresh">Atualizar clientes</button><button class="btn secondary" id="newClient">Novo cliente</button></div>
+    <div class="status" id="status">A ligar ao Supabase…</div>
+  </div>
+  <div id="msg" class="msg"></div>
+  <div class="card">
+    <h2>Clientes</h2>
+    <div class="recordsbar"><input id="search" class="search" placeholder="Pesquisar nome, NIF, telefone, email, distrito ou comercial"><button class="btn secondary" id="prev">◀ Anteriores</button><button class="btn secondary" id="next">Seguintes ▶</button><span class="muted" id="pageInfo"></span></div>
+    <div class="records" id="records"><div class="muted" style="padding:14px">A carregar clientes…</div></div>
+  </div>
+  <div class="card">
+    <div class="bar" style="justify-content:space-between"><h2 style="margin:0">Ficha do cliente</h2><span class="mode" id="mode">Modo: Novo cliente</span></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="field"><label>Nome <span class="required">*</span></label><input id="name"></div>
+      <div class="field"><label>NIF</label><input id="nif"></div>
+      <div class="field"><label>Código SAGE</label><input id="sage_client_code"></div>
+      <div class="field"><label>Distrito</label><input id="district" list="districtList"></div>
+      <div class="field"><label>Zona</label><input id="zone"></div>
+      <div class="field"><label>Localidade</label><input id="locality"></div>
+      <div class="field"><label>Telefone</label><input id="phone"></div>
+      <div class="field"><label>Telemóvel</label><input id="mobile"></div>
+      <div class="field"><label>Email</label><input id="email" type="email"></div>
+      <div class="field"><label>Grupo de cliente</label><input id="company_group"></div>
+      <div class="field"><label>Comercial</label><input id="owner_name" list="ownerNameList" placeholder="Nome do comercial"></div>
+      <div class="field" style="grid-column:1/-1"><label>Morada</label><input id="address"></div>
+      <div class="field" style="grid-column:1/-1"><label>Notas</label><textarea id="notes"></textarea></div>
+      <div class="field"><label>Origem</label><select id="source_key">
+<option value="FIRSTOP">Firstop</option>
+<option value="PNEUPORT">Pneuport</option>
+<option value="VENDAS">Vendas</option>
+<option value="BASE_SAGE">Base SAGE</option>
+<option value="PORTAL_CLIENTES" selected>Portal Clientes</option>
+<option value="OUTRO">Outro</option>
+</select></div>
+      <div class="field"><label>Estado</label><div class="toggle"><input id="active" type="checkbox" checked><span>Cliente ativo</span></div></div>
+    </div>
+    <datalist id="districtList"></datalist><datalist id="ownerNameList"></datalist>
+    <div class="actions" style="margin-top:18px"><button class="btn primary" id="save">Guardar cliente</button><button class="btn secondary" id="clear">Limpar formulário</button></div>
+    <div class="note"><b>Nota:</b> O Comercial é guardado em <code>owner_name</code>. Código SAGE, Morada, Localidade, Telemóvel e Grupo de cliente são guardados em <code>extra_fields</code>, mantendo a estrutura usada pelo CRM.</div>
+  </div>
+</div>
+<script>
+const SUPABASE_URL='https://lyihzeddgfbzmuqwrjya.supabase.co';
+const SUPABASE_KEY='sb_publishable_sBVSviRAaAi_l92aszt9xg_Q76yHSZC';
+const TABLE='crm_clients',PAGE_SIZE=30;let rows=[],editId=null,editOriginalNif='',offset=0,loading=false,currentExtra={};
+const $=id=>document.getElementById(id),fields=['name','nif','district','zone','phone','email','notes','source_key','sage_client_code','address','locality','mobile','company_group','owner_name'];
+function msg(t,ok=false){$('msg').textContent=t;$('msg').className='msg '+(ok?'ok':'err')}function clean(v){return String(v??'').trim()}
+function nifKey(v){return clean(v).replace(/\D/g,'')}
+function originCanonical(v){
+ const x=clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+ if(x.includes('FIRSTOP'))return 'FIRSTOP';
+ if(x.includes('PNEUPORT'))return 'PNEUPORT';
+ if(x==='VENDAS'||x.includes('VENDA'))return 'VENDAS';
+ if(x.includes('SAGE'))return 'BASE_SAGE';
+ if(x.includes('PORTAL'))return 'PORTAL_CLIENTES';
+ return ['FIRSTOP','PNEUPORT','VENDAS','BASE_SAGE','PORTAL_CLIENTES','OUTRO'].includes(x)?x:'OUTRO';
+}
+function originLabel(v){return ({FIRSTOP:'Firstop',PNEUPORT:'Pneuport',VENDAS:'Vendas',BASE_SAGE:'Base SAGE',PORTAL_CLIENTES:'Portal Clientes',OUTRO:'Outro'})[originCanonical(v)]||clean(v)}function extra(v){if(v&&typeof v==='object'&&!Array.isArray(v))return {...v};try{return JSON.parse(v||'{}')||{}}catch(_){return {}}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(path,o={}){const r=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...o,headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Prefer:o.prefer||'',...(o.headers||{})}});if(!r.ok)throw new Error((await r.text())||`Erro Supabase ${r.status}`);if(r.status===204)return null;const t=await r.text();return t?JSON.parse(t):null}
+function fillLists(){const d=[...new Set(rows.map(r=>clean(r.district)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));$('districtList').innerHTML=d.map(x=>`<option value="${esc(x)}"></option>`).join('');const owners=[...new Set(rows.map(r=>clean(r.owner_name)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));$('ownerNameList').innerHTML=owners.map(x=>`<option value="${esc(x)}"></option>`).join('')}
+function filtered(){const q=clean($('search').value).toLowerCase();if(!q)return rows;return rows.filter(r=>[r.id,r.name,r.nif,r.phone,r.email,r.district,r.owner_name,r.source_key].some(v=>String(v??'').toLowerCase().includes(q)))}
+function render(){const all=filtered(),max=Math.max(0,all.length-PAGE_SIZE);offset=Math.min(Math.max(0,offset),max);const page=all.slice(offset,offset+PAGE_SIZE);$('records').innerHTML=page.length?`<table><thead><tr><th>ID</th><th>Nome</th><th>NIF</th><th>Distrito</th><th>Telefone</th><th>Email</th><th>Comercial</th><th>Origem</th><th>Ativo</th></tr></thead><tbody>${page.map(r=>`<tr data-id="${r.id}" class="${String(r.id)===String(editId)?'active':''}"><td><b>${esc(r.id)}</b></td><td>${esc(r.name)}</td><td>${esc(r.nif)}</td><td>${esc(r.district)}</td><td>${esc(r.phone)}</td><td>${esc(r.email)}</td><td>${esc(r.owner_name)}</td><td>${esc(originLabel(r.source_key))}</td><td>${r.active===false?'Não':'Sim'}</td></tr>`).join('')}</tbody></table>`:'<div class="muted" style="padding:14px">Sem resultados.</div>';$('records').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>loadClient(tr.dataset.id));$('pageInfo').textContent=all.length?`A mostrar ${offset+1}-${Math.min(offset+PAGE_SIZE,all.length)} de ${all.length}`:'Sem resultados'}
+async function loadAll(){if(loading)return;loading=true;$('status').textContent='A carregar clientes do Supabase…';try{const all=[],limit=1000;for(let start=0;;start+=limit){const p=await api(`${TABLE}?select=*&order=name.asc&limit=${limit}&offset=${start}`,{method:'GET'});all.push(...(p||[]));if(!p||p.length<limit)break}rows=all;fillLists();render();$('status').textContent=`Supabase ligado — ${rows.length} clientes carregados`;msg('Clientes atualizados.',true)}catch(e){$('status').textContent='Erro ao ligar ao Supabase';msg('Não foi possível carregar os clientes: '+(e.message||e))}finally{loading=false}}
+function clearForm(show=true){fields.forEach(f=>{if($(f))$(f).value=''});$('source_key').value='PORTAL_CLIENTES';$('active').checked=true;editId=null;editOriginalNif='';currentExtra={};$('mode').textContent='Modo: Novo cliente';$('mode').className='mode';$('save').textContent='Guardar cliente';render();if(show)msg('Formulário pronto para novo cliente.',true);$('name').focus()}
+function loadClient(id){id=String(id||'').trim();const r=rows.find(x=>String(x.id)===id);if(!r)return msg('Cliente não encontrado.');editId=r.id;editOriginalNif=nifKey(r.nif);currentExtra=extra(r.extra_fields);$('name').value=r.name||'';$('nif').value=r.nif||'';$('district').value=r.district||'';$('zone').value=r.zone||'';$('phone').value=r.phone||'';$('email').value=r.email||'';$('notes').value=r.notes||'';$('owner_name').value=r.owner_name||'';$('source_key').value=originCanonical(r.source_key||'PORTAL_CLIENTES');$('active').checked=r.active!==false;$('sage_client_code').value=currentExtra.sage_client_code||'';$('address').value=currentExtra.address||'';$('locality').value=currentExtra.locality||'';$('mobile').value=currentExtra.mobile||'';$('company_group').value=currentExtra.company_group||'';$('mode').textContent=`Modo: Editar cliente ID ${r.id}`;$('mode').className='mode edit';$('save').textContent='Gravar alterações';render();msg(`Cliente ID ${r.id} carregado para edição.`,true)}
+function payload(){
+ const selectedOrigin=clean($('source_key').value)||'PORTAL_CLIENTES';
+ const previousOrigins=Array.isArray(currentExtra.origins)?currentExtra.origins.map(clean).filter(Boolean):[];
+ const origins=[...new Set([...previousOrigins,selectedOrigin])];
+ const ex={...currentExtra,sage_client_code:clean($('sage_client_code').value),address:clean($('address').value),locality:clean($('locality').value),mobile:clean($('mobile').value),company_group:clean($('company_group').value),origins};
+ Object.keys(ex).forEach(k=>{if(ex[k]===''||ex[k]===null)delete ex[k]});
+ return{source_key:selectedOrigin,name:clean($('name').value),nif:clean($('nif').value)||null,district:clean($('district').value)||null,zone:clean($('zone').value)||null,phone:clean($('phone').value)||null,email:clean($('email').value)||null,notes:clean($('notes').value)||null,owner_name:clean($('owner_name').value)||null,extra_fields:ex,active:$('active').checked,updated_at:new Date().toISOString()}
+}
+function duplicate(p){
+ const nif=nifKey(p.nif);
+ const origin=originCanonical(p.source_key||'PORTAL_CLIENTES');
+ if(!nif)return null;
+ return rows.find(r=>
+   String(r.id)!==String(editId) &&
+   nifKey(r.nif)===nif &&
+   originCanonical(r.source_key||'PORTAL_CLIENTES')===origin
+ )||null;
+}
+$('save').onclick=async()=>{
+ const p=payload();
+ if(!p.name)return msg('O nome do cliente é obrigatório.');
+ // A validação de duplicados só se aplica a NOVOS clientes.
+ // Ao editar um cliente existente, o mesmo NIF pode existir noutras origens.
+ if(!editId){
+   const dup=duplicate(p);
+   if(dup){
+     loadClient(String(dup.id));
+     const origin=p.source_key||'PORTAL_CLIENTES';
+     const ex=extra(dup.extra_fields);
+     const origins=[...new Set([...(Array.isArray(ex.origins)?ex.origins:[]),clean(dup.source_key),origin].filter(Boolean))];
+     currentExtra={...ex,origins};
+     $('source_key').value=originCanonical(dup.source_key||origin);
+     msg(`Já existe um cliente com o contribuinte/NIF ${p.nif} na origem ${originCanonical(p.source_key)}: "${dup.name}". O cliente existente foi aberto para edição. Não foi criado duplicado nessa mesma base.`,false);
+     return;
+   }
+ }
+ const b=$('save');b.disabled=true;
+ try{
+   if(editId){
+     const nifBase=editOriginalNif||nifKey(p.nif);
+     const selected=rows.find(r=>String(r.id)===String(editId));
+     if(!selected)throw new Error('Cliente selecionado não encontrado.');
+
+     // 1) O registo que o utilizador abriu é atualizado exatamente com os dados do formulário.
+     const selectedExtra=extra(selected.extra_fields);
+     const selectedPayload={...p,source_key:selected.source_key||p.source_key,extra_fields:{...selectedExtra,...p.extra_fields}};
+     await api(`${TABLE}?id=eq.${encodeURIComponent(selected.id)}`,{method:'PATCH',body:JSON.stringify(selectedPayload),prefer:'return=minimal'});
+
+     // 2) Nas outras origens do MESMO NIF, preencher apenas campos que estão vazios.
+     //    Assim, dados já existentes (por exemplo na Base SAGE) nunca são apagados/substituídos.
+     const others=nifBase?rows.filter(r=>String(r.id)!==String(selected.id)&&nifKey(r.nif)===nifBase):[];
+     const simpleFields=['name','nif','district','zone','phone','email','notes','owner_name'];
+     const extraFields=['sage_client_code','address','locality','mobile','company_group'];
+     let filledOrigins=0;
+
+     for(const target of others){
+       const targetExtra=extra(target.extra_fields);
+       const patch={};
+       let changed=false;
+
+       for(const key of simpleFields){
+         const incoming=clean(p[key]);
+         const existing=clean(target[key]);
+         if(!existing && incoming){patch[key]=p[key];changed=true;}
+       }
+
+       const extraPatch={...targetExtra};
+       for(const key of extraFields){
+         const incoming=clean(p.extra_fields?.[key]);
+         const existing=clean(targetExtra[key]);
+         if(!existing && incoming){extraPatch[key]=p.extra_fields[key];changed=true;}
+       }
+
+       if(changed){
+         patch.extra_fields=extraPatch;
+         patch.updated_at=new Date().toISOString();
+         await api(`${TABLE}?id=eq.${encodeURIComponent(target.id)}`,{method:'PATCH',body:JSON.stringify(patch),prefer:'return=minimal'});
+         filledOrigins++;
+       }
+     }
+
+     const id=editId;
+     await loadAll();loadClient(String(id));
+     msg(filledOrigins>0?`Cliente ID ${id} atualizado. Campos em falta preenchidos também em ${filledOrigins} outra(s) origem(ns) com o mesmo NIF.`:`Cliente ID ${id} atualizado. As outras origens já tinham esses campos preenchidos.`,true)
+   }else{
+     p.created_at=new Date().toISOString();
+     const c=await api(TABLE,{method:'POST',body:JSON.stringify(p),prefer:'return=representation'});
+     await loadAll();clearForm(false);
+     msg(`Novo cliente gravado no Supabase${c&&c[0]?.id?' com ID '+c[0].id:''}.`,true)
+   }
+ }catch(e){msg('Erro ao guardar cliente: '+(e.message||e))}
+ finally{b.disabled=false}
+};
+$('refresh').onclick=loadAll;$('newClient').onclick=()=>clearForm(true);$('clear').onclick=()=>clearForm(true);$('search').addEventListener('input',()=>{offset=0;render()});$('prev').onclick=()=>{offset=Math.max(0,offset-PAGE_SIZE);render()};$('next').onclick=()=>{offset+=PAGE_SIZE;render()};clearForm(false);loadAll();
+</script>
+</body>
+</html>

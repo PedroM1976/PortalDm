@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Formulário Rápido de Vendas · Supabase</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#18323b;background:#f4f7f8}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1120px;margin:auto;padding:22px}
+.top{background:#0f6674;color:white;padding:24px;border-radius:14px;margin-bottom:18px}
+.top h1{margin:0 0 6px}.bar,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card{background:white;border:1px solid #d8e2e5;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0000000d}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+.field input,.field select{width:100%;height:42px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px;background:white;font-size:15px}
+.field input:focus,.field select:focus{outline:2px solid #55aebe;border-color:#55aebe}
+.field input[readonly]{background:#eef2f3;color:#6a7a80;cursor:not-allowed}.switchbox.locked{opacity:.65}
+.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:15px}
+.primary{background:#0f6674;color:white}.secondary{background:#e7eff1;color:#18323b}.danger{background:#a93434;color:#fff}
+.status{margin-top:10px;background:#ffffff22;padding:10px;border-radius:8px}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.calc div{background:#edf6f7;padding:12px;border-radius:9px}.calc b{display:block;font-size:12px;margin-bottom:4px}
+.msg{padding:11px;border-radius:8px;margin:12px 0;display:none}.ok{display:block;background:#ddf3e4;color:#155d2f}.err{display:block;background:#f8dddd;color:#8b1c1c}
+.small{font-size:12px;color:#456}.note{background:#fff6d9;border:1px solid #ecd98a;padding:10px;border-radius:8px;margin-top:12px}
+.switchbox{display:flex;align-items:center;gap:10px;background:#fff6d9;border:1px solid #ecd98a;padding:12px;border-radius:9px;min-height:42px}
+.switchbox input{width:20px;height:20px}.session{font-weight:700;background:#dff1f4;color:#154c56;padding:10px 14px;border-radius:9px}
+.required{color:#a93434}.lookup{display:grid;grid-template-columns:180px auto auto;gap:10px;align-items:end}
+.mode{font-weight:700;padding:10px 14px;border-radius:9px;background:#e7eff1}.mode.edit{background:#fff0c7;color:#775500}
+.records{overflow:auto;max-height:360px;border:1px solid #d8e2e5;border-radius:9px}
+.records table{width:100%;border-collapse:collapse;font-size:13px}.records th,.records td{padding:8px 10px;border-bottom:1px solid #e3eaec;text-align:left;white-space:nowrap}
+.records th{position:sticky;top:0;background:#edf6f7;z-index:1}.records tr:hover{background:#f4fafb;cursor:pointer}.records .active{background:#fff0c7}
+.muted{color:#60737a}.recordsbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bulkbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:10px 0;padding:12px;background:#edf6f7;border:1px solid #cfe2e6;border-radius:9px}.bulkbar .field{min-width:180px}.bulkbar .field.grow{flex:1;min-width:220px}.bulkcount{font-weight:700;padding:10px 12px;background:white;border-radius:8px;border:1px solid #d8e2e5}.quick-edit{margin-top:12px;padding:16px;border:1px solid #8bbcc4;border-radius:12px;background:#f3fafb}.quick-edit-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.quick-edit .field{flex:1;min-width:220px}.records th.sel,.records td.sel{width:42px;text-align:center}.records input.rowSelect{width:18px;height:18px;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:850px){.lookup{grid-template-columns:1fr 1fr}.lookup .mode{grid-column:1/-1}.grid{grid-template-columns:1fr 1fr}.calc{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.lookup{grid-template-columns:1fr}.grid,.calc{grid-template-columns:1fr}.actions .btn{width:100%}}
+
+/* Modernização + Histórico / Conferência */
+.top{background:linear-gradient(135deg,#0b5f6c,#16889a);box-shadow:0 14px 34px #0f667429}
+.btn{transition:.18s ease;box-shadow:0 4px 12px #16343a12}.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px #16343a22}.btn:active{transform:translateY(0)}
+.primary{background:linear-gradient(135deg,#0f6674,#16889a)}.secondary{background:#f0f6f7;border:1px solid #d2e2e5}.danger{background:linear-gradient(135deg,#a93434,#c84b4b)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:7px;background:#e8f0f2;border-radius:14px;position:sticky;top:8px;z-index:20;box-shadow:0 7px 22px #15323912}
+.tabbtn{flex:1;min-width:170px;border:0;border-radius:10px;padding:12px 15px;background:transparent;color:#36535b;font-weight:800;cursor:pointer}.tabbtn.active{background:#fff;color:#0f6674;box-shadow:0 3px 12px #15323917}
+.tab-panel{display:none}.tab-panel.active{display:block}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.filters .field select{height:42px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}.kpi{padding:16px;border:1px solid #d8e5e8;border-radius:14px;background:linear-gradient(180deg,#fff,#f8fbfc)}.kpi b{display:block;font-size:24px;color:#0f6674;margin-top:4px}.kpi span{font-size:12px;color:#60737a;font-weight:700}
+.quality-table{overflow:auto;max-height:420px;border:1px solid #d8e2e5;border-radius:12px}.quality-table table{width:100%;border-collapse:collapse;font-size:13px}.quality-table th,.quality-table td{padding:9px 10px;border-bottom:1px solid #e5ecee;text-align:left;white-space:nowrap}.quality-table th{position:sticky;top:0;background:#edf6f7;z-index:2}.quality-table tr.warn{background:#fff8e5}.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-weight:800;font-size:11px}.badge.ok{background:#dff3e6;color:#176337}.badge.warn{background:#fff0c7;color:#7a5700}.badge.bad{background:#f8dddd;color:#8b1c1c}
+.barlist{display:grid;gap:10px}.barrow{display:grid;grid-template-columns:minmax(140px,240px) 1fr 90px;gap:10px;align-items:center}.bartrack{height:13px;background:#e8eff1;border-radius:999px;overflow:hidden}.barfill{height:100%;background:linear-gradient(90deg,#0f6674,#44aabd);border-radius:999px}.barlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barvalue{text-align:right;font-weight:800;color:#36535b}.split2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.section-title{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.mutedbox{padding:12px 14px;border-radius:10px;background:#f2f6f7;color:#547079;font-size:13px}
+@media(max-width:950px){.filters{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.split2{grid-template-columns:1fr}}
+@media(max-width:560px){.filters,.kpis{grid-template-columns:1fr}.tabbtn{min-width:100%}.barrow{grid-template-columns:110px 1fr 70px}}
+@media print{body.print-history .top,body.print-history .tabs,body.print-history #panel-form,body.print-history #panel-summary,body.print-history #historyActions,body.print-history .note{display:none!important}body.print-history #panel-history{display:block!important}.wrap{max-width:none;padding:0}.card{box-shadow:none;break-inside:avoid}.quality-table{max-height:none;overflow:visible}.quality-table th{position:static}}
+
+
+.importbox{border:2px dashed #8bbcc4;background:#f7fbfc;border-radius:14px;padding:16px}.importgrid{display:grid;grid-template-columns:minmax(220px,1fr) auto auto;gap:10px;align-items:end}.importstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.importstat{background:white;border:1px solid #d8e5e8;border-radius:10px;padding:11px}.importstat b{display:block;font-size:20px;color:#0f6674}.importpreview{margin-top:12px;max-height:330px;overflow:auto;border:1px solid #d8e2e5;border-radius:10px;background:#fff}.importpreview table{width:100%;border-collapse:collapse;font-size:12px}.importpreview th,.importpreview td{padding:7px 8px;border-bottom:1px solid #e5ecee;text-align:left;white-space:nowrap}.importpreview th{position:sticky;top:0;background:#edf6f7;z-index:2}.importpreview tr.bad{background:#fff0f0}.importpreview tr.dup{background:#fff8e5}.importhelp{font-size:12px;color:#547079;margin-top:8px}.sage-edit{min-width:110px;height:32px;padding:5px 7px;border:1px solid #c7d6da;border-radius:6px;background:#fff;font-size:12px}.sage-edit.missing{border-color:#c97b37;background:#fff8e9}.sage-filter-select{min-width:165px;max-width:230px}.sage-row-ready{background:#f1fbf4}.sage-row-bad{background:#fff3f0}.sage-row-dup{background:#fff8e5}@media(max-width:850px){.importgrid{grid-template-columns:1fr}.importstats{grid-template-columns:1fr 1fr}}@media(max-width:560px){.importstats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Inserção Rápida de Vendas</h1>
+    <div>Ligado diretamente à tabela <b>vendas</b> do Supabase. Não é necessário carregar nem descarregar Excel.</div>
+    <div class="bar" style="margin-top:14px">
+      <button class="btn secondary" id="refresh">Atualizar dados</button>
+      <button class="btn secondary" id="clear">Limpar formulário</button>
+    </div>
+    <div class="status" id="status">A ligar ao Supabase…</div>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="tabs">
+    <button class="tabbtn active" data-tab="form">Nova Venda / Edição</button>
+    <button class="tabbtn" data-tab="history">Histórico / Conferência</button>
+    <button class="tabbtn" data-tab="summary">Resumo</button>
+  </div>
+
+  <div id="panel-form" class="tab-panel active">
+
+  <div class="card">
+    <h2>Procurar e editar registo</h2>
+    <div class="lookup">
+      <div class="field"><label>ID da venda</label><input id="rowSearch" type="number" min="1" step="1" placeholder="Ex.: 4575"></div>
+      <button class="btn secondary" id="loadRow">Carregar venda</button>
+      <button class="btn secondary" id="newMode">Nova venda</button>
+      <span class="mode" id="modeLabel">Modo: Nova venda</span>
+    </div>
+    <div class="bulkbar" id="loadBar" style="margin-top:16px">
+      <div class="field">
+        <label>Carregar dados</label>
+        <select id="loadMode">
+          <option value="all">Base completa</option>
+          <option value="client">Cliente</option>
+          <option value="supplier">Fornecedor</option>
+          <option value="seller">Vendedor</option>
+          <option value="year">Ano</option>
+          <option value="missing">Campos por preencher</option>
+        </select>
+      </div>
+      <div class="field grow" id="loadValueWrap">
+        <label id="loadValueLabel">Valor do filtro</label>
+        <input id="loadValue" placeholder="Não é necessário na Base completa">
+      </div>
+      <button class="btn primary" id="loadFiltered">Carregar dados</button>
+      <span class="bulkcount" id="loadInfo">Escolhe um filtro e carrega</span>
+    </div>
+    <div class="recordsbar">
+      <b>Registos no Supabase</b>
+      <input id="recordFilter" placeholder="Pesquisar nos registos carregados" style="height:38px;min-width:280px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px">
+      <select id="recordStatusFilter" title="Filtrar por estado de preenchimento" style="height:38px;min-width:175px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px;background:white">
+        <option value="">Todos</option>
+        <option value="complete">✓ Completos</option>
+        <option value="incomplete">⚠ Incompletos</option>
+      </select>
+      <button class="btn secondary" id="showPrevious">◀ Anteriores</button>
+      <button class="btn secondary" id="showNext">Seguintes ▶</button>
+      <span class="muted" id="recordPage"></span>
+    </div>
+    <div class="bulkbar">
+      <button class="btn secondary" id="selectFiltered">Selecionar todos os filtrados</button>
+      <button class="btn secondary" id="clearSelection">Limpar seleção</button>
+      <span class="bulkcount" id="selectedCount">0 selecionados</span>
+      <div class="field">
+        <label>Campo a editar em massa</label>
+        <select id="bulkField">
+          <option value="">Escolher campo…</option>
+          <option value="GRUPO DE CLIENTE">Grupo de Cliente</option>
+          <option value="ASSOCIADO">Associado</option>
+          <option value="FORNECEDOR">Fornecedor</option>
+          <option value="TECNICO">Técnico</option>
+          <option value="VENDEDOR">Vendedor</option>
+          <option value="PCUSTO">Preço de Custo</option>
+          <option value="DISTRITO">Distrito</option>
+          <option value="DATA VENDA">Data da Venda</option>
+          <option value="SEMANA">Semana</option>
+          <option value="ESPANHA_SEM_IVA">Venda para Espanha — sem IVA</option>
+        </select>
+      </div>
+      <div class="field grow">
+        <label>Novo valor</label>
+        <input id="bulkValue" placeholder="Introduza o novo valor">
+        <select id="bulkSpainValue" style="display:none;width:100%;height:42px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px;background:white;font-size:15px">
+          <option value="1">Sim — sem IVA</option>
+          <option value="0">Não — calcular IVA a 23%</option>
+        </select>
+      </div>
+      <button class="btn primary" id="applyBulk">Aplicar aos selecionados</button>
+    </div>
+    <div class="records" id="recordsTable"><div class="muted" style="padding:14px">A carregar registos…</div></div>
+  </div>
+
+
+
+  <div class="card" id="invoiceCard">
+<h2>Importar fatura PDF / fotografia</h2>
+<p>PDF, JPG, PNG ou WEBP · até 5 MB / 20 páginas. Confere sempre o resultado antes de guardar. A leitura é feita neste dispositivo.</p>
+<input id="invoiceFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+<button class="btn primary" id="readInvoice">Ler fatura</button>
+<p id="invoiceStatus" role="status" aria-live="polite">Escolhe a fatura. Os artigos serão apresentados na tabela de conferência abaixo.</p>
+<details><summary>Ver / corrigir texto reconhecido</summary><textarea id="invoiceText" style="width:100%;height:260px" aria-label="Texto reconhecido da fatura"></textarea><button id="reinterpretInvoice" class="btn secondary">Reinterpretar texto</button></details>
+<label style="display:block;margin-top:12px"><input type="checkbox" id="invoiceConfirmed"> Conferi cliente, NIF, data, artigos, quantidades, IVA e valores com a fatura original.</label>
+<p>O preço de custo fica para preenchimento manual. Usa «Gravar linhas prontas no Supabase» depois de completares os campos obrigatórios. O anexo poderá ser descarregado no Histórico.</p>
+</div>
+<div class="card" id="excelImportCard">
+    <h2>Carregar ficheiro original do SAGE</h2>
+    <div class="importbox">
+      <div class="importgrid">
+        <div class="field">
+          <label>Ficheiro recebido do SAGE (.xls ou .xlsx)</label>
+          <input id="excelFile" type="file" accept=".xlsx,.xls">
+        </div>
+        <button class="btn primary" id="validateExcel" disabled>Ler ficheiro SAGE</button>
+        <button class="btn primary" id="importExcel" disabled>Gravar linhas prontas no Supabase</button>
+      </div>
+      <div class="importhelp">
+        Não é necessário copiar para outro Excel. Este formulário está ajustado ao relatório SAGE com Cliente por agrupamento e colunas Artigo, Descrição, Quantidade, Mercadoria, Descontos, Outros e Valor Líquido,
+        carrega cada valor no campo correto e tenta completar automaticamente, a partir do Supabase, os dados já conhecidos do Cliente e do Artigo. O que continuar em falta fica editável aqui.
+        A margem, margem %, IVA, valor total, ano e mês podem ser calculados pelo próprio formulário.
+      </div>
+
+      <div class="importstats" id="importStats" style="display:none"></div>
+
+      <div id="sageMissingPanel" style="display:none;margin-top:14px">
+        <h3 style="margin:0 0 8px">Preencher campos em falta</h3>
+        <div class="small" style="margin-bottom:10px">
+          Introduz um valor e aplica-o às linhas selecionadas. Também podes editar cada célula diretamente na tabela abaixo.
+        </div>
+        <div class="bulkbar">
+          <button class="btn secondary" id="sageSelectAll">Selecionar todas</button>
+          <button class="btn secondary" id="sageSelectMissing">Selecionar só incompletas</button>
+          <button class="btn secondary" id="sageClearSelection">Limpar seleção</button>
+          <span class="bulkcount" id="sageSelectedCount">0 selecionadas</span>
+
+          <div class="field">
+            <label>Campo a preencher</label>
+            <select id="sageBulkField">
+              <option value="">Escolher campo…</option>
+              <option value="DATA VENDA">Data da Venda</option>
+              <option value="SEMANA">Semana</option>
+              <option value="CLIENTES">Cliente</option>
+              <option value="GRUPO DE CLIENTE">Grupo de Cliente</option>
+              <option value="ASSOCIADO">Associado</option>
+              <option value="CONTRIBUINTE">Contribuinte / NIF</option>
+              <option value="DISTRITO">Distrito</option>
+              <option value="VENDEDOR">Vendedor</option>
+              <option value="TECNICO">Técnico</option>
+              <option value="FORNECEDOR">Fornecedor</option>
+              <option value="PCUSTO">Preço de Custo</option>
+              <option value="AREA DE NEGOCIO">Área de Negócio</option>
+              <option value="GRUPO">Grupo</option>
+              <option value="FAMILIAS">Família</option>
+              <option value="SUBFAMILIAS">Subfamília</option>
+              <option value="ESPANHA_SEM_IVA">Espanha sem IVA</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label>Valor</label>
+            <input id="sageBulkValue" placeholder="Valor a aplicar" list="sageBulkOptions" autocomplete="off">
+            <datalist id="sageBulkOptions"></datalist>
+            <select id="sageBulkYesNo" style="display:none;width:100%;height:42px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px;background:white;font-size:15px">
+              <option value="NÃO">NÃO — IVA 23%</option>
+              <option value="SIM">SIM — sem IVA</option>
+            </select>
+          </div>
+          <button class="btn primary" id="sageApplyBulk">Aplicar às selecionadas</button>
+        </div>
+      </div>
+
+      <div class="importpreview" id="importPreview" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Cliente</h2><div class="grid" id="cliente"></div></div>
+  <div class="card"><h2>Documento / Data</h2><div class="grid" id="documento"></div></div>
+  <div class="card"><h2>Artigo</h2><div class="grid" id="artigo"></div></div>
+  <div class="card">
+    <h2>Valores</h2>
+    <div class="grid" id="valores"></div>
+    <div class="switchbox" style="margin-top:14px">
+      <input type="checkbox" id="spainNoVat" />
+      <label for="spainNoVat"><b>Venda para Espanha — sem IVA</b><br><span class="small">Ao marcar, o IVA passa automaticamente para 0. Ao desmarcar, volta a calcular 23%.</span></label>
+    </div>
+  </div>
+  <div class="card"><h2>Cálculos automáticos</h2><div class="calc" id="calculos"></div></div>
+
+  <div class="actions">
+    <button class="btn primary" id="save">Guardar no Supabase</button>
+    <span class="session" id="sessionCount">Alterações nesta sessão: 0</span>
+  </div>
+
+  </div>
+
+  <div id="panel-history" class="tab-panel">
+    <div class="card">
+      <div class="section-title"><div><h2 style="margin-bottom:4px">Histórico / Conferência</h2><div class="small">Escolhe «Campo em falta» para ver apenas as vendas com esse campo vazio. Para procurar em toda a base, usa «Base completa» e «Carregar dados» na aba Nova Venda / Edição. Abre uma linha em «Editar» para a completar.</div></div>
+        <div class="actions" id="historyActions"><button class="btn secondary" id="exportCsv">Exportar CSV</button><button class="btn secondary" id="exportPdf">Exportar / Imprimir PDF</button></div>
+      </div>
+      <div class="filters" style="margin-top:16px">
+        <div class="field"><label>Cliente</label><select id="hfClient"><option value="">Todos</option></select></div>
+        <div class="field"><label>Artigo</label><select id="hfArticle"><option value="">Todos</option></select></div>
+        <div class="field"><label>Distrito</label><select id="hfDistrict"><option value="">Todos</option></select></div>
+        <div class="field"><label>Fornecedor</label><select id="hfSupplier"><option value="">Todos</option></select></div>
+        <div class="field"><label>Área de Negócio</label><select id="hfArea"><option value="">Todas</option></select></div>
+        <div class="field"><label>Ano</label><select id="hfYear"><option value="">Todos</option></select></div>
+        <div class="field"><label>Mês</label><select id="hfMonth"><option value="">Todos</option></select></div>
+        <div class="field"><label>Semana</label><select id="hfWeek"><option value="">Todas</option></select></div>
+        <div class="field"><label for="hfMissingField">Campo em falta</label><select id="hfMissingField"><option value="">Todos os registos</option></select></div>
+      </div>
+      <div class="recordsbar" style="margin-top:12px"><select id="hfStatus" style="height:38px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px"><option value="">Todos os estados</option><option value="ok">✓ Conforme</option><option value="warn">⚠ Verificar</option></select><input id="hfSearch" placeholder="Pesquisar ID, cliente, artigo, descrição..." style="height:38px;min-width:280px;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px"><button class="btn secondary" id="clearHistoryFilters">Limpar filtros</button><span class="muted" id="historyCount" role="status" aria-live="polite"></span></div>
+      <div class="kpis" id="historyKpis"></div>
+      <div class="quality-table" id="historyTable"></div>
+      <div id="quickEdit" class="quick-edit" style="display:none" aria-live="polite"><h3 id="quickEditTitle"></h3><div class="quick-edit-row"><div class="field"><label id="quickEditLabel" for="quickEditValue"></label><input id="quickEditValue"></div><button type="button" class="btn primary" id="quickEditSave">Gravar campo</button><button type="button" class="btn secondary" id="quickEditCancel">Cancelar</button></div></div>
+    </div>
+    <div class="card">
+      <h2>Campos vazios por coluna</h2>
+      <div class="small">Mostra quantas células estão vazias em cada coluna dos registos atualmente filtrados.</div>
+      <div class="quality-table" id="columnQuality" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div id="panel-summary" class="tab-panel">
+    <div class="card"><h2>Resumo da base de vendas</h2><div class="kpis" id="summaryKpis"></div><div class="mutedbox">Os gráficos são calculados a partir dos registos atualmente carregados da tabela <b>vendas</b>, origem <b>BASE_SAGE</b>.</div></div>
+    <div class="split2">
+      <div class="card"><h2>Vendas por Área de Negócio</h2><div id="chartArea" class="barlist"></div></div>
+      <div class="card"><h2>Vendas por Distrito</h2><div id="chartDistrict" class="barlist"></div></div>
+    </div>
+    <div class="split2">
+      <div class="card"><h2>Top Fornecedores</h2><div id="chartSupplier" class="barlist"></div></div>
+      <div class="card"><h2>Qualidade dos dados</h2><div id="chartQuality" class="barlist"></div></div>
+    </div>
+  </div>
+
+  <div class="note"><b>Importante:</b> ao carregar em <b>Guardar no Supabase</b>, a venda fica imediatamente gravada na base central. O Portal DM passa a lê-la na atualização seguinte.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const SUPABASE_URL='https://lyihzeddgfbzmuqwrjya.supabase.co';
+const SUPABASE_KEY='sb_publishable_sBVSviRAaAi_l92aszt9xg_Q76yHSZC';
+const TABLE='vendas';
+const SOURCE_KEY='BASE_SAGE';
+
+const sections={
+  cliente:['CLIENTES','GRUPO DE CLIENTE','ASSOCIADO','CONTRIBUINTE','DISTRITO','VENDEDOR'],
+  documento:['DATA','DATA VENDA','SEMANA','AREA DE NEGOCIO','TECNICO'],
+  artigo:['ARTIGO','DESCRIÇAO','FORNECEDOR','PCUSTO','GRUPO','FAMILIAS','SUBFAMILIAS'],
+  valores:['QUANTIDADE','VALOR LIQUIDO','IVA']
+};
+const listFields=['CLIENTES','GRUPO DE CLIENTE','ASSOCIADO','DISTRITO','VENDEDOR','ARTIGO','FORNECEDOR','AREA DE NEGOCIO','TECNICO','GRUPO','FAMILIAS','SUBFAMILIAS'];
+const numeric=new Set(['QUANTIDADE','VALOR LIQUIDO','IVA','PCUSTO','SEMANA']);
+let rows=[],controls={},sessionSaved=0,ivaManual=false,semanaManual=false,editId=null,recordOffset=0,loading=false,currentLoadMode='all',currentLoadValue='';
+let selectedIds=new Set();
+let quickEditState=null;
+const PAGE_SIZE=25;
+
+// ===== CONFORMIDADE OFICIAL DA TABELA VENDAS =====
+const CONFORMIDADE_FIELDS=[
+  ['CLIENTES','Cliente'],
+  ['GRUPO DE CLIENTE','Grupo de Cliente'],
+  ['ASSOCIADO','Associado'],
+  ['DISTRITO','Distrito'],
+  ['FORNECEDOR','Fornecedor'],
+  ['VENDEDOR','Vendedor'],
+  ['ARTIGO','Artigo'],
+  ['QUANTIDADE','Quantidade'],
+  ['VALOR LIQUIDO','PVenda'],
+  ['PCUSTO','Preço de Custo'],
+  ['AREA DE NEGOCIO','Área de Negócio'],
+  ['SEMANA','Semana'],
+  ['DATA VENDA','Data da Venda']
+];
+
+function valorPreenchido(v){
+  // Zero é um valor válido; apenas null/undefined/string vazia contam como falta.
+  return !(v===null || v===undefined || (typeof v==='string' && v.trim()===''));
+}
+function camposEmFalta(r){
+  return CONFORMIDADE_FIELDS.filter(([key])=>!valorPreenchido(r[key])).map(([,label])=>label);
+}
+function estadoConformidade(r){
+  const faltam=camposEmFalta(r);
+  return {conforme:faltam.length===0,faltam};
+}
+function resumoConformidade(){
+  const total=rows.length;
+  const conformes=rows.filter(r=>estadoConformidade(r).conforme).length;
+  return {total,conformes,verificar:total-conformes};
+}
+// Técnico é facultativo. Margem não é requisito manual:
+// é calculada a partir de PVenda/Valor Líquido e PCUSTO.
+
+// Em modo de edição, apenas estes campos podem ser alterados.
+const EDITABLE_FIELDS=new Set(['CONTRIBUINTE','FORNECEDOR','TECNICO','VENDEDOR','PCUSTO','DISTRITO','DATA VENDA','SEMANA','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS','GRUPO DE CLIENTE','ASSOCIADO']);
+
+function today(){return new Date().toISOString().slice(0,10)}
+function label(x){return x.replaceAll('_',' ')}
+function unique(field){return [...new Set(rows.map(r=>String(r[field]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'))}
+function money(n){return new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n||0)}
+function message(t,ok=false){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+function val(k){return controls[k]?.value??''}
+function num(k){let s=String(val(k)).replace(',','.');let n=parseFloat(s);return Number.isFinite(n)?n:0}
+function setNumber(k,n){if(controls[k])controls[k].value=Number(n||0).toFixed(2)}
+
+function isoWeek(d){
+  const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));
+  const y=new Date(Date.UTC(x.getUTCFullYear(),0,1));
+  return Math.ceil((((x-y)/86400000)+1)/7);
+}
+function applyAutomaticWeek(){
+  if(!controls.SEMANA)return;
+  const d=val('DATA')?new Date(val('DATA')+'T12:00:00'):null;
+  controls.SEMANA.value=d&&!isNaN(d)?isoWeek(d):'';
+}
+function applyAutomaticVat(){
+  const noVat=document.getElementById('spainNoVat').checked;
+  setNumber('IVA',noVat?0:num('VALOR LIQUIDO')*0.23)
+}
+function calculated(){
+  const d=val('DATA')?new Date(val('DATA')+'T12:00:00'):null;
+  const liquido=num('VALOR LIQUIDO'),iva=num('IVA'),pc=num('PCUSTO');
+
+  // PCUSTO representa o custo total da linha e não deve ser multiplicado pela QUANTIDADE.
+  // Em notas de crédito (VALOR LIQUIDO negativo), o custo é tratado com sinal negativo
+  // apenas para o cálculo da margem. Ex.: -195,43 - (-93,59) = -101,84.
+  // A percentagem usa o valor absoluto da venda no denominador, para manter o sinal
+  // da margem: -101,84 / 195,43 = -52,11%.
+  const custoAjustado=liquido<0?-Math.abs(pc):Math.abs(pc);
+  const margem=liquido-custoAjustado;
+
+  return {
+    ANO:d?d.getFullYear():null,
+    MES:d?d.getMonth()+1:null,
+    SEMANA:val('SEMANA')===''?null:Math.trunc(num('SEMANA')),
+    VALOR_TOTAL:liquido+iva,
+    MARGEM:margem,
+    MARGEM_PERCENT:liquido?margem/Math.abs(liquido):0
+  }
+}
+function calc(){
+  const c=calculated();
+  document.getElementById('calculos').innerHTML=[
+    ['ANO',c.ANO??''],['MÊS',c.MES??''],['SEMANA',c.SEMANA??''],
+    ['VALOR TOTAL',money(c.VALOR_TOTAL)],['MARGEM',money(c.MARGEM)],
+    ['MARGEM %',(c.MARGEM_PERCENT*100).toFixed(2)+'%']
+  ].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')
+}
+
+function field(container,name){
+  const d=document.createElement('div');d.className='field';
+  const l=document.createElement('label');
+  l.innerHTML=label(name)+(name==='DATA VENDA'||name==='CLIENTES'||name==='GRUPO DE CLIENTE'||name==='ASSOCIADO'||name==='DISTRITO'||name==='FORNECEDOR'||name==='VENDEDOR'||name==='ARTIGO'||name==='QUANTIDADE'||name==='VALOR LIQUIDO'||name==='PCUSTO'||name==='AREA DE NEGOCIO'||name==='SEMANA'?'<span class="required"> *</span>':'');
+  d.appendChild(l);
+  let el;
+  if(listFields.includes(name)){
+    el=document.createElement('input');el.setAttribute('list','list-'+name);
+    const dl=document.createElement('datalist');dl.id='list-'+name;
+    unique(name).forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o)});
+    d.appendChild(dl);
+  }else{
+    el=document.createElement('input');
+    el.type=(name==='DATA'||name==='DATA VENDA')?'date':numeric.has(name)?'number':'text';
+    if(el.type==='number')el.step=name==='SEMANA'?'1':'any';
+  }
+  el.id='f-'+name;
+  if(name==='VALOR LIQUIDO')el.addEventListener('input',()=>{if(!ivaManual)applyAutomaticVat();calc()});
+  else if(name==='IVA')el.addEventListener('input',()=>{ivaManual=true;calc()});
+  else if(name==='SEMANA')el.addEventListener('input',()=>{semanaManual=true;calc()});
+  else if(name==='DATA')el.addEventListener('input',()=>{if(!semanaManual)applyAutomaticWeek();calc()});
+  else el.addEventListener('input',calc);
+  if(name==='CLIENTES')el.addEventListener('change',()=>autofillClient());
+  if(name==='ARTIGO')el.addEventListener('change',()=>autofillArticle());
+  d.appendChild(el);container.appendChild(d);controls[name]=el;
+}
+function build(){
+  Object.entries(sections).forEach(([id,fs])=>{
+    const c=document.getElementById(id);c.innerHTML='';fs.forEach(f=>field(c,f))
+  });
+  controls.DATA.value=today();controls['DATA VENDA'].value=today();applyAutomaticWeek();applyAutomaticVat();calc();
+}
+function rebuildLists(){
+  const previous={};Object.keys(controls).forEach(k=>previous[k]=controls[k]?.value??'');
+  build();Object.keys(previous).forEach(k=>{if(controls[k]&&previous[k]!=='')controls[k].value=previous[k]});calc();
+}
+function autofillClient(){
+  if(editId)return;
+  const v=val('CLIENTES').trim();
+  for(let i=rows.length-1;i>=0;i--){
+    if(String(rows[i].CLIENTES??'').trim()===v){
+      ['CONTRIBUINTE','DISTRITO'].forEach(f=>{if(controls[f])controls[f].value=rows[i][f]??''});
+      calc();break;
+    }
+  }
+}
+function autofillArticle(){
+  if(editId)return;
+  const v=val('ARTIGO').trim();
+  for(let i=rows.length-1;i>=0;i--){
+    if(String(rows[i].ARTIGO??'').trim()===v){
+      ['DESCRIÇAO','FORNECEDOR'].forEach(f=>{if(controls[f])controls[f].value=rows[i][f]??''});
+      calc();break;
+    }
+  }
+}
+function updateStatus(){
+  document.getElementById('sessionCount').textContent=`Alterações nesta sessão: ${sessionSaved}`;
+  const qc=resumoConformidade();
+  document.getElementById('status').textContent=`Supabase ligado — ${rows.length} registos — ✓ ${qc.conformes} conformes — ⚠ ${qc.verificar} a verificar — ${sessionSaved} alteração(ões) nesta sessão`;
+}
+function applyEditPermissions(){
+  const editing=!!editId;
+  const ALWAYS_EDITABLE=new Set(['AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS']);
+  Object.entries(controls).forEach(([name,el])=>{
+    // Nova venda: todos os campos ficam livres. Edição: apenas os autorizados.
+    // Estes quatro campos de classificação ficam SEMPRE livres para correção.
+    const canEdit=!editing || EDITABLE_FIELDS.has(name) || ALWAYS_EDITABLE.has(name);
+    el.readOnly=!canEdit;
+    el.disabled=false;
+    if(ALWAYS_EDITABLE.has(name)){
+      el.readOnly=false;
+      el.disabled=false;
+      el.removeAttribute('readonly');
+      el.removeAttribute('disabled');
+    }
+  });
+  const spain=document.getElementById('spainNoVat');
+  spain.disabled=false; // Vendas para Espanha é sempre editável.
+  spain.closest('.switchbox')?.classList.toggle('locked',false);
+}
+
+function updateMode(){
+  const m=document.getElementById('modeLabel');
+  if(editId){
+    m.textContent=`Modo: Editar venda ID ${editId}`;m.className='mode edit';
+    document.getElementById('save').textContent='Gravar alterações no Supabase'
+  }else{
+    m.textContent='Modo: Nova venda';m.className='mode';
+    document.getElementById('save').textContent='Guardar no Supabase'
+  }
+  applyEditPermissions();
+}
+function clearForm(showMessage=true){
+  Object.values(controls).forEach(x=>x.value='');
+  controls.DATA.value=today();controls['DATA VENDA'].value=today();document.getElementById('spainNoVat').checked=false;
+  ivaManual=false;semanaManual=false;editId=null;document.getElementById('rowSearch').value='';
+  applyAutomaticWeek();applyAutomaticVat();calc();updateMode();renderRecords();
+  if(showMessage)message('Formulário limpo. Modo Nova venda.',true);
+  controls.CLIENTES?.focus()
+}
+function fromDb(r){
+  return {
+    id:r.id, fatura_id:r.fatura_id, fatura_taxa:r.fatura_taxa, source_key:r.source_key, DATA:r.data_documento||'', 'DATA VENDA':r.data_venda||'',
+    ANO:r.ano, 'MÊS':r.mes, SEMANA:r.semana,
+    CLIENTES:r.cliente||'', 'GRUPO DE CLIENTE':r['Grupo de Cliente']??'', ASSOCIADO:r['Associado']??'', CONTRIBUINTE:r.nif||'', DISTRITO:r.distrito||'',
+    VENDEDOR:r.vendedor||'', TECNICO:r.tecnico||'', ARTIGO:r.artigo||'', 'DESCRIÇAO':r.descricao||'', FORNECEDOR:r.Fornecedor??r.fornecedor??'',
+    QUANTIDADE:r.quantidade, 'VALOR LIQUIDO':r.valor_liquido, IVA:r.iva,
+    'VALOR TOTAL':r.valor_total, PCUSTO:r.pcusto, MARGEM:r.margem,
+    'AREA DE NEGOCIO':r.area||'', GRUPO:r.grupo||'', FAMILIAS:r.familia||'', SUBFAMILIAS:r.subfamilia||''
+  }
+}
+function toDb(){
+  const c=calculated();
+  return {
+    source_key:SOURCE_KEY,
+    data_documento:val('DATA')||null,
+    data_venda:val('DATA VENDA')||null,
+    ano:c.ANO, mes:c.MES, semana:c.SEMANA,
+    vendedor:val('VENDEDOR').trim()||null,
+    tecnico:val('TECNICO').trim()||null,
+    cliente:val('CLIENTES').trim()||null,
+    'Grupo de Cliente':val('GRUPO DE CLIENTE').trim()||null,
+    'Associado':val('ASSOCIADO').trim()||null,
+    nif:val('CONTRIBUINTE').trim()||null,
+    artigo:val('ARTIGO').trim()||null,
+    descricao:val('DESCRIÇAO').trim()||null,
+    Fornecedor:val('FORNECEDOR').trim()||null,
+    quantidade:num('QUANTIDADE'),
+    valor_liquido:num('VALOR LIQUIDO'),
+    iva:num('IVA'),
+    valor_total:c.VALOR_TOTAL,
+    pcusto:num('PCUSTO'),
+    margem:c.MARGEM,
+    area:val('AREA DE NEGOCIO').trim()||null,
+    grupo:val('GRUPO').trim()||null,
+    familia:val('FAMILIAS').trim()||null,
+    subfamilia:val('SUBFAMILIAS').trim()||null,
+    distrito:val('DISTRITO').trim()||null,
+    updated_at:new Date().toISOString()
+  }
+}
+async function api(path,options={}){
+  const headers={
+    apikey:SUPABASE_KEY,
+    Authorization:`Bearer ${SUPABASE_KEY}`,
+    'Content-Type':'application/json',
+    Prefer:options.prefer||''
+  };
+  const res=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,headers:{...headers,...(options.headers||{})}});
+  if(!res.ok){
+    let txt=await res.text();throw new Error(txt||`Erro Supabase ${res.status}`);
+  }
+  if(res.status===204)return null;
+  const t=await res.text();return t?JSON.parse(t):null;
+}
+function dbFilterForLoad(mode,value){
+  const v=String(value??'').trim();
+  if(mode==='all')return '';
+  if(mode==='client')return `&cliente=eq.${encodeURIComponent(v)}`;
+  if(mode==='supplier')return `&Fornecedor=eq.${encodeURIComponent(v)}`;
+  if(mode==='seller')return `&vendedor=eq.${encodeURIComponent(v)}`;
+  if(mode==='year')return `&ano=eq.${encodeURIComponent(v)}`;
+  if(mode==='missing'){
+    // Filtra no próprio Supabase os registos com pelo menos um campo obrigatório nulo.
+    // Os nomes com espaços são colocados entre aspas conforme a sintaxe PostgREST.
+    const textFields=['cliente','"Grupo de Cliente"','"Associado"','distrito','Fornecedor','vendedor','artigo','area'];
+    const otherFields=['quantidade','valor_liquido','pcusto','semana','data_venda'];
+    const parts=[...textFields.flatMap(f=>[`${f}.is.null`,`${f}.eq.`]),...otherFields.map(f=>`${f}.is.null`)];
+    const orExpr='('+parts.join(',')+')';
+    return `&or=${encodeURIComponent(orExpr)}`;
+  }
+  return '';
+}
+
+function validateLoadFilter(mode,value){
+  const v=String(value??'').trim();
+  if(['client','supplier','seller'].includes(mode) && !v)throw new Error('Introduz o valor do filtro antes de carregar.');
+  if(mode==='year' && (!/^\d{4}$/.test(v) || Number(v)<2000 || Number(v)>2100))throw new Error('Introduz um ano válido com 4 dígitos.');
+}
+
+function loadModeText(mode,value){
+  const names={all:'Base completa',client:'Cliente',supplier:'Fornecedor',seller:'Vendedor',year:'Ano',missing:'Campos por preencher'};
+  return mode==='all'||mode==='missing'?names[mode]:`${names[mode]}: ${value}`;
+}
+
+async function loadRows(mode=document.getElementById('loadMode')?.value||currentLoadMode,value=document.getElementById('loadValue')?.value??currentLoadValue){
+  if(loading)return;
+  try{validateLoadFilter(mode,value)}catch(e){return message(e.message||String(e))}
+  loading=true;currentLoadMode=mode;currentLoadValue=String(value??'').trim();
+  document.getElementById('status').textContent='A carregar vendas do Supabase…';
+  document.getElementById('loadInfo').textContent='A carregar…';
+  try{
+    const all=[];const limit=1000,filter=dbFilterForLoad(currentLoadMode,currentLoadValue);
+    for(let offset=0;;offset+=limit){
+      const page=await api(`${TABLE}?select=*&source_key=eq.${encodeURIComponent(SOURCE_KEY)}${filter}&order=id.asc&limit=${limit}&offset=${offset}`,{method:'GET'});
+      all.push(...(page||[]));
+      if(!page||page.length<limit)break;
+    }
+    rows=all.map(fromDb);selectedIds.clear();editId=null;
+    rebuildLists();rebuildHistoryFilters();updateMode();updateStatus();recordOffset=Math.max(0,rows.length-PAGE_SIZE);renderRecords();renderHistory();renderSummary();
+    const desc=loadModeText(currentLoadMode,currentLoadValue);
+    document.getElementById('loadInfo').textContent=`${desc} — ${rows.length} registo(s)`;
+    message(`${rows.length} registo(s) carregado(s) do Supabase — ${desc}.`,true)
+  }catch(e){
+    document.getElementById('status').textContent='Erro na ligação ao Supabase.';
+    document.getElementById('loadInfo').textContent='Erro no carregamento';
+    message('Não foi possível carregar as vendas: '+(e.message||e))
+  }finally{loading=false}
+}
+
+async function loadAllRows(){
+  document.getElementById('loadMode').value='all';
+  document.getElementById('loadValue').value='';
+  updateLoadModeUi();
+  return loadRows('all','');
+}
+
+async function reloadCurrentRows(){return loadRows(currentLoadMode,currentLoadValue)}
+
+async function loadDbRow(id){
+  id=Number(id);if(!Number.isInteger(id)||id<1)return message('Introduz um ID válido.');
+  let obj=rows.find(r=>Number(r.id)===id);
+  if(!obj){
+    try{
+      const found=await api(`${TABLE}?select=*&source_key=eq.${encodeURIComponent(SOURCE_KEY)}&id=eq.${id}&limit=1`,{method:'GET'});
+      if(found&&found[0])obj=fromDb(found[0]);
+    }catch(e){return message('Erro ao procurar a venda ID '+id+': '+(e.message||e))}
+  }
+  if(!obj)return message(`Não encontrei a venda ID ${id}.`);
+  editId=id;
+  Object.keys(controls).forEach(h=>{if(controls[h])controls[h].value=obj[h]??''});
+  if(!controls.DATA.value && obj.ANO && obj['MÊS'])controls.DATA.value=`${obj.ANO}-${String(obj['MÊS']).padStart(2,'0')}-01`;
+  // Compatibilidade com registos antigos: alguns têm apenas uma das datas preenchida.
+  if(!controls['DATA VENDA'].value && controls.DATA.value)controls['DATA VENDA'].value=controls.DATA.value;
+  if(!controls.DATA.value && controls['DATA VENDA'].value)controls.DATA.value=controls['DATA VENDA'].value;
+  document.getElementById('spainNoVat').checked=Number(obj.IVA||0)===0;
+  ivaManual=true;semanaManual=true;document.getElementById('rowSearch').value=id;
+  calc();updateMode();renderRecords();
+  message(`Venda ID ${id} carregada. Pode editar Grupo de Cliente, Associado, Fornecedor, Técnico, Vendedor, Preço de Custo, Distrito, Data da Venda, Semana e Venda para Espanha.`,true);
+  window.scrollTo({top:document.getElementById('cliente').closest('.card').offsetTop-15,behavior:'smooth'})
+}
+function filteredRows(){
+  const q=document.getElementById('recordFilter').value.trim().toLowerCase();
+  const status=document.getElementById('recordStatusFilter')?.value||'';
+
+  return rows.filter(r=>{
+    // 1) Filtro por Completo / Incompleto, usando a mesma regra oficial de conformidade.
+    const complete=estadoConformidade(r).conforme;
+    if(status==='complete' && !complete)return false;
+    if(status==='incomplete' && complete)return false;
+
+    // 2) Pesquisa de texto dentro dos registos já carregados.
+    if(!q)return true;
+    return [r.id,r.CLIENTES,r.ARTIGO,r['DESCRIÇAO'],r.FORNECEDOR,r.VENDEDOR,r.TECNICO].some(v=>{
+      const text=String(v??'').trim().toLowerCase();
+      if(!text)return false;
+      // Pesquisa por palavras completas. Ex.: 'portes' encontra 'PORTES' e 'PORTES DE ENVIO',
+      // mas evita correspondências acidentais dentro de outras palavras/campos.
+      const words=text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      return words.includes(q) || text===q;
+    });
+  });
+}
+function updateSelectedCount(){
+  const n=selectedIds.size;
+  document.getElementById('selectedCount').textContent=`${n} selecionado${n===1?'':'s'}`;
+  document.getElementById('applyBulk').disabled=n===0;
+}
+function selectedFilteredRows(){
+  return filteredRows().filter(r=>selectedIds.has(Number(r.id)));
+}
+function renderRecords(){
+  const all=filteredRows();const max=Math.max(0,all.length-PAGE_SIZE);recordOffset=Math.min(Math.max(0,recordOffset),max);
+  const page=all.slice(recordOffset,recordOffset+PAGE_SIZE);const box=document.getElementById('recordsTable');
+  box.innerHTML=page.length?`<table><thead><tr><th class="sel">Sel.</th><th>ID</th><th>Data documento</th><th>Data venda</th><th>Semana</th><th>Cliente</th><th>Artigo</th><th>Descrição</th><th>Fornecedor</th><th>Qtd.</th><th>Valor líquido</th><th>Vendedor</th><th>Técnico</th><th>Conferência</th></tr></thead><tbody>${page.map(r=>`<tr data-id="${r.id}" class="${r.id===editId?'active':''}"><td class="sel"><input class="rowSelect" type="checkbox" data-id="${r.id}" ${selectedIds.has(Number(r.id))?'checked':''}></td><td><b>${r.id}</b></td><td>${r.DATA??''}</td><td>${r['DATA VENDA']??''}</td><td>${r.SEMANA??''}</td><td>${r.CLIENTES??''}</td><td>${r.ARTIGO??''}</td><td>${r['DESCRIÇAO']??''}</td><td>${r.FORNECEDOR??''}</td><td>${r.QUANTIDADE??''}</td><td>${r['VALOR LIQUIDO']??''}</td><td>${r.VENDEDOR??''}</td><td>${r.TECNICO??''}</td><td>${estadoConformidade(r).conforme?'✓ Conforme':'⚠ Verificar: '+estadoConformidade(r).faltam.join(', ')}</td></tr>`).join('')}</tbody></table>`:'<div class="muted" style="padding:14px">Sem resultados.</div>';
+  box.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.rowSelect'))return;loadDbRow(Number(tr.dataset.id))});
+  box.querySelectorAll('.rowSelect').forEach(cb=>cb.onchange=()=>{const id=Number(cb.dataset.id);cb.checked?selectedIds.add(id):selectedIds.delete(id);updateSelectedCount()});
+  document.getElementById('recordPage').textContent=all.length?`A mostrar ${recordOffset+1}-${Math.min(recordOffset+PAGE_SIZE,all.length)} de ${all.length}`:'Sem resultados';
+  updateSelectedCount();
+}
+
+
+const QUALITY_FIELDS=['DATA VENDA','CLIENTES','ARTIGO','DESCRIÇAO','FORNECEDOR','DISTRITO','VENDEDOR','TECNICO','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS','QUANTIDADE','VALOR LIQUIDO','PCUSTO'];
+const COLUMN_LABELS={id:'ID','DATA VENDA':'Data da Venda',CLIENTES:'Cliente',ARTIGO:'Artigo','DESCRIÇAO':'Descrição',FORNECEDOR:'Fornecedor',DISTRITO:'Distrito',VENDEDOR:'Vendedor',TECNICO:'Técnico','AREA DE NEGOCIO':'Área de Negócio',GRUPO:'Grupo',FAMILIAS:'Família',SUBFAMILIAS:'Subfamília',QUANTIDADE:'Quantidade','VALOR LIQUIDO':'PVenda',PCUSTO:'Preço de Custo'};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function blank(v){return v===null||v===undefined||String(v).trim()===''}
+function articlePatternMap(){
+  const groups=new Map();
+  rows.forEach(r=>{const a=String(r.ARTIGO??'').trim();if(!a)return;const sig=[r['AREA DE NEGOCIO'],r.GRUPO,r.FAMILIAS,r.SUBFAMILIAS].map(x=>String(x??'').trim()).join('¦');if(!sig.replaceAll('¦',''))return;const m=groups.get(a)||new Map();m.set(sig,(m.get(sig)||0)+1);groups.set(a,m)});
+  const out=new Map();groups.forEach((m,a)=>out.set(a,[...m.entries()].sort((x,y)=>y[1]-x[1])[0]?.[0]||''));return out
+}
+function rowReview(r,patterns){
+  const st=estadoConformidade(r);
+  const reasons=st.faltam.length?['Em falta: '+st.faltam.join(', ')]:[];
+  return {ok:st.conforme,reasons,missing:st.faltam};
+}
+function fillSelect(id,field){const el=document.getElementById(id);const cur=el.value;el.innerHTML='<option value="">Todos</option>'+unique(field).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.value=cur}
+function fillNumericSelect(id,field,allLabel='Todos'){
+  const el=document.getElementById(id),cur=el.value;
+  const vals=[...new Set(rows.map(r=>r[field]).filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''))]
+    .sort((a,b)=>Number(a)-Number(b));
+  el.innerHTML=`<option value="">${allLabel}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  el.value=cur;
+}
+function fillMonthSelect(){
+  const el=document.getElementById('hfMonth'),cur=el.value;
+  const nomes=['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const vals=[...new Set(rows.map(r=>r['MÊS']).filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''))]
+    .map(Number).filter(v=>v>=1&&v<=12).sort((a,b)=>a-b);
+  el.innerHTML='<option value="">Todos</option>'+vals.map(v=>`<option value="${v}">${String(v).padStart(2,'0')} · ${nomes[v]}</option>`).join('');
+  el.value=cur;
+}
+function rebuildMissingFieldFilter(){
+  const el=document.getElementById('hfMissingField'),cur=el.value;
+  el.innerHTML='<option value="">Todos os registos</option>'+CONFORMIDADE_FIELDS.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(key==='PCUSTO'?'PCusto — Preço de Custo':label)+' em falta</option>').join('');
+  el.value=cur;
+}
+function rebuildHistoryFilters(){
+  rebuildMissingFieldFilter();
+  fillSelect('hfClient','CLIENTES');
+  fillSelect('hfArticle','ARTIGO');
+  fillSelect('hfDistrict','DISTRITO');
+  fillSelect('hfSupplier','FORNECEDOR');
+  fillSelect('hfArea','AREA DE NEGOCIO');
+  fillNumericSelect('hfYear','ANO');
+  fillMonthSelect();
+  fillNumericSelect('hfWeek','SEMANA','Todas');
+}
+function historyRows(){
+  const vals={
+    CLIENTES:document.getElementById('hfClient').value,
+    ARTIGO:document.getElementById('hfArticle').value,
+    DISTRITO:document.getElementById('hfDistrict').value,
+    FORNECEDOR:document.getElementById('hfSupplier').value,
+    'AREA DE NEGOCIO':document.getElementById('hfArea').value,
+    ANO:document.getElementById('hfYear').value,
+    'MÊS':document.getElementById('hfMonth').value,
+    SEMANA:document.getElementById('hfWeek').value
+  };
+  const q=document.getElementById('hfSearch').value.trim().toLowerCase(),status=document.getElementById('hfStatus').value,patterns=articlePatternMap();
+  const missingField=document.getElementById('hfMissingField').value;
+  return rows.filter(r=>!missingField||!valorPreenchido(r[missingField])).filter(r=>Object.entries(vals).every(([f,v])=>!v||String(r[f]??'')===v)).filter(r=>!q||[r.id,r.CLIENTES,r.ARTIGO,r['DESCRIÇAO'],r.FORNECEDOR,r.DISTRITO,r.VENDEDOR,r.TECNICO].some(v=>String(v??'').toLowerCase().includes(q))).filter(r=>{if(!status)return true;const rev=rowReview(r,patterns);return status==='ok'?rev.ok:!rev.ok})
+}
+function renderHistory(){
+  const data=historyRows(),patterns=articlePatternMap(),warn=data.filter(r=>!rowReview(r,patterns).ok).length,totalVal=data.reduce((s,r)=>s+(Number(r['VALOR LIQUIDO'])||0),0);
+  const missingField=document.getElementById('hfMissingField').value;
+  document.getElementById('historyCount').textContent=`${data.length} registo(s)`+(missingField?' — '+(COLUMN_LABELS[missingField]||missingField)+' em falta':'');
+  document.getElementById('historyKpis').innerHTML=`<div class="kpi"><span>REGISTOS</span><b>${data.length}</b></div><div class="kpi"><span>CONFORMES</span><b>${data.length-warn}</b></div><div class="kpi"><span>A VERIFICAR</span><b>${warn}</b></div><div class="kpi"><span>CLIENTES</span><b>${new Set(data.map(r=>r.CLIENTES).filter(Boolean)).size}</b></div><div class="kpi"><span>VALOR LÍQUIDO</span><b style="font-size:19px">${money(totalVal)}</b></div>`;
+  const head=['Estado','ID','Data','Cliente','Artigo','Descrição','Fornecedor','Distrito','Área','Grupo','Família','Subfamília','Qtd.','Valor Líquido','PCusto','Vendedor','Técnico','Ação'];
+  document.getElementById('historyTable').innerHTML=data.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${data.map(r=>{const rev=rowReview(r,patterns);return `<tr class="${rev.ok?'':'warn'}" title="${esc(rev.reasons.join(' | '))}"><td>${rev.ok?'<span class="badge ok">✓ Conforme</span>':'<span class="badge warn">⚠ Verificar</span>'}</td><td><b>${esc(r.id)}</b></td><td>${esc(r['DATA VENDA'])}</td><td>${esc(r.CLIENTES)}</td><td>${esc(r.ARTIGO)}</td><td>${esc(r['DESCRIÇAO'])}</td><td>${esc(r.FORNECEDOR)}</td><td>${esc(r.DISTRITO)}</td><td>${esc(r['AREA DE NEGOCIO'])}</td><td>${esc(r.GRUPO)}</td><td>${esc(r.FAMILIAS)}</td><td>${esc(r.SUBFAMILIAS)}</td><td>${esc(r.QUANTIDADE)}</td><td>${esc(r['VALOR LIQUIDO'])}</td><td>${esc(r.PCUSTO)}</td><td>${esc(r.VENDEDOR)}</td><td>${esc(r.TECNICO)}</td><td>${r.fatura_id?`<button class="btn secondary invoiceDownload" data-invoice="${esc(r.fatura_id)}">Fatura</button>`:''}<button class="btn secondary historyEdit" data-id="${r.id}" style="padding:7px 10px">Editar</button></td></tr>`}).join('')}</tbody></table>`:'<div class="muted" style="padding:14px">Sem resultados.</div>';
+  document.querySelectorAll('.historyEdit').forEach(b=>b.onclick=()=>{const field=document.getElementById('hfMissingField').value;if(field)openQuickEdit(Number(b.dataset.id),field);else{switchTab('form');loadDbRow(Number(b.dataset.id))}});
+  document.querySelectorAll('.invoiceDownload').forEach(b=>b.onclick=()=>openInvoiceAttachment(b.dataset.invoice));
+  renderColumnQuality(data);
+}
+function openQuickEdit(id,field){
+  const row=rows.find(r=>Number(r.id)===id),box=document.getElementById('quickEdit');if(!row||!box)return;
+  quickEditState={id,field};const label=COLUMN_LABELS[field]||field,input=document.getElementById('quickEditValue');
+  document.getElementById('quickEditTitle').textContent='Preencher '+label+' · Venda ID '+id;document.getElementById('quickEditLabel').textContent=label;
+  input.value=row[field]??'';input.type=field==='DATA VENDA'?'date':['QUANTIDADE','VALOR LIQUIDO','PCUSTO','SEMANA'].includes(field)?'number':'text';input.removeAttribute('step');
+  if(['QUANTIDADE','VALOR LIQUIDO','PCUSTO','SEMANA'].includes(field))input.step='any';if(field==='SEMANA'){input.step='1';input.min='1';input.max='53'}else{input.removeAttribute('min');input.removeAttribute('max')}
+  box.style.display='block';document.getElementById('quickEditSave').onclick=saveQuickEdit;document.getElementById('quickEditCancel').onclick=()=>{quickEditState=null;box.style.display='none'};
+  input.focus();box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function saveQuickEdit(){
+  if(!quickEditState)return;const {id,field}=quickEditState,input=document.getElementById('quickEditValue'),raw=input.value.trim();
+  if(!raw)return message('Preenche o campo antes de gravar.');
+  const columns={'DATA VENDA':'data_venda',CLIENTES:'cliente',ARTIGO:'artigo','DESCRIÇAO':'descricao',FORNECEDOR:'Fornecedor',DISTRITO:'distrito',VENDEDOR:'vendedor',TECNICO:'tecnico','AREA DE NEGOCIO':'area',GRUPO:'grupo',FAMILIAS:'familia',SUBFAMILIAS:'subfamilia',QUANTIDADE:'quantidade','VALOR LIQUIDO':'valor_liquido',PCUSTO:'pcusto',SEMANA:'semana'};
+  const column=columns[field];if(!column)return message('Este campo não pode ser editado diretamente.');
+  let value=raw;const payload={updated_at:new Date().toISOString()};
+  if(['QUANTIDADE','VALOR LIQUIDO','PCUSTO','SEMANA'].includes(field)){value=Number(raw.replace(',','.'));if(!Number.isFinite(value))return message('Introduz um valor numérico válido.');if(field==='SEMANA'&&(!Number.isInteger(value)||value<1||value>53))return message('A semana deve ser um número inteiro entre 1 e 53.')}
+  payload[column]=value;const row=rows.find(r=>Number(r.id)===id);if(field==='PCUSTO'){const liquido=Number(row?.['VALOR LIQUIDO'])||0;payload.margem=liquido-(liquido<0?-Math.abs(value):Math.abs(value))}
+  const btn=document.getElementById('quickEditSave');btn.disabled=true;
+  try{await api(TABLE+'?id=eq.'+id+'&source_key=eq.'+encodeURIComponent(SOURCE_KEY),{method:'PATCH',body:JSON.stringify(payload),prefer:'return=minimal'});if(row){row[field]=value;if(field==='PCUSTO')row.MARGEM=payload.margem}quickEditState=null;message((COLUMN_LABELS[field]||field)+' da venda ID '+id+' atualizado.',true);document.getElementById('quickEdit').style.display='none';rebuildHistoryFilters();renderHistory()}catch(e){message('Erro ao gravar o campo: '+(e.message||e))}finally{if(document.getElementById('quickEditSave'))document.getElementById('quickEditSave').disabled=false}
+}
+function renderColumnQuality(data){
+  const fields=CONFORMIDADE_FIELDS.map(([key])=>key);
+  const n=data.length;document.getElementById('columnQuality').innerHTML=`<table><thead><tr><th>Coluna</th><th>Preenchidos</th><th>Vazios</th><th>% vazio</th><th>Estado</th></tr></thead><tbody>${fields.map(f=>{const empty=data.filter(r=>blank(r[f])).length,p=n?empty/n*100:0;return `<tr><td><b>${esc(COLUMN_LABELS[f]||f)}</b></td><td>${n-empty}</td><td><button type="button" class="btn secondary missingColumnFilter" data-field="${esc(f)}" style="padding:6px 10px" title="Mostrar registos com ${esc(COLUMN_LABELS[f]||f)} em falta" ${empty?'':'disabled'}>${empty} · Ver registos</button></td><td>${p.toFixed(1)}%</td><td>${empty===0?'<span class="badge ok">Completo</span>':p<10?'<span class="badge warn">Alguns vazios</span>':'<span class="badge bad">Rever</span>'}</td></tr>`}).join('')}</tbody></table>`;
+  document.querySelectorAll('.missingColumnFilter').forEach(button=>button.onclick=()=>{
+    document.getElementById('hfMissingField').value=button.dataset.field;
+    // Um campo vazio implica «Verificar»; remover um eventual estado «Conforme» incompatível.
+    document.getElementById('hfStatus').value='';
+    renderHistory();
+    document.getElementById('hfMissingField').focus();
+    document.getElementById('panel-history').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+}
+function countsBy(field){const m=new Map();rows.forEach(r=>{const k=String(r[field]??'').trim()||'(Sem valor)';m.set(k,(m.get(k)||0)+(Number(r['VALOR LIQUIDO'])||0))});return [...m.entries()].sort((a,b)=>b[1]-a[1])}
+function renderBars(id,items,maxItems=10,formatter=money){const el=document.getElementById(id),top=items.slice(0,maxItems),max=Math.max(1,...top.map(x=>x[1]));el.innerHTML=top.length?top.map(([k,v])=>`<div class="barrow"><div class="barlabel" title="${esc(k)}">${esc(k)}</div><div class="bartrack"><div class="barfill" style="width:${Math.max(2,v/max*100)}%"></div></div><div class="barvalue">${formatter(v)}</div></div>`).join(''):'<div class="muted">Sem dados.</div>'}
+function renderSummary(){
+  const patterns=articlePatternMap(),warn=rows.filter(r=>!rowReview(r,patterns).ok).length,total=rows.reduce((s,r)=>s+(Number(r['VALOR LIQUIDO'])||0),0),margemTotal=rows.reduce((s,r)=>s+(Number(r.MARGEM)||0),0);
+  document.getElementById('summaryKpis').innerHTML=`<div class="kpi"><span>TOTAL REGISTOS</span><b>${rows.length}</b></div><div class="kpi"><span>A VERIFICAR</span><b>${warn}</b></div><div class="kpi"><span>CLIENTES</span><b>${new Set(rows.map(r=>r.CLIENTES).filter(Boolean)).size}</b></div><div class="kpi"><span>VALOR LÍQUIDO</span><b style="font-size:19px">${money(total)}</b></div><div class="kpi"><span>MARGEM CALCULADA</span><b style="font-size:19px">${money(margemTotal)}</b></div>`;
+  renderBars('chartArea',countsBy('AREA DE NEGOCIO'),10);renderBars('chartDistrict',countsBy('DISTRITO'),10);renderBars('chartSupplier',countsBy('FORNECEDOR'),10);
+  renderBars('chartQuality',[['Conformes',rows.length-warn],['A verificar',warn]],2,v=>String(Math.round(v)));
+}
+function switchTab(name){document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.getElementById('panel-'+name).classList.add('active');if(name==='history')renderHistory();if(name==='summary')renderSummary();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tabbtn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+['hfClient','hfArticle','hfDistrict','hfSupplier','hfArea','hfYear','hfMonth','hfWeek','hfStatus','hfMissingField'].forEach(id=>document.getElementById(id).onchange=renderHistory);document.getElementById('hfSearch').oninput=renderHistory;
+document.getElementById('clearHistoryFilters').onclick=()=>{['hfClient','hfArticle','hfDistrict','hfSupplier','hfArea','hfYear','hfMonth','hfWeek','hfStatus','hfSearch','hfMissingField'].forEach(id=>document.getElementById(id).value='');renderHistory()};
+function csvCell(v){const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s}
+document.getElementById('exportCsv').onclick=()=>{const data=historyRows(),patterns=articlePatternMap(),cols=['id','DATA VENDA','CLIENTES','ARTIGO','DESCRIÇAO','FORNECEDOR','DISTRITO','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS','QUANTIDADE','VALOR LIQUIDO','PCUSTO','VENDEDOR','TECNICO'];const lines=[['ESTADO',...cols.map(c=>COLUMN_LABELS[c]||c)].map(csvCell).join(';'),...data.map(r=>[rowReview(r,patterns).ok?'Conforme':'Verificar',...cols.map(c=>r[c]??'')].map(csvCell).join(';'))];const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='historico_conferencia_vendas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.getElementById('exportPdf').onclick=()=>{document.body.classList.add('print-history');window.print();setTimeout(()=>document.body.classList.remove('print-history'),500)};window.addEventListener('afterprint',()=>document.body.classList.remove('print-history'));
+
+document.getElementById('spainNoVat').addEventListener('change',()=>{ivaManual=false;applyAutomaticVat();calc()});
+document.getElementById('clear').onclick=()=>clearForm(true);
+document.getElementById('newMode').onclick=()=>clearForm(true);
+document.getElementById('refresh').onclick=reloadCurrentRows;
+document.getElementById('loadRow').onclick=()=>loadDbRow(document.getElementById('rowSearch').value);
+document.getElementById('rowSearch').addEventListener('keydown',e=>{if(e.key==='Enter')loadDbRow(e.target.value)});
+function updateLoadModeUi(){
+  const mode=document.getElementById('loadMode').value,wrap=document.getElementById('loadValueWrap'),input=document.getElementById('loadValue'),label=document.getElementById('loadValueLabel');
+  const needs=!['all','missing'].includes(mode);wrap.style.display=needs?'block':'none';
+  const cfg={client:['Cliente','Ex.: 2902'],supplier:['Fornecedor','Nome do fornecedor'],seller:['Vendedor','Nome do vendedor'],year:['Ano','Ex.: 2026']};
+  if(cfg[mode]){label.textContent=cfg[mode][0];input.placeholder=cfg[mode][1];input.type=mode==='year'?'number':'text'}else{input.type='text'}
+}
+document.getElementById('loadMode').onchange=updateLoadModeUi;
+document.getElementById('loadFiltered').onclick=()=>loadRows();
+document.getElementById('loadValue').addEventListener('keydown',e=>{if(e.key==='Enter')loadRows()});
+
+document.getElementById('recordFilter').addEventListener('input',()=>{recordOffset=0;renderRecords()});
+document.getElementById('recordStatusFilter').addEventListener('change',()=>{recordOffset=0;renderRecords()});
+document.getElementById('showPrevious').onclick=()=>{recordOffset=Math.max(0,recordOffset-PAGE_SIZE);renderRecords()};
+document.getElementById('showNext').onclick=()=>{recordOffset+=PAGE_SIZE;renderRecords()};
+
+document.getElementById('selectFiltered').onclick=()=>{
+  const all=filteredRows();
+  if(!all.length)return message('Não existem linhas no filtro atual para selecionar.');
+  all.forEach(r=>selectedIds.add(Number(r.id)));
+  renderRecords();
+  message(`${all.length} linha(s) do filtro selecionada(s).`,true);
+};
+document.getElementById('clearSelection').onclick=()=>{selectedIds.clear();renderRecords();message('Seleção limpa.',true)};
+document.getElementById('bulkField').onchange=()=>{
+  const field=document.getElementById('bulkField').value;
+  const input=document.getElementById('bulkValue');
+  const spain=document.getElementById('bulkSpainValue');
+  spain.style.display=field==='ESPANHA_SEM_IVA'?'block':'none';
+  input.style.display=field==='ESPANHA_SEM_IVA'?'none':'block';
+  input.value='';
+  input.type=field==='DATA VENDA'?'date':(field==='PCUSTO'||field==='SEMANA'?'number':'text');
+  input.step=field==='SEMANA'?'1':'any';
+  input.placeholder=field==='PCUSTO'?'Ex.: 125.50':field==='SEMANA'?'Ex.: 32':'Introduza o novo valor';
+};
+
+document.getElementById('applyBulk').onclick=async()=>{
+  const ids=[...selectedIds];
+  if(!ids.length)return message('Seleciona primeiro as linhas que queres alterar.');
+  const field=document.getElementById('bulkField').value;
+  if(!field)return message('Escolhe o campo que queres editar em massa.');
+  const input=document.getElementById('bulkValue');
+  let value=input.value;
+  if(field!=='ESPANHA_SEM_IVA' && value==='')return message('Introduz o novo valor a aplicar.');
+
+  const names={'GRUPO DE CLIENTE':'Grupo de Cliente',ASSOCIADO:'Associado',FORNECEDOR:'Fornecedor',TECNICO:'Técnico',VENDEDOR:'Vendedor',PCUSTO:'Preço de Custo',DISTRITO:'Distrito','DATA VENDA':'Data da Venda',SEMANA:'Semana',ESPANHA_SEM_IVA:'Venda para Espanha'};
+  const shownValue=field==='ESPANHA_SEM_IVA'?(document.getElementById('bulkSpainValue').value==='1'?'Sim — sem IVA':'Não — IVA 23%'):value;
+  if(!confirm(`Confirmar alteração de ${ids.length} linha(s)?\n\nCampo: ${names[field]}\nNovo valor: ${shownValue}\n\nEsta alteração será gravada diretamente no Supabase.`))return;
+
+  const btn=document.getElementById('applyBulk');btn.disabled=true;
+  try{
+    if(field==='ESPANHA_SEM_IVA'){
+      const semIva=document.getElementById('bulkSpainValue').value==='1';
+      // O valor total depende do valor líquido de cada linha, por isso atualizamos em grupos por valor calculado.
+      for(const id of ids){
+        const r=rows.find(x=>Number(x.id)===id); if(!r)continue;
+        const liquido=Number(r['VALOR LIQUIDO'])||0;
+        const iva=r.IVA_FATURA!==undefined?Math.round(liquido*Number(r.IVA_FATURA))/100:(semIva?0:liquido*0.23);
+        await api(`${TABLE}?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({iva,valor_total:liquido+iva,updated_at:new Date().toISOString()}),prefer:'return=minimal'});
+      }
+    }else{
+      const payload={updated_at:new Date().toISOString()};
+      if(field==='GRUPO DE CLIENTE')payload['Grupo de Cliente']=value.trim()||null;
+      if(field==='ASSOCIADO')payload['Associado']=value.trim()||null;
+      if(field==='FORNECEDOR')payload.Fornecedor=value.trim()||null;
+      if(field==='TECNICO')payload.tecnico=value.trim()||null;
+      if(field==='VENDEDOR')payload.vendedor=value.trim()||null;
+      if(field==='DISTRITO')payload.distrito=value.trim()||null;
+      if(field==='DATA VENDA')payload.data_venda=value||null;
+      if(field==='SEMANA'){
+        const n=Number(value); if(!Number.isInteger(n)||n<1||n>53)throw new Error('A semana deve ser um número inteiro entre 1 e 53.');
+        payload.semana=n;
+      }
+      if(field==='PCUSTO'){
+        const n=Number(String(value).replace(',','.')); if(!Number.isFinite(n))throw new Error('Introduz um preço de custo válido.');
+        // A margem depende do VALOR LIQUIDO de cada linha, por isso atualizamos uma a uma.
+        for(const id of ids){
+          const r=rows.find(x=>Number(x.id)===Number(id));
+          const liquido=Number(r?.['VALOR LIQUIDO'])||0;
+          const custoAjustado=liquido<0?-Math.abs(n):Math.abs(n);
+          const margem=liquido-custoAjustado;
+          await api(`${TABLE}?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({pcusto:n,margem,updated_at:new Date().toISOString()}),prefer:'return=minimal'});
+        }
+      }else{
+        const idList=ids.join(',');
+        await api(`${TABLE}?id=in.(${idList})`,{method:'PATCH',body:JSON.stringify(payload),prefer:'return=minimal'});
+      }
+    }
+    sessionSaved+=ids.length;
+    await reloadCurrentRows();
+    selectedIds.clear();
+    renderRecords();
+    message(`${ids.length} linha(s) atualizada(s) no Supabase — ${names[field]} alterado para ${shownValue}.`,true);
+    updateStatus();
+  }catch(e){
+    message('Erro na edição em massa: '+(e.message||e));
+  }finally{btn.disabled=false;updateSelectedCount()}
+};
+
+// ===== IMPORTAÇÃO DIRETA DO FICHEIRO SAGE =====
+let excelImportRows=[];
+let excelImportValid=[];
+let sageSelected=new Set();
+let sageReferenceRows=[]; // Base completa do Supabase usada APENAS para reconhecer Cliente/Artigo na importação SAGE
+
+const IMPORT_HEADERS=['DATA','DATA VENDA','ANO','MÊS','SEMANA','CLIENTES','GRUPO DE CLIENTE','ASSOCIADO','CONTRIBUINTE','DISTRITO','VENDEDOR','TECNICO','ARTIGO','DESCRIÇAO','FORNECEDOR','QUANTIDADE','VALOR LIQUIDO','PCUSTO','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS','ESPANHA_SEM_IVA'];
+const IMPORT_REQUIRED=['DATA VENDA','SEMANA','CLIENTES','GRUPO DE CLIENTE','ASSOCIADO','DISTRITO','VENDEDOR','ARTIGO','FORNECEDOR','QUANTIDADE','VALOR LIQUIDO','PCUSTO','AREA DE NEGOCIO'];
+const SAGE_EDIT_FIELDS=['DATA VENDA','SEMANA','CLIENTES','GRUPO DE CLIENTE','ASSOCIADO','CONTRIBUINTE','DISTRITO','VENDEDOR','TECNICO','ARTIGO','DESCRIÇAO','FORNECEDOR','QUANTIDADE','VALOR LIQUIDO','PCUSTO','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS','ESPANHA_SEM_IVA'];
+
+function normHeader(v){
+  return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+}
+const HEADER_ALIASES={
+  'DATA':'DATA','DATA DOCUMENTO':'DATA','DATA EMISSAO':'DATA','DATA DA EMISSAO':'DATA',
+  'DATA VENDA':'DATA VENDA','DATA DA VENDA':'DATA VENDA','SEMANA':'SEMANA','ANO':'ANO','MES':'MÊS',
+  'CLIENTE':'CLIENTES','CLIENTES':'CLIENTES','NOME CLIENTE':'CLIENTES','GRUPO CLIENTE':'GRUPO DE CLIENTE','GRUPO DE CLIENTE':'GRUPO DE CLIENTE',
+  'ASSOCIADO':'ASSOCIADO','CONTRIBUINTE':'CONTRIBUINTE','NIF':'CONTRIBUINTE','DISTRITO':'DISTRITO',
+  'VENDEDOR':'VENDEDOR','TECNICO':'TECNICO','ARTIGO':'ARTIGO','CODIGO ARTIGO':'ARTIGO','COD. ARTIGO':'ARTIGO',
+  'DESCRICAO':'DESCRIÇAO','DESIGNACAO':'DESCRIÇAO','FORNECEDOR':'FORNECEDOR',
+  'QUANTIDADE':'QUANTIDADE','QTD':'QUANTIDADE','QT.':'QUANTIDADE',
+  'VALOR LIQUIDO':'VALOR LIQUIDO','TOTAL LIQUIDO':'VALOR LIQUIDO','LIQUIDO':'VALOR LIQUIDO','PVENDA':'VALOR LIQUIDO',
+  'MERCADORIA':'MERCADORIA','DESCONTOS':'DESCONTOS','DESCONTO':'DESCONTOS','OUTROS':'OUTROS',
+  'PCUSTO':'PCUSTO','PRECO DE CUSTO':'PCUSTO','CUSTO':'PCUSTO',
+  'AREA DE NEGOCIO':'AREA DE NEGOCIO','AREA NEGOCIO':'AREA DE NEGOCIO',
+  'GRUPO':'GRUPO','FAMILIA':'FAMILIAS','FAMILIAS':'FAMILIAS','SUBFAMILIA':'SUBFAMILIAS','SUBFAMILIAS':'SUBFAMILIAS',
+  'ESPANHA SEM IVA':'ESPANHA_SEM_IVA','ESPANHA SEM IVA?':'ESPANHA_SEM_IVA'
+};
+function canonicalHeader(v){const n=normHeader(v);return HEADER_ALIASES[n]||n}
+function importNumber(v){
+  if(typeof v==='number')return Number.isFinite(v)?v:NaN;
+  let s=String(v??'').trim(); if(!s)return NaN;
+  s=s.replace(/\s/g,'').replace(/[€]/g,'');
+  if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'')}
+  else if(s.includes(','))s=s.replace(',','.');
+  return Number(s);
+}
+function excelDate(v){
+  if(v===null||v===undefined||v==='')return '';
+  if(v instanceof Date && !isNaN(v))return v.toISOString().slice(0,10);
+  if(typeof v==='number' && window.XLSX?.SSF){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`}
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})[-\/]([01]?\d)[-\/]([0-3]?\d)$/);if(m)return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  m=s.match(/^([0-3]?\d)[-\/]([01]?\d)[-\/](\d{4})$/);if(m)return `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+  return '';
+}
+function yesNo(v){const s=normHeader(v);return ['SIM','S','YES','TRUE','1'].includes(s)}
+function importFingerprint(r){return [r['DATA VENDA'],String(r.CLIENTES||'').trim().toUpperCase(),String(r.ARTIGO||'').trim().toUpperCase(),Number(r.QUANTIDADE)||0,Number(r['VALOR LIQUIDO'])||0].join('¦')}
+function existingFingerprint(r){return [r['DATA VENDA'],String(r.CLIENTES||'').trim().toUpperCase(),String(r.ARTIGO||'').trim().toUpperCase(),Number(r.QUANTIDADE)||0,Number(r['VALOR LIQUIDO'])||0].join('¦')}
+
+function rowErrors(r){
+  const errors=[];
+  IMPORT_REQUIRED.forEach(k=>{
+    const v=r[k];
+    if(v===undefined||v===null||v===''||(['IVA_FATURA','SEMANA','QUANTIDADE','VALOR LIQUIDO','PCUSTO'].includes(k)&&!Number.isFinite(Number(v))))errors.push(k);
+  });
+  if(r['DATA VENDA'] && !/^\d{4}-\d{2}-\d{2}$/.test(r['DATA VENDA']))errors.push('DATA VENDA inválida');
+  const w=Number(r.SEMANA);if(r.SEMANA!==''&&r.SEMANA!=null&&( !Number.isInteger(w)||w<1||w>53))errors.push('SEMANA inválida');
+  if(r.IVA_FATURA!==undefined&&(r.IVA_FATURA===''||!Number.isFinite(Number(r.IVA_FATURA))||Number(r.IVA_FATURA)<0||Number(r.IVA_FATURA)>100))errors.push('IVA_FATURA');
+  return errors;
+}
+function autoCalendar(r){
+  const base=r['DATA VENDA']||r.DATA;
+  if(base){
+    const d=new Date(base+'T12:00:00');
+    if(!isNaN(d)){
+      r.ANO=d.getFullYear();r['MÊS']=d.getMonth()+1;
+      if(!r.SEMANA)r.SEMANA=isoWeek(d);
+    }
+  }
+}
+function normalizeSageObject(obj){
+  const r={};
+  Object.entries(obj||{}).forEach(([k,v])=>{
+    const h=canonicalHeader(k);
+    if(IMPORT_HEADERS.includes(h)||['MERCADORIA','DESCONTOS','OUTROS'].includes(h))r[h]=v;
+  });
+  r.DATA=excelDate(r.DATA);
+  r['DATA VENDA']=excelDate(r['DATA VENDA'])||r.DATA||'';
+  ['SEMANA','QUANTIDADE','VALOR LIQUIDO','PCUSTO','MERCADORIA','DESCONTOS','OUTROS'].forEach(k=>{
+    if(r[k]!==''&&r[k]!=null){const n=importNumber(r[k]);r[k]=Number.isFinite(n)?n:''}
+  });
+  if((r['VALOR LIQUIDO']===''||r['VALOR LIQUIDO']==null) && Number.isFinite(r.MERCADORIA)){
+    r['VALOR LIQUIDO']=r.MERCADORIA-(Number(r.DESCONTOS)||0)+(Number(r.OUTROS)||0);
+  }
+  IMPORT_HEADERS.forEach(k=>{
+    if(r[k]===undefined)r[k]='';
+    if(!['ANO','MÊS','SEMANA','QUANTIDADE','VALOR LIQUIDO','PCUSTO'].includes(k) && k!=='DATA' && k!=='DATA VENDA')r[k]=String(r[k]??'').trim();
+  });
+  autoCalendar(r);
+  return r;
+}
+function detectHeaderRow(matrix){
+  let best={idx:-1,score:0,map:{}};
+  matrix.slice(0,80).forEach((row,idx)=>{
+    const map={};let score=0;
+    row.forEach((cell,col)=>{
+      const h=canonicalHeader(cell);
+      if(['ARTIGO','DESCRIÇAO','QUANTIDADE','VALOR LIQUIDO','MERCADORIA','DESCONTOS','OUTROS','CLIENTES','DATA','DATA VENDA','PCUSTO','FORNECEDOR'].includes(h)){
+        map[h]=col;score++;
+      }
+    });
+    if((map.ARTIGO||map.ARTIGO===0) && score>best.score)best={idx,score,map};
+  });
+  return best;
+}
+function extractDateAnywhere(v){
+  const direct=excelDate(v);if(direct)return direct;
+  const s=String(v??'').trim();
+  let m=s.match(/(?:^|\D)([0-3]?\d)[-\/.]([01]?\d)[-\/.](\d{4})(?:\D|$)/);  if(m)return `${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`;
+  m=s.match(/(?:^|\D)(\d{4})[-\/.]([01]?\d)[-\/.]([0-3]?\d)(?:\D|$)/);
+  if(m)return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  return '';
+}
+function detectContextDate(matrix,headerIdx){
+  for(let i=Math.max(0,headerIdx-30);i<headerIdx;i++){
+    for(const cell of (matrix[i]||[])){
+      const d=extractDateAnywhere(cell);if(d)return d;
+    }
+  }
+  return '';
+}
+function sameText(a,b){return normHeader(a)===normHeader(b) && normHeader(a)!==''}
+function mostFrequentSignature(hits,fields){
+  const counts=new Map();
+  hits.forEach(x=>{
+    const vals=fields.map(f=>String(x[f]??'').trim());
+    if(!vals.some(Boolean))return;
+    const key=vals.join('¦');counts.set(key,(counts.get(key)||0)+1);
+  });
+  if(!counts.size)return null;
+  const key=[...counts.entries()].sort((a,b)=>b[1]-a[1])[0][0];
+  const vals=key.split('¦');
+  return Object.fromEntries(fields.map((f,i)=>[f,vals[i]||'']));
+}
+async function loadSageReferenceRows(){
+  // A importação SAGE deve reconhecer classificações contra a BASE COMPLETA do Supabase,
+  // mesmo que o utilizador tenha carregado apenas um filtro (ou nenhum) no resto do formulário.
+  const all=[]; const limit=1000;
+  for(let offset=0;;offset+=limit){
+    const page=await api(`${TABLE}?select=*&source_key=eq.${encodeURIComponent(SOURCE_KEY)}&order=id.asc&limit=${limit}&offset=${offset}`,{method:'GET'});
+    all.push(...(page||[]));
+    if(!page || page.length<limit)break;
+  }
+  sageReferenceRows=all.map(fromDb);
+  return sageReferenceRows;
+}
+function sageReferenceSource(){
+  return sageReferenceRows.length?sageReferenceRows:rows;
+}
+
+function enrichFromExisting(r){
+  // Durante a IMPORTAÇÃO SAGE, tenta reconhecer os campos que o ficheiro não traz.
+  // Cliente -> Grupo de Cliente / Associado.
+  // Artigo -> Área de Negócio / Grupo / Família / Subfamília.
+  // VENDEDOR e PCUSTO nunca são preenchidos automaticamente: ficam para preenchimento manual.
+  // Usa a combinação mais frequente já gravada na base, mas continua tudo editável.
+  const client=String(r.CLIENTES||'').trim();
+  if(client){
+    const hits=sageReferenceSource().filter(x=>sameText(x.CLIENTES,client));
+    if(hits.length){
+      const last=hits[hits.length-1];
+      ['CONTRIBUINTE','DISTRITO'].forEach(f=>{
+        if(!String(r[f]??'').trim() && String(last[f]??'').trim())r[f]=last[f];
+      });
+      const cls=mostFrequentSignature(hits,['GRUPO DE CLIENTE','ASSOCIADO']);
+      if(cls){
+        ['GRUPO DE CLIENTE','ASSOCIADO'].forEach(f=>{
+          if(!String(r[f]??'').trim() && String(cls[f]??'').trim())r[f]=cls[f];
+        });
+      }
+    }
+  }
+  const article=String(r.ARTIGO||'').trim();
+  if(article){
+    const hits=sageReferenceSource().filter(x=>sameText(x.ARTIGO,article));
+    if(hits.length){
+      const last=hits[hits.length-1];
+      ['DESCRIÇAO','FORNECEDOR'].forEach(f=>{
+        if((r[f]===null||r[f]===undefined||String(r[f]).trim()==='') && last[f]!==null && last[f]!==undefined && String(last[f]).trim()!=='')r[f]=last[f];
+      });
+      const cls=mostFrequentSignature(hits,['AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS']);
+      if(cls){
+        ['AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS'].forEach(f=>{
+          if(!String(r[f]??'').trim() && String(cls[f]??'').trim())r[f]=cls[f];
+        });
+      }
+    }
+  }
+  return r;
+}
+function isSageNonDataRow(row,headerMap){
+  const vals=row.map(v=>String(v??'').trim()).filter(Boolean);
+  if(!vals.length)return true;
+  const first=normHeader(vals[0]);
+  // Qualquer linha de total é apenas informativa no relatório SAGE e nunca é uma venda.
+  if(first.startsWith('TOTAL DO CLIENTE') || first.startsWith('TOTAL CLIENTE') || first.startsWith('TOTAL GERAL') || first==='TOTAIS' || first==='TOTAL')return true;
+
+  // Cabeçalhos institucionais do relatório SAGE também não representam vendas.
+  const whole=normHeader((row||[]).map(v=>String(v??'').trim()).filter(Boolean).join(' '));
+  if(whole.includes('DOMINGOS E MORGADO') || whole.includes('LICENCIADA A DOMINGOS E MORGADO'))return true;
+  if(first==='ARTIGO' && vals.some(v=>normHeader(v)==='QUANTIDADE'))return true; // cabeçalho repetido entre páginas
+  if(first.startsWith('MAPA VENDAS') || first.startsWith('VENDAS POR CLIENTE') || first.startsWith('DATA EMISSAO'))return true;
+  return false;
+}
+function sageClientHeader(row,headerMap){
+  const aCol=headerMap.ARTIGO;
+  const dCol=headerMap['DESCRIÇAO'];
+  const qCol=headerMap.QUANTIDADE;
+  const mCols=[headerMap.MERCADORIA,headerMap.DESCONTOS,headerMap.OUTROS,headerMap['VALOR LIQUIDO']].filter(c=>c!==undefined);
+  const code=aCol!==undefined?String(row[aCol]??'').trim():'';
+  const name=dCol!==undefined?String(row[dCol]??'').trim():'';
+  const qty=qCol!==undefined?importNumber(row[qCol]):NaN;
+  const hasMoney=mCols.some(c=>Number.isFinite(importNumber(row[c])));
+  // No relatório SAGE, o cabeçalho de cada cliente ocupa precisamente as colunas
+  // ARTIGO e DESCRIÇÃO (ex.: 1677 | ANTONIO POETA MIGUEL), mas não tem qtd./valores.
+  if(code && name && !Number.isFinite(qty) && !hasMoney){
+    const ncode=normHeader(code),nname=normHeader(name);
+    if(!/^(ARTIGO|TOTAL|TOTAIS|PAGINA|DATA)$/.test(ncode) && !/^(DESCRICAO|TOTAL)/.test(nname))
+      return {code,name};
+  }
+  return null;
+}
+function parseSageMatrix(matrix){
+  const hdr=detectHeaderRow(matrix);
+  if(hdr.idx<0)throw new Error('Não consegui localizar os cabeçalhos Artigo / Descrição / Quantidade / Mercadoria / Descontos / Outros / Valor Líquido do relatório SAGE.');
+  const contextDate=detectContextDate(matrix,hdr.idx);
+  let currentClientName='';
+  const out=[];
+  for(let i=hdr.idx+1;i<matrix.length;i++){
+    const row=matrix[i]||[];
+
+    // FILTRO ANTECIPADO: estas linhas são cabeçalhos/rodapés do relatório e
+    // nunca podem ser interpretadas como cliente ou artigo.
+    const rowText=normHeader(row.map(v=>String(v??'').trim()).filter(Boolean).join(' '));
+    if(
+      rowText.includes('DOMINGOS E MORGADO') ||
+      rowText.includes('LICENCIADO A DOMINGOS') ||
+      rowText.includes('LICENCIADA A DOMINGOS') ||
+      rowText.startsWith('TOTAL DO CLIENTE') ||
+      rowText.startsWith('TOTAL CLIENTE') ||
+      rowText.startsWith('TOTAL GERAL')
+    ) continue;
+    if(isSageNonDataRow(row,hdr.map))continue;
+    const clientHead=sageClientHeader(row,hdr.map);
+    if(clientHead){
+      // A linha "1677 | ANTONIO POETA MIGUEL" NÃO é uma venda.
+      // Guardamos apenas o NOME para aplicar às linhas de artigos seguintes.
+      // O número/código do cliente não é carregado para o campo CLIENTES.
+      currentClientName=clientHead.name;
+      continue;
+    }
+
+    // Mapeamento POSICIONAL do relatório SAGE recebido.
+    // Não usamos os restantes textos/colunas do relatório como campos do formulário.
+    const obj={};
+    if(hdr.map.ARTIGO!==undefined)obj.ARTIGO=row[hdr.map.ARTIGO]??'';
+    if(hdr.map['DESCRIÇAO']!==undefined)obj['DESCRIÇAO']=row[hdr.map['DESCRIÇAO']]??'';
+    if(hdr.map.QUANTIDADE!==undefined)obj.QUANTIDADE=row[hdr.map.QUANTIDADE]??'';
+    if(hdr.map.MERCADORIA!==undefined)obj.MERCADORIA=row[hdr.map.MERCADORIA]??'';
+    if(hdr.map.DESCONTOS!==undefined)obj.DESCONTOS=row[hdr.map.DESCONTOS]??'';
+    if(hdr.map.OUTROS!==undefined)obj.OUTROS=row[hdr.map.OUTROS]??'';
+    if(hdr.map['VALOR LIQUIDO']!==undefined)obj['VALOR LIQUIDO']=row[hdr.map['VALOR LIQUIDO']]??'';
+
+    let r=normalizeSageObject(obj);
+
+    // Segunda barreira de segurança para textos institucionais.
+    const contentCheck=normHeader([r.CLIENTES,r.ARTIGO,r['DESCRIÇAO']].join(' '));
+    if(contentCheck.includes('DOMINGOS E MORGADO') || contentCheck.includes('LICENCIADO A DOMINGOS') || contentCheck.includes('LICENCIADA A DOMINGOS')) continue;
+
+    if(currentClientName)r.CLIENTES=currentClientName;
+    if(contextDate){r['DATA VENDA']=contextDate;r.DATA=contextDate;autoCalendar(r)}
+
+    // Só são vendas as linhas que têm artigo e pelo menos quantidade/valor.
+    const hasArticle=String(r.ARTIGO||'').trim()!=='';
+    const hasValue=Number.isFinite(Number(r['VALOR LIQUIDO']));
+    const hasQty=Number.isFinite(Number(r.QUANTIDADE));
+    if(!hasArticle || (!hasValue && !hasQty))continue;
+
+    // O CLIENTES já contém o nome do cliente, portanto o cruzamento com a base
+    // existente é feito diretamente pelo nome.
+    enrichFromExisting(r);
+    out.push({row:i+1,data:r,errors:rowErrors(r),duplicate:false});
+  }
+  return out;
+}
+function parseStandardSheet(sheet){
+  const raw=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true});
+  return raw.filter(r=>Object.values(r).some(v=>String(v??'').trim()!=='')).map((obj,i)=>{
+    const r=enrichFromExisting(normalizeSageObject(obj));return {row:i+2,data:r,errors:rowErrors(r),duplicate:false};
+  });
+}
+function payloadFromImport(r){
+  const liquido=Number(r['VALOR LIQUIDO'])||0,pc=Number(r.PCUSTO)||0,semIva=yesNo(r.ESPANHA_SEM_IVA);
+  const iva=r.IVA_FATURA!==undefined?Math.round(liquido*Number(r.IVA_FATURA))/100:(semIva?0:liquido*0.23);
+  const custoAjustado=liquido<0?-Math.abs(pc):Math.abs(pc);
+  const margem=liquido-custoAjustado;
+  const baseDate=r.DATA||r['DATA VENDA'];const d=baseDate?new Date(baseDate+'T12:00:00'):null;
+  return {
+    ...(invoiceContext?{fatura_id:invoiceContext.id,fatura_taxa:Number(r.IVA_FATURA)}:{}),
+    source_key:SOURCE_KEY,data_documento:r.DATA||r['DATA VENDA']||null,data_venda:r['DATA VENDA']||null,
+    ano:d&&!isNaN(d)?d.getFullYear():(Number(r.ANO)||null),mes:d&&!isNaN(d)?d.getMonth()+1:(Number(r['MÊS'])||null),
+    semana:r.SEMANA===''?null:Math.trunc(Number(r.SEMANA)),
+    vendedor:r.VENDEDOR||null,tecnico:r.TECNICO||null,cliente:r.CLIENTES||null,
+    'Grupo de Cliente':r['GRUPO DE CLIENTE']||null,'Associado':r.ASSOCIADO||null,nif:r.CONTRIBUINTE||null,
+    artigo:r.ARTIGO||null,descricao:r['DESCRIÇAO']||null,Fornecedor:r.FORNECEDOR||null,
+    quantidade:Number(r.QUANTIDADE)||0,valor_liquido:liquido,iva,valor_total:liquido+iva,
+    pcusto:pc,margem,area:r['AREA DE NEGOCIO']||null,grupo:r.GRUPO||null,familia:r.FAMILIAS||null,
+    subfamilia:r.SUBFAMILIAS||null,distrito:r.DISTRITO||null,created_at:new Date().toISOString(),updated_at:new Date().toISOString()
+  };
+}
+function updateSageSelection(){
+  document.getElementById('sageSelectedCount').textContent=`${sageSelected.size} selecionada${sageSelected.size===1?'':'s'}`;
+  if(typeof updateSageBulkOptions==='function')updateSageBulkOptions();
+}
+function recalcImport(){
+  excelImportRows.forEach(x=>{autoCalendar(x.data);x.errors=rowErrors(x.data)});
+  const seen=new Set(),existing=new Set(sageReferenceSource().map(existingFingerprint));
+  excelImportRows.forEach(x=>{const fp=importFingerprint(x.data);x.duplicate=seen.has(fp)||existing.has(fp);seen.add(fp)});
+  excelImportValid=excelImportRows.filter(x=>!x.errors.length&&!x.duplicate);
+}
+function sageCellOptions(field,data){
+  if(!SAGE_FILTER_FIELDS.has(field))return [];
+  const source=sageReferenceSource().slice();
+
+  // O valor reconhecido pelo Cliente/Artigo é apenas uma sugestão inicial.
+  // Para correções manuais, cada filtro deve disponibilizar TODOS os valores
+  // já existentes no Supabase, mesmo que a classificação histórica da linha
+  // seja diferente da classificação atual.
+  const all=[...new Set(source.map(r=>String(r[field]??'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'pt'));
+
+  // Coloca primeiro as opções compatíveis com a classificação atual da linha,
+  // mas sem esconder as restantes opções da base.
+  let compatible=source.slice();
+  const deps={
+    'ASSOCIADO':['GRUPO DE CLIENTE'],
+    'GRUPO':['AREA DE NEGOCIO'],
+    'FAMILIAS':['AREA DE NEGOCIO','GRUPO'],
+    'SUBFAMILIAS':['AREA DE NEGOCIO','GRUPO','FAMILIAS']
+  }[field]||[];
+  deps.forEach(dep=>{
+    const val=String(data?.[dep]??'').trim();
+    if(val)compatible=compatible.filter(r=>sameText(r[dep],val));
+  });
+  const preferred=[...new Set(compatible.map(r=>String(r[field]??'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'pt'));
+  const vals=[...preferred,...all.filter(v=>!preferred.some(p=>sameText(p,v)))];
+  const cur=String(data?.[field]??'').trim();
+  if(cur && !vals.some(v=>sameText(v,cur)))vals.unshift(cur);
+  return vals;
+}
+function editCellHtml(x,field){
+  const v=x.data[field]??'';
+  let type=['IVA_FATURA','SEMANA','QUANTIDADE','VALOR LIQUIDO','PCUSTO'].includes(field)?'number':field==='DATA VENDA'?'date':'text';
+  const miss=x.errors.some(e=>e===field||String(e).startsWith(field));
+  if(field==='ESPANHA_SEM_IVA'){
+    return `<select class="sage-edit ${miss?'missing':''}" data-row="${x.row}" data-field="${field}"><option value="NÃO" ${yesNo(v)?'':'selected'}>NÃO</option><option value="SIM" ${yesNo(v)?'selected':''}>SIM</option></select>`;
+  }
+  if(SAGE_FILTER_FIELDS.has(field)){
+    const opts=sageCellOptions(field,x.data);
+    const listId=`sage-list-${x.row}-${String(field).replace(/[^A-Za-z0-9]+/g,'-')}`;
+    // INPUT + DATALIST: mantém o preenchimento automático, mas permite alterar
+    // para qualquer opção do Supabase ou escrever um valor novo quando necessário.
+    return `<input class="sage-edit sage-filter-select ${miss?'missing':''}" data-row="${x.row}" data-field="${field}" list="${listId}" value="${esc(v)}" autocomplete="off"><datalist id="${listId}">${opts.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist>`;
+  }
+  return `<input class="sage-edit ${miss?'missing':''}" data-row="${x.row}" data-field="${field}" type="${type}" ${type==='number'?'step="any"':''} value="${esc(v)}">`;
+}
+function renderImportPreview(){
+  recalcImport();
+  const total=excelImportRows.length,invalid=excelImportRows.filter(x=>x.errors.length).length,dup=excelImportRows.filter(x=>x.duplicate).length,valid=excelImportValid.length;
+  const stats=document.getElementById('importStats');stats.style.display='grid';
+  stats.innerHTML=`<div class="importstat"><span>Linhas SAGE</span><b>${total}</b></div><div class="importstat"><span>Prontas</span><b>${valid}</b></div><div class="importstat"><span>Por completar</span><b>${invalid}</b></div><div class="importstat"><span>Duplicadas</span><b>${dup}</b></div>`;
+  document.getElementById('sageMissingPanel').style.display=total?'block':'none';
+  const box=document.getElementById('importPreview');box.style.display='block';
+  const cols=['IVA_FATURA','CONTRIBUINTE','DATA VENDA','SEMANA','CLIENTES','GRUPO DE CLIENTE','ASSOCIADO','DISTRITO','VENDEDOR','ARTIGO','DESCRIÇAO','FORNECEDOR','QUANTIDADE','VALOR LIQUIDO','PCUSTO','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS','TECNICO'];
+  const sample=excelImportRows.slice(0,500);
+  box.innerHTML=sample.length?`<table><thead><tr><th>Sel.</th><th>Estado</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${sample.map(x=>{
+    const cls=x.duplicate?'sage-row-dup':x.errors.length?'sage-row-bad':'sage-row-ready';
+    const state=x.duplicate?'Duplicada':x.errors.length?'Completar: '+x.errors.join(', '):'Pronta';
+    return `<tr class="${cls}"><td><input type="checkbox" class="sage-select" data-row="${x.row}" ${sageSelected.has(x.row)?'checked':''}></td><td>${esc(state)}</td>${cols.map(c=>`<td>${editCellHtml(x,c)}</td>`).join('')}</tr>`
+  }).join('')}</tbody></table>`:'<div class="muted" style="padding:14px">Não foram encontradas linhas de venda.</div>';
+
+  box.querySelectorAll('.sage-select').forEach(cb=>cb.onchange=()=>{const n=Number(cb.dataset.row);cb.checked?sageSelected.add(n):sageSelected.delete(n);updateSageSelection()});
+  box.querySelectorAll('.sage-edit').forEach(el=>{
+    el.onchange=()=>{
+      const x=excelImportRows.find(z=>z.row===Number(el.dataset.row));if(!x)return;
+      let v=el.value;const f=el.dataset.field;
+      if(['IVA_FATURA','SEMANA','QUANTIDADE','VALOR LIQUIDO','PCUSTO'].includes(f))v=v===''?'':importNumber(v);
+      if(f==='DATA VENDA')v=excelDate(v);
+      x.data[f]=v;if(invoiceContext)document.getElementById('invoiceConfirmed').checked=false;renderImportPreview();
+    };
+  });
+  updateSageSelection();
+  document.getElementById('importExcel').disabled=excelImportValid.length===0;
+}
+async function readExcelFile(){
+  invoiceContext=null;
+  const input=document.getElementById('excelFile'),file=input.files?.[0];if(!file)return message('Escolhe primeiro o ficheiro original do SAGE.');
+  if(!window.XLSX)return message('Não foi possível carregar o leitor de Excel. É necessária ligação à internet para abrir ficheiros .xls/.xlsx.');
+  try{
+    document.getElementById('status').textContent='A consultar a base Supabase para reconhecer Clientes e Artigos…';
+    await loadSageReferenceRows();
+    const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:'array',cellDates:true});
+    const sheet=wb.Sheets[wb.SheetNames[0]];
+    // Primeiro tenta o relatório SAGE tal como vem. Se for uma tabela normal, usa os próprios cabeçalhos.
+    const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true});
+    try{excelImportRows=parseSageMatrix(matrix)}
+    catch(_){excelImportRows=parseStandardSheet(sheet)}
+    sageSelected=new Set(excelImportRows.filter(x=>x.errors.length).map(x=>x.row));
+    renderImportPreview();
+    message(`${excelImportRows.length} linha(s) lida(s) do SAGE. Foram comparadas com ${sageReferenceRows.length} registo(s) do Supabase: Cliente e Artigo foram classificados automaticamente quando existia correspondência. Vendedor e Preço de Custo ficam sempre para preenchimento manual. Só os restantes campos sem correspondência ficam para editar.`,true);
+  }catch(e){
+    excelImportRows=[];excelImportValid=[];sageSelected.clear();
+    document.getElementById('importExcel').disabled=true;
+    document.getElementById('sageMissingPanel').style.display='none';
+    message('Erro ao ler o ficheiro SAGE: '+(e.message||e));
+  }
+}
+document.getElementById('excelFile').onchange=()=>{
+  document.getElementById('validateExcel').disabled=!document.getElementById('excelFile').files?.length;
+  document.getElementById('importExcel').disabled=true;
+  document.getElementById('importStats').style.display='none';
+  document.getElementById('importPreview').style.display='none';
+  document.getElementById('sageMissingPanel').style.display='none';
+  excelImportRows=[];excelImportValid=[];sageSelected.clear();
+};
+document.getElementById('validateExcel').onclick=readExcelFile;
+document.getElementById('sageSelectAll').onclick=()=>{sageSelected=new Set(excelImportRows.map(x=>x.row));renderImportPreview()};
+document.getElementById('sageSelectMissing').onclick=()=>{sageSelected=new Set(excelImportRows.filter(x=>x.errors.length).map(x=>x.row));renderImportPreview()};
+document.getElementById('sageClearSelection').onclick=()=>{sageSelected.clear();renderImportPreview()};
+const SAGE_FILTER_FIELDS=new Set(['GRUPO DE CLIENTE','ASSOCIADO','AREA DE NEGOCIO','GRUPO','FAMILIAS','SUBFAMILIAS']);
+function sageSelectedData(){return excelImportRows.filter(x=>sageSelected.has(x.row)).map(x=>x.data)}
+function sageFilterOptions(field){
+  if(!SAGE_FILTER_FIELDS.has(field))return [];
+  let source=sageReferenceSource().slice();
+  const selected=sageSelectedData();
+  // Filtros dependentes: usa classificações já preenchidas nas linhas selecionadas
+  // para reduzir as opções seguintes, sem preencher nada automaticamente.
+  const deps={
+    'ASSOCIADO':['GRUPO DE CLIENTE'],
+    'GRUPO':['AREA DE NEGOCIO'],
+    'FAMILIAS':['AREA DE NEGOCIO','GRUPO'],
+    'SUBFAMILIAS':['AREA DE NEGOCIO','GRUPO','FAMILIAS']
+  }[field]||[];
+  deps.forEach(dep=>{
+    const vals=[...new Set(selected.map(r=>String(r[dep]??'').trim()).filter(Boolean))];
+    if(vals.length===1)source=source.filter(r=>sameText(r[dep],vals[0]));
+  });
+  return [...new Set(source.map(r=>String(r[field]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+}
+function updateSageBulkOptions(){
+  const f=document.getElementById('sageBulkField').value;
+  const dl=document.getElementById('sageBulkOptions');
+  const input=document.getElementById('sageBulkValue');
+  const opts=sageFilterOptions(f);
+  dl.innerHTML=opts.map(v=>`<option value="${esc(v)}"></option>`).join('');
+  if(SAGE_FILTER_FIELDS.has(f))input.placeholder=opts.length?`Escreve para filtrar ${opts.length} opção(ões)…`:'Sem opções existentes — podes escrever um valor novo';
+  else input.placeholder='Valor a aplicar';
+}
+document.getElementById('sageBulkField').onchange=()=>{
+  const f=document.getElementById('sageBulkField').value;
+  const input=document.getElementById('sageBulkValue'),yn=document.getElementById('sageBulkYesNo');
+  yn.style.display=f==='ESPANHA_SEM_IVA'?'block':'none';input.style.display=f==='ESPANHA_SEM_IVA'?'none':'block';
+  input.type=f==='DATA VENDA'?'date':(['SEMANA','PCUSTO'].includes(f)?'number':'text');
+  input.value='';
+  updateSageBulkOptions();
+};
+document.getElementById('sageApplyBulk').onclick=()=>{
+  const f=document.getElementById('sageBulkField').value;if(!f)return message('Escolhe o campo que queres preencher.');
+  if(!sageSelected.size)return message('Seleciona pelo menos uma linha.');
+  let v=f==='ESPANHA_SEM_IVA'?document.getElementById('sageBulkYesNo').value:document.getElementById('sageBulkValue').value;
+  if(v===''&&f!=='TECNICO')return message('Introduz o valor a aplicar.');
+  if(['SEMANA','PCUSTO'].includes(f)){v=importNumber(v);if(!Number.isFinite(v))return message('Introduz um valor numérico válido.')}
+  if(f==='DATA VENDA'){v=excelDate(v);if(!v)return message('Introduz uma data válida.')}
+  if(invoiceContext)document.getElementById('invoiceConfirmed').checked=false;
+  excelImportRows.forEach(x=>{if(sageSelected.has(x.row))x.data[f]=v});
+  renderImportPreview();message(`Campo ${f} aplicado a ${sageSelected.size} linha(s).`,true);
+};
+document.getElementById('importExcel').onclick=async()=>{
+  recalcImport();
+  if(!excelImportValid.length)return message('Ainda não existem linhas completas prontas para gravar.');
+  if(!confirm(`Gravar ${excelImportValid.length} venda(s) completas no Supabase?\n\nAs linhas ainda incompletas não serão gravadas.\nA margem, IVA e valor total serão calculados automaticamente.`))return;
+  const btn=document.getElementById('importExcel');btn.disabled=true;let done=0;
+  try{
+    await ensureInvoiceAttachment();
+    const payloads=excelImportValid.map(x=>payloadFromImport(x.data)),batchSize=200;
+    for(let i=0;i<payloads.length;i+=batchSize){
+      const batch=payloads.slice(i,i+batchSize);
+      await api(TABLE,{method:'POST',body:JSON.stringify(batch),prefer:'return=minimal'});
+      done+=batch.length;btn.textContent=`A gravar... ${done}/${payloads.length}`;
+    }
+    sessionSaved+=done;
+    const importedRows=new Set(excelImportValid.map(x=>x.row));
+    excelImportRows=excelImportRows.filter(x=>!importedRows.has(x.row));
+    sageSelected=new Set(excelImportRows.filter(x=>x.errors.length).map(x=>x.row));
+    await reloadCurrentRows();
+    if(excelImportRows.length){renderImportPreview();message(`${done} venda(s) gravada(s). Ficaram ${excelImportRows.length} linha(s) por completar/confirmar.`,true)}
+    else{
+      document.getElementById('excelFile').value='';document.getElementById('validateExcel').disabled=true;
+      document.getElementById('importStats').style.display='none';document.getElementById('importPreview').style.display='none';
+      document.getElementById('sageMissingPanel').style.display='none';
+      message(`${done} venda(s) gravada(s) no Supabase.`,true);
+      invoiceContext=null;
+    }
+    updateStatus();
+  }catch(e){message(`Erro na gravação após ${done} linha(s): `+(e.message||e))}
+  finally{btn.textContent='Gravar linhas prontas no Supabase';btn.disabled=excelImportValid.length===0}
+};
+
+document.getElementById('save').onclick=async()=>{
+  let payload;
+
+  if(editId){
+    // Nos registos existentes gravamos APENAS os campos autorizados.
+    // Assim, vendas antigas com outros campos vazios continuam a poder ser corrigidas.
+    const liquido=num('VALOR LIQUIDO');
+    const stored=rows.find(r=>String(r.id)===String(editId));
+    const iva=stored?.fatura_taxa!=null?Math.round(liquido*Number(stored.fatura_taxa))/100:(document.getElementById('spainNoVat').checked ? 0 : liquido*0.23);
+    const c=calculated();
+    payload={
+      nif:val('CONTRIBUINTE').trim()||null,
+      Fornecedor:val('FORNECEDOR').trim()||null,
+      tecnico:val('TECNICO').trim()||null,
+      'Grupo de Cliente':val('GRUPO DE CLIENTE').trim()||null,
+      'Associado':val('ASSOCIADO').trim()||null,
+      vendedor:val('VENDEDOR').trim()||null,
+      pcusto:num('PCUSTO'),
+      margem:c.MARGEM,
+      distrito:val('DISTRITO').trim()||null,
+      area:val('AREA DE NEGOCIO').trim()||null,
+      grupo:val('GRUPO').trim()||null,
+      familia:val('FAMILIAS').trim()||null,
+      subfamilia:val('SUBFAMILIAS').trim()||null,
+      data_venda:val('DATA VENDA')||null,
+      semana:val('SEMANA')===''?null:Math.trunc(num('SEMANA')),
+      area:val('AREA DE NEGOCIO').trim()||null,
+      grupo:val('GRUPO').trim()||null,
+      familia:val('FAMILIAS').trim()||null,
+      subfamilia:val('SUBFAMILIAS').trim()||null,
+      iva:iva,
+      valor_total:liquido+iva,
+      updated_at:new Date().toISOString()
+    };
+  }else{
+    // Nova venda: mantém a validação normal do formulário.
+    if(!val('DATA VENDA') && val('DATA'))controls['DATA VENDA'].value=val('DATA');
+    if(!val('CLIENTES')||!val('ARTIGO')||val('QUANTIDADE')===''||val('VALOR LIQUIDO')===''||!val('DATA VENDA')){
+      return message('Preenche Data da Venda, Cliente, Artigo, Quantidade e Valor Líquido.')
+    }
+    payload=toDb();
+  }
+
+  const btn=document.getElementById('save');btn.disabled=true;
+  try{
+    if(editId){
+      await api(`${TABLE}?id=eq.${editId}`,{
+        method:'PATCH',
+        body:JSON.stringify(payload),
+        prefer:'return=minimal'
+      });
+      sessionSaved++;
+      const id=editId;
+      await reloadCurrentRows();
+      loadDbRow(id);
+      message(`Venda ID ${id} atualizada no Supabase — todas as alterações editáveis foram gravadas.`,true)
+    }else{
+      payload.created_at=new Date().toISOString();
+      const created=await api(TABLE,{
+        method:'POST',
+        body:JSON.stringify(payload),
+        prefer:'return=representation'
+      });
+      sessionSaved++;
+      await reloadCurrentRows();
+      clearForm(false);
+      message(`Nova venda gravada no Supabase${created&&created[0]?.id?' com ID '+created[0].id:''}.`,true)
+    }
+    updateStatus()
+  }catch(e){
+    message('Erro ao guardar no Supabase: '+(e.message||e))
+  }finally{btn.disabled=false}
+};
+
+build();rebuildHistoryFilters();updateMode();updateLoadModeUi();renderRecords();renderHistory();renderSummary();document.getElementById('status').textContent='Supabase pronto — escolhe o filtro e carrega os dados.';
+</script>
+<script>
+// Leitura local: o documento só é enviado ao Supabase ao gravar as vendas.
+let invoiceContext=null;
+function invoiceNumber(s){return Number(String(s).replace(/\s/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'))}
+function parseInvoiceText(text){
+  const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const clientPos=lines.findIndex(s=>/Ex\(s\).*Sr/i.test(s));
+  const client=clientPos>=0?(lines[clientPos+1]||''):'';
+  const number=(text.match(/FT\s+[A-Z0-9]+\s*\/\s*\d+\s*\/\s*\d{4}/i)||[''])[0].replace(/\s+/g,' ');
+  const headerPos=lines.findIndex(s=>/NR\.?\s*CLI/i.test(s)&&/VEND/i.test(s));
+  const header=headerPos>=0?lines.slice(headerPos+1,headerPos+4).join(' '):'';
+  const nif=(header.match(/\b\d{9}\b/)||[''])[0];
+  const date=(header.match(/\b\d{4}-\d{2}-\d{2}\b/)||[''])[0];
+  const seller=(header.match(/\b\d{9}\s+([A-Z0-9]+)\b/i)||[])[1]||'';
+  const n='(-?[\\d.]+,\\d+)';
+  // Colunas: artigo, descrição, quantidade, preço, desconto opcional, IVA, valor e lote opcional (ex.: C25).
+  const re=new RegExp('^([A-Z0-9][A-Z0-9._/\\-]+)\\s+(.+?)\\s+'+n+'\\s+'+n+'\\s+(?:'+n+'\\s+)?'+n+'\\s+'+n+'(?:\\s+[A-Z0-9._/-]+)?$','i');
+  const items=[],seen=new Set();
+  for(const line of lines){
+    const m=line.match(re);if(!m)continue;
+    const rate=invoiceNumber(m[6]);
+    const qty=invoiceNumber(m[3]),net=invoiceNumber(m[7]);
+    if(!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(qty)||!Number.isFinite(net))continue;
+    const key=[m[1],m[2],qty,net].join('|').toUpperCase();
+    if(seen.has(key))continue; // original e duplicado do mesmo documento
+    seen.add(key);
+    items.push({CLIENTES:client,CONTRIBUINTE:nif,DATA:date,'DATA VENDA':date,VENDEDOR:seller,ARTIGO:m[1],'DESCRIÇAO':m[2],QUANTIDADE:qty,'VALOR LIQUIDO':net,IVA_FATURA:rate,PCUSTO:'',SEMANA:'',FORNECEDOR:'',TECNICO:'',DISTRITO:'','GRUPO DE CLIENTE':'',ASSOCIADO:'','AREA DE NEGOCIO':'',GRUPO:'',FAMILIAS:'',SUBFAMILIAS:''});
+  }
+  const amount=label=>{const m=text.match(new RegExp(label+'\\s+([\\d.]+,\\d{2})','i'));return m?invoiceNumber(m[1]):null};
+  return {number,client,nif,date,items,net:amount('Total L[ií]quido'),vat:amount('Total Iva'),total:amount('TOTAL\\s+EUR')};
+}
+async function invoiceScript(src,test){
+  if(test())return;
+  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Não foi possível carregar o leitor. Verifica a ligação à internet.'));document.head.appendChild(s)});
+}
+async function invoiceOCR(source){
+  await invoiceScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',()=>!!window.Tesseract);
+  const result=await Tesseract.recognize(source,'por',{logger:m=>{if(m.status==='recognizing text')document.getElementById('invoiceStatus').textContent='A ler imagem: '+Math.round(m.progress*100)+'%'}});
+  return result.data.text;
+}
+async function invoicePDF(file){
+  await invoiceScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  if(doc.numPages>20){await doc.destroy();throw new Error('Limite de 20 páginas por documento.')}
+  const pages=[],seen=new Set();let repeated=0;
+  try{for(let p=1;p<=doc.numPages;p++){
+    document.getElementById('invoiceStatus').textContent=`A ler página ${p}/${doc.numPages}…`;
+    const page=await doc.getPage(p),content=await page.getTextContent();
+    const grouped=[];
+    for(const item of content.items){if(!item.str?.trim())continue;const y=item.transform[5];let line=grouped.find(l=>Math.abs(l.y-y)<3);if(!line){line={y,items:[]};grouped.push(line)}line.items.push({x:item.transform[4],text:item.str})}
+    let text=grouped.sort((a,b)=>b.y-a.y).map(l=>l.items.sort((a,b)=>a.x-b.x).map(i=>i.text).join('  ')).join('\n');
+    if(text.replace(/\s/g,'').length<100){const viewport=page.getViewport({scale:2}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;text=await invoiceOCR(canvas)}
+    const key=text.replace(/\s+/g,' ').trim();if(seen.has(key)){repeated++;continue}seen.add(key);pages.push(text);
+  }}finally{await doc.destroy()}
+  return {text:pages.join('\n'),repeated};
+}
+function invoiceDataURL(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})}
+async function readInvoice(){
+  const file=document.getElementById('invoiceFile').files[0];if(!file)return;
+  if(excelImportRows.length&&!confirm('Substituir as linhas que estão na conferência?'))return;
+  const button=document.getElementById('readInvoice');button.disabled=true;invoiceContext=null;
+  excelImportRows=[];excelImportValid=[];sageSelected.clear();renderImportPreview();
+  document.getElementById('invoiceConfirmed').checked=false;
+  try{
+    if(file.size>5*1024*1024)throw new Error('O anexo pode ter até 5 MB.');
+    if(!/\.(pdf|png|jpe?g|webp)$/i.test(file.name))throw new Error('Escolhe um PDF, JPG, PNG ou WEBP.');
+    const result=/\.pdf$/i.test(file.name)?await invoicePDF(file):{text:await invoiceOCR(file),repeated:0};
+    document.getElementById('invoiceText').value=result.text;
+    const parsed=parseInvoiceText(result.text);
+    if(!parsed.items.length)throw new Error('Não reconheci linhas de artigos. Corrige o texto lido abaixo e carrega em Reinterpretar texto.');
+    invoiceContext={file,parsed,repeated:result.repeated,id:null};
+    await useInvoiceRows();
+  }catch(e){document.getElementById('invoiceStatus').textContent=e.message}
+  finally{button.disabled=false}
+}
+async function useInvoiceRows(){
+  const parsed=parseInvoiceText(document.getElementById('invoiceText').value);
+  if(!parsed.items.length)throw new Error('Não foram reconhecidos artigos. Mantém uma linha por artigo com código, descrição, quantidade, preço, IVA e valor.');
+  if(!invoiceContext)invoiceContext={file:document.getElementById('invoiceFile').files[0],id:null,repeated:0};
+  if(!invoiceContext.file)throw new Error('Escolhe o anexo primeiro.');
+  invoiceContext.parsed=parsed;
+  document.getElementById('invoiceConfirmed').checked=false;
+  let warning='';try{await loadSageReferenceRows()}catch(_){warning=' Não foi possível consultar os dados anteriores: completa os campos manualmente.'}
+  excelImportRows=parsed.items.map((data,i)=>{const r=enrichFromExisting(data);autoCalendar(r);return {row:i+1,data:r,errors:rowErrors(r),duplicate:false}});
+  sageSelected=new Set(excelImportRows.map(x=>x.row));renderImportPreview();
+  const sum=parsed.items.reduce((s,r)=>s+r['VALOR LIQUIDO'],0);
+  document.getElementById('invoiceStatus').textContent=`${parsed.number||'Número não reconhecido'} · ${parsed.client||'Cliente por confirmar'} · ${parsed.items.length} artigo(s) · líquido lido: ${money(sum)}. ${invoiceContext.repeated} página(s) repetida(s) ignorada(s).`+(parsed.net!==null&&Math.abs(sum-parsed.net)>.02?' ATENÇÃO: o líquido das linhas não coincide com o total do documento.':'')+warning;
+  document.getElementById('importPreview').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function ensureInvoiceAttachment(){
+  if(!invoiceContext)return;
+  if(!document.getElementById('invoiceConfirmed').checked)throw new Error('Confirma a conferência da fatura antes de gravar.');
+  if(invoiceContext.id)return;
+  const id=crypto.randomUUID(),file=invoiceContext.file;
+  const url=await invoiceDataURL(file);
+  const mime=/\.pdf$/i.test(file.name)?'application/pdf':/\.png$/i.test(file.name)?'image/png':/\.webp$/i.test(file.name)?'image/webp':'image/jpeg';
+  try{await api('faturas_vendas',{method:'POST',body:JSON.stringify({id,nome:file.name,mime,documento:url.split(',')[1],numero:invoiceContext.parsed.number||null}),prefer:'return=minimal'})}
+  catch(e){throw new Error('Não foi possível guardar o anexo. Executa primeiro o ficheiro preparar_faturas.sql no Supabase. Detalhe: '+e.message)}
+  invoiceContext.id=id;
+}
+async function openInvoiceAttachment(id){
+  try{const result=await api('faturas_vendas?id=eq.'+encodeURIComponent(id)+'&select=nome,mime,documento',{method:'GET'});const item=result?.[0];if(!item)throw new Error('Anexo não encontrado ou sem acesso.');const bytes=Uint8Array.from(atob(item.documento),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:item.mime}));const a=document.createElement('a');a.href=url;a.download=item.nome;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){message('Erro ao abrir a fatura: '+e.message)}
+}
+document.getElementById('readInvoice').onclick=readInvoice;
+document.getElementById('reinterpretInvoice').onclick=async()=>{try{await useInvoiceRows()}catch(e){document.getElementById('invoiceStatus').textContent=e.message}};
+
+</script>
+</body>
+</html>

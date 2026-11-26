@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clientes CRM · Supabase</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#18323b;background:#f4f7f8}
+*{box-sizing:border-box} body{margin:0}.wrap{max-width:1180px;margin:auto;padding:22px}
+.top{background:linear-gradient(135deg,#0b5f6c,#16889a);color:#fff;padding:24px;border-radius:14px;margin-bottom:18px;box-shadow:0 14px 34px #0f667429}
+.top h1{margin:0 0 6px}.bar,.actions,.recordsbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.recordfilters{display:grid;grid-template-columns:minmax(260px,2fr) repeat(3,minmax(150px,1fr)) auto;gap:10px;align-items:end;margin:10px 0 12px;padding:12px;background:#f7fbfc;border:1px solid #d8e5e8;border-radius:10px}
+.recordfilters .btn{height:42px}
+.card{background:#fff;border:1px solid #d8e2e5;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0000000d}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid #bfcfd4;border-radius:8px;background:#fff;font-size:15px}
+.field input,.field select{height:42px}.field textarea{min-height:100px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #55aebe;border-color:#55aebe}
+.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:15px;transition:.18s ease;box-shadow:0 4px 12px #16343a12}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px #16343a22}.btn:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#0f6674,#16889a);color:#fff}.secondary{background:#f0f6f7;border:1px solid #d2e2e5;color:#18323b}.danger{background:linear-gradient(135deg,#a93434,#c84b4b);color:#fff}
+.status{margin-top:10px;background:#ffffff22;padding:10px;border-radius:8px}
+.msg{padding:11px;border-radius:8px;margin:12px 0;display:none}.ok{display:block;background:#ddf3e4;color:#155d2f}.err{display:block;background:#f8dddd;color:#8b1c1c}
+.lookup{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,260px) auto auto auto;gap:10px;align-items:end}
+.bulkbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:10px 0;padding:12px;background:#edf6f7;border:1px solid #cfe2e6;border-radius:9px}
+.bulkbar .field{min-width:180px}.bulkbar .field.grow{flex:1;min-width:220px}.bulkcount{font-weight:700;padding:10px 12px;background:white;border-radius:8px;border:1px solid #d8e2e5}
+.mode{font-weight:700;padding:10px 14px;border-radius:9px;background:#e7eff1}.mode.edit{background:#fff0c7;color:#775500}
+.records{overflow:auto;max-height:460px;border:1px solid #d8e2e5;border-radius:9px}
+.records table{width:100%;border-collapse:collapse;font-size:13px}.records th,.records td{padding:8px 10px;border-bottom:1px solid #e3eaec;text-align:left;white-space:nowrap}
+.records th{position:sticky;top:0;background:#edf6f7;z-index:1}.records tr:hover{background:#f4fafb;cursor:pointer}.records tr.active{background:#fff0c7}
+.records th.sel,.records td.sel{width:42px;text-align:center}.records input.rowSelect{width:18px;height:18px;cursor:pointer}
+.muted{color:#60737a}.small{font-size:12px;color:#456}.required{color:#a93434}
+.switchbox{display:flex;align-items:center;gap:10px;background:#fff6d9;border:1px solid #ecd98a;padding:12px;border-radius:9px;min-height:42px}
+.switchbox input{width:20px;height:20px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.kpi{padding:14px;border:1px solid #d8e5e8;border-radius:12px;background:#f8fbfc}.kpi span{font-size:12px;color:#60737a;font-weight:700}.kpi b{display:block;font-size:24px;color:#0f6674;margin-top:4px}
+.note{background:#fff6d9;border:1px solid #ecd98a;padding:10px;border-radius:8px;margin-top:12px}
+@media(max-width:900px){.lookup{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}.recordfilters{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.lookup,.grid,.kpis,.recordfilters{grid-template-columns:1fr}.actions .btn{width:100%}.recordfilters .btn{width:100%}}
+
+.importbox{border:2px dashed #8bbcc4;background:#f7fbfc;border-radius:14px;padding:16px}
+.importgrid{display:grid;grid-template-columns:minmax(240px,1fr) auto auto;gap:10px;align-items:end}
+.importstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.importstat{background:white;border:1px solid #d8e5e8;border-radius:10px;padding:11px}.importstat b{display:block;font-size:20px;color:#0f6674}
+.importpreview{margin-top:12px;max-height:420px;overflow:auto;border:1px solid #d8e2e5;border-radius:10px;background:#fff}
+.importpreview table{width:100%;border-collapse:collapse;font-size:12px}.importpreview th,.importpreview td{padding:7px 8px;border-bottom:1px solid #e5ecee;text-align:left;white-space:nowrap}
+.importpreview th{position:sticky;top:0;background:#edf6f7;z-index:2}
+.importpreview tr.ready{background:#f1fbf4}.importpreview tr.bad{background:#fff3f0}.importpreview tr.dup{background:#fff8e5}
+.import-edit{min-width:120px;height:32px;padding:5px 7px;border:1px solid #c7d6da;border-radius:6px;background:#fff;font-size:12px}
+.import-edit.wide{min-width:210px}.import-edit.missing{border-color:#c97b37;background:#fff8e9}
+.importhelp{font-size:12px;color:#547079;margin-top:8px}
+@media(max-width:850px){.importgrid{grid-template-columns:1fr}.importstats{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.importstats{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Clientes CRM</h1>
+    <div>Ligado diretamente à tabela <b>crm_clients</b> do Supabase.</div>
+    <div class="bar" style="margin-top:14px">
+      <button class="btn secondary" id="refresh">Atualizar dados</button>
+      <button class="btn secondary" id="clear">Limpar formulário</button>
+    </div>
+    <div class="status" id="status">A ligar ao Supabase…</div>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="card">
+    <h2>Base / Source Key</h2>
+    <div class="lookup">
+      <div class="field">
+        <label>Identificação da base <span class="required">*</span></label>
+        <input id="baseSourceKey" list="sourceKeyList" placeholder="Escolha uma base ou TODAS AS BASES" autocomplete="off">
+        <datalist id="sourceKeyList"></datalist>
+      </div>
+      <div class="field">
+        <label>Carregar dados</label>
+        <select id="loadMode">
+          <option value="all">Base completa</option>
+          <option value="name">Nome do cliente</option>
+          <option value="nif">NIF</option>
+          <option value="district">Distrito</option>
+          <option value="zone">Zona</option>
+          <option value="seller">Vendedor</option>
+          <option value="owner">Responsável</option>
+          <option value="active">Ativos</option>
+          <option value="inactive">Inativos</option>
+          <option value="missing">Campos por preencher</option>
+        </select>
+      </div>
+      <button class="btn primary" id="loadFiltered">Carregar dados</button>
+      <button class="btn secondary" id="loadAllBases">Todas as bases</button>
+      <span class="mode" id="loadInfo">Escolhe a base</span>
+    </div>
+    <div class="bulkbar" id="loadValueWrap">
+      <div class="field grow">
+        <label id="loadValueLabel">Valor do filtro</label>
+        <input id="loadValue" placeholder="Não é necessário na Base completa">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Procurar e editar registos</h2>
+    <div class="recordfilters" aria-label="Filtros de pesquisa de clientes">
+      <div class="field">
+        <label for="recordFilter">Pesquisa</label>
+        <input id="recordFilter" placeholder="Nome, NIF, zona, grupo de cliente, associado…">
+      </div>
+      <div class="field">
+        <label for="recordDistrictFilter">Distrito</label>
+        <select id="recordDistrictFilter"><option value="">Todos os distritos</option></select>
+      </div>
+      <div class="field">
+        <label for="recordSellerFilter">Vendedor</label>
+        <select id="recordSellerFilter"><option value="">Todos os vendedores</option></select>
+      </div>
+      <div class="field">
+        <label for="recordStatusFilter">Estado</label>
+        <select id="recordStatusFilter">
+          <option value="">Ativos e inativos</option>
+          <option value="active">Ativos</option>
+          <option value="inactive">Inativos</option>
+        </select>
+      </div>
+      <button class="btn secondary" id="clearRecordFilters" type="button">Limpar filtros</button>
+    </div>
+    <div class="recordsbar">
+      <b>Registos carregados</b>
+      <button class="btn secondary" id="showPrevious">◀ Anteriores</button>
+      <button class="btn secondary" id="showNext">Seguintes ▶</button>
+      <span class="muted" id="recordPage"></span>
+    </div>
+
+    <div class="bulkbar">
+      <button class="btn secondary" id="selectFiltered">Selecionar todos os filtrados</button>
+      <button class="btn secondary" id="clearSelection">Limpar seleção</button>
+      <span class="bulkcount" id="selectedCount">0 selecionados</span>
+
+      <div class="field">
+        <label>Campo a editar em massa</label>
+        <select id="bulkField">
+          <option value="">Escolher campo…</option>
+          <option value="source_key">Source Key</option>
+          <option value="name">Nome</option>
+          <option value="nif">NIF</option>
+          <option value="district">Distrito</option>
+          <option value="zone">Zona</option>
+          <option value="phone">Telefone</option>
+          <option value="email">Email</option>
+          <option value="coordenadas">Coordenadas</option>
+          <option value="company_group">Grupo de cliente</option>
+          <option value="associado">Associado</option>
+          <option value="owner_id">Owner ID</option>
+          <option value="owner_name">Responsável</option>
+          <option value="notes">Notas</option>
+          <option value="active">Ativo</option>
+          <option value="created_by">Criado por</option>
+          <option value="updated_by">Atualizado por</option>
+          <option value="Vendedor">Vendedor</option>
+        </select>
+      </div>
+      <div class="field grow">
+        <label>Novo valor</label>
+        <input id="bulkValue" placeholder="Introduza o novo valor">
+        <select id="bulkActive" style="display:none">
+          <option value="true">Ativo</option>
+          <option value="false">Inativo</option>
+        </select>
+      </div>
+      <button class="btn primary" id="applyBulk">Aplicar aos selecionados</button>
+    </div>
+
+    <div class="records" id="recordsTable"><div class="muted" style="padding:14px">Sem dados carregados.</div></div>
+
+    <div class="kpis">
+      <div class="kpi"><span>REGISTOS</span><b id="kpiTotal">0</b></div>
+      <div class="kpi"><span>ATIVOS</span><b id="kpiActive">0</b></div>
+      <div class="kpi"><span>INATIVOS</span><b id="kpiInactive">0</b></div>
+      <div class="kpi"><span>SEM VENDEDOR</span><b id="kpiNoSeller">0</b></div>
+      <div class="kpi"><span>SEM NIF</span><b id="kpiNoNif">0</b></div>
+      <div class="kpi"><span>SEM COORDENADAS</span><b id="kpiNoCoordinates">0</b></div>
+    </div>
+  </div>
+
+
+  <div class="card" id="excelImportCard">
+    <h2>Carregar ficheiro de clientes</h2>
+    <div class="importbox">
+      <div class="importgrid">
+        <div class="field">
+          <label>Ficheiro de clientes (.xls ou .xlsx)</label>
+          <input id="excelFile" type="file" accept=".xlsx,.xls">
+        </div>
+        <button class="btn primary" id="validateExcel" disabled>Ler ficheiro</button>
+        <button class="btn primary" id="importExcel" disabled>Gravar linhas prontas no Supabase</button>
+      </div>
+      <div class="importhelp">
+        O ficheiro é lido antes de gravar. O formulário reconhece cabeçalhos em português e também ficheiros como o enviado
+        (<b>Synergee code, Name company, Street, ZIP Code, City, email e-commerce, Fiscal / VAT number, Province or region</b>).
+        Se o ficheiro não tiver <b>source_key</b>, será usada a identificação da base escolhida acima.
+        Street, ZIP Code e Opening date são preservados em <b>extra_fields</b>, porque não existem como colunas próprias em crm_clients.
+        Depois de ler, todos os campos ficam editáveis na pré-visualização antes da gravação.
+      </div>
+
+      <div class="importstats" id="importStats" style="display:none"></div>
+
+      <div id="importMissingPanel" style="display:none;margin-top:14px">
+        <h3 style="margin:0 0 8px">Preencher / corrigir campos antes de gravar</h3>
+        <div class="small" style="margin-bottom:10px">
+          Podes editar diretamente cada célula ou aplicar o mesmo valor às linhas selecionadas.
+        </div>
+        <div class="bulkbar">
+          <button class="btn secondary" id="importSelectAll">Selecionar todas</button>
+          <button class="btn secondary" id="importSelectMissing">Selecionar incompletas</button>
+          <button class="btn secondary" id="importClearSelection">Limpar seleção</button>
+          <span class="bulkcount" id="importSelectedCount">0 selecionadas</span>
+
+          <div class="field">
+            <label>Campo</label>
+            <select id="importBulkField">
+              <option value="">Escolher campo…</option>
+              <option value="source_key">Source Key</option>
+              <option value="name">Nome</option>
+              <option value="nif">NIF</option>
+              <option value="district">Distrito</option>
+              <option value="zone">Zona</option>
+              <option value="phone">Telefone</option>
+              <option value="email">Email</option>
+              <option value="coordenadas">Coordenadas</option>
+              <option value="company_group">Grupo de cliente</option>
+              <option value="associado">Associado</option>
+              <option value="owner_id">Owner ID</option>
+              <option value="owner_name">Responsável</option>
+              <option value="notes">Notas</option>
+              <option value="active">Ativo</option>
+              <option value="created_by">Criado por</option>
+              <option value="updated_by">Atualizado por</option>
+              <option value="Vendedor">Vendedor</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label>Valor</label>
+            <input id="importBulkValue" placeholder="Valor a aplicar">
+            <select id="importBulkActive" style="display:none">
+              <option value="true">Ativo</option>
+              <option value="false">Inativo</option>
+            </select>
+          </div>
+          <button class="btn primary" id="importApplyBulk">Aplicar às selecionadas</button>
+        </div>
+      </div>
+
+      <div class="importpreview" id="importPreview" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="actions" style="justify-content:space-between">
+      <h2 style="margin:0">Ficha do cliente</h2>
+      <span class="mode" id="modeLabel">Modo: Novo cliente</span>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <div class="field"><label>ID (UUID)</label><input id="f-id" placeholder="Pode ficar vazio num novo registo"></div>
+      <div class="field"><label>Source Key <span class="required">*</span></label><input id="f-source_key" list="sourceKeyList"></div>
+      <div class="field"><label>Nome</label><input id="f-name"></div>
+
+      <div class="field"><label>NIF</label><input id="f-nif"></div>
+      <div class="field"><label>Distrito</label><input id="f-district"></div>
+      <div class="field"><label>Zona</label><input id="f-zone"></div>
+
+      <div class="field"><label>Telefone</label><input id="f-phone"></div>
+      <div class="field"><label>Email</label><input id="f-email" type="email"></div>
+      <div class="field"><label>Coordenadas</label><input id="f-coordenadas" placeholder="Ex.: 38.7223,-9.1393"></div>
+      <div class="field"><label>Grupo de cliente</label><input id="f-company_group"></div>
+      <div class="field"><label>Associado</label><input id="f-associado"></div>
+      <div class="field"><label>Owner ID</label><input id="f-owner_id"></div>
+
+      <div class="field"><label>Responsável / Owner Name</label><input id="f-owner_name"></div>
+      <div class="field"><label>Vendedor</label><input id="f-Vendedor"></div>
+      <div class="field">
+        <label>Ativo</label>
+        <select id="f-active"><option value="true">Sim</option><option value="false">Não</option></select>
+      </div>
+
+      <div class="field"><label>Criado por</label><input id="f-created_by"></div>
+      <div class="field"><label>Atualizado por</label><input id="f-updated_by"></div>
+      <div class="field"><label>Criado em</label><input id="f-created_at" type="datetime-local"></div>
+
+      <div class="field"><label>Atualizado em</label><input id="f-updated_at" type="datetime-local"></div>
+    </div>
+
+    <div class="grid" style="margin-top:14px;grid-template-columns:1fr 1fr">
+      <div class="field"><label>Notas</label><textarea id="f-notes"></textarea></div>
+      <div class="field"><label>Extra Fields (JSON)</label><textarea id="f-extra_fields" placeholder='Ex.: {"tipo":"cliente","origem":"manual"}'></textarea><div class="small">Deve ser JSON válido. Pode ficar vazio.</div></div>
+    </div>
+
+    <div class="actions" style="margin-top:16px">
+      <button class="btn primary" id="save">Guardar no Supabase</button>
+      <button class="btn secondary" id="newMode">Novo cliente</button>
+      <span class="bulkcount" id="sessionCount">Alterações nesta sessão: 0</span>
+    </div>
+  </div>
+
+  <div class="note"><b>Importante:</b> Guardar grava diretamente na tabela <b>crm_clients</b> do Supabase. Todos os campos da ficha são editáveis.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const SUPABASE_URL='https://lyihzeddgfbzmuqwrjya.supabase.co';
+const SUPABASE_KEY='sb_publishable_sBVSviRAaAi_l92aszt9xg_Q76yHSZC';
+const TABLE='crm_clients';
+const PAGE_SIZE=25;
+
+const FIELDS=['id','source_key','name','nif','district','zone','phone','email','coordenadas','owner_id','owner_name','notes','extra_fields','active','created_by','updated_by','created_at','updated_at','Vendedor'];
+
+let rows=[];
+let editId=null;
+let recordOffset=0;
+let selectedIds=new Set();
+let sessionSaved=0;
+let currentLoadMode='all';
+let currentLoadValue='';
+let currentSourceKey='';
+let loading=false;
+
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function message(t,ok=false){const m=document.getElementById('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err')}
+function blank(v){return v===null||v===undefined||String(v).trim()===''}
+const EXTRA_FIELD_ALIASES={
+  company_group:['company_group','grupo_cliente','Grupo de Cliente','GRUPO DE CLIENTE'],
+  associado:['associado','Associado','ASSOCIADO']
+};
+function normalizeExtraFields(v){
+  if(v && typeof v==='object' && !Array.isArray(v))return {...v};
+  if(typeof v==='string' && v.trim()){try{const x=JSON.parse(v);return x&&typeof x==='object'&&!Array.isArray(x)?{...x}:{}}catch{return {}}}
+  return {};
+}
+function extraClientValue(record,key){
+  const extra=normalizeExtraFields(record?.extra_fields??record),aliases=EXTRA_FIELD_ALIASES[key]||[key];
+  for(const alias of aliases)if(!blank(extra[alias]))return String(extra[alias]).trim();
+  return '';
+}
+function setExtraClientValue(extra,key,value){
+  const next=normalizeExtraFields(extra),aliases=EXTRA_FIELD_ALIASES[key]||[key];
+  aliases.forEach(alias=>delete next[alias]);
+  const clean=String(value??'').trim();if(clean)next[key]=clean;
+  return next;
+}
+function toLocalDateTime(v){
+  if(!v)return '';
+  const d=new Date(v); if(isNaN(d))return '';
+  const z=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+}
+function fromLocalDateTime(v){return v?new Date(v).toISOString():null}
+
+async function api(path,options={}){
+  const headers={
+    apikey:SUPABASE_KEY,
+    Authorization:`Bearer ${SUPABASE_KEY}`,
+    'Content-Type':'application/json',
+    Prefer:options.prefer||''
+  };
+  const res=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...options,headers:{...headers,...(options.headers||{})}});
+  if(!res.ok){const txt=await res.text();throw new Error(txt||`Erro Supabase ${res.status}`)}
+  if(res.status===204)return null;
+  const t=await res.text();return t?JSON.parse(t):null;
+}
+
+async function loadSourceKeys(){
+  try{
+    const all=[],limit=1000;
+    for(let offset=0;;offset+=limit){
+      const page=await api(`${TABLE}?select=source_key&source_key=not.is.null&order=source_key.asc&limit=${limit}&offset=${offset}`,{method:'GET'});
+      all.push(...(page||[]));
+      if(!page||page.length<limit)break;
+    }
+    const vals=[...new Set(all.map(x=>String(x.source_key??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+    document.getElementById('sourceKeyList').innerHTML=`<option value="TODAS AS BASES"></option>`+vals.map(v=>`<option value="${esc(v)}"></option>`).join('');
+    if(!document.getElementById('baseSourceKey').value && vals.length===1)document.getElementById('baseSourceKey').value=vals[0];
+    return vals;
+  }catch(e){
+    console.warn('Não foi possível listar source_keys',e);
+    return [];
+  }
+}
+
+function dbFilterForLoad(mode,value){
+  const v=String(value??'').trim();
+  if(mode==='all')return '';
+  if(mode==='name')return `&name=ilike.*${encodeURIComponent(v)}*`;
+  if(mode==='nif')return `&nif=eq.${encodeURIComponent(v)}`;
+  if(mode==='district')return `&district=eq.${encodeURIComponent(v)}`;
+  if(mode==='zone')return `&zone=eq.${encodeURIComponent(v)}`;
+  if(mode==='seller')return `&Vendedor=eq.${encodeURIComponent(v)}`;
+  if(mode==='owner')return `&owner_name=eq.${encodeURIComponent(v)}`;
+  if(mode==='active')return '&active=eq.true';
+  if(mode==='inactive')return '&active=eq.false';
+  if(mode==='missing'){
+    const parts=['name.is.null','name.eq.','nif.is.null','nif.eq.','district.is.null','district.eq.','zone.is.null','zone.eq.','phone.is.null','phone.eq.','email.is.null','email.eq.','coordenadas.is.null','coordenadas.eq.','Vendedor.is.null','Vendedor.eq.'];
+    return `&or=${encodeURIComponent('('+parts.join(',')+')')}`;
+  }
+  return '';
+}
+
+function validateLoadFilter(mode,value){
+  const v=String(value??'').trim();
+  if(['name','nif','district','zone','seller','owner'].includes(mode) && !v)throw new Error('Introduz o valor do filtro antes de carregar.');
+}
+
+function updateLoadModeUi(){
+  const mode=document.getElementById('loadMode').value;
+  const noValue=['all','active','inactive','missing'].includes(mode);
+  document.getElementById('loadValueWrap').style.display=noValue?'none':'flex';
+  const labels={name:'Nome do cliente',nif:'NIF',district:'Distrito',zone:'Zona',seller:'Vendedor',owner:'Responsável'};
+  document.getElementById('loadValueLabel').textContent=labels[mode]||'Valor do filtro';
+}
+
+async function loadRows(mode=document.getElementById('loadMode').value,value=document.getElementById('loadValue').value){
+  if(loading)return;
+  const sourceKey=document.getElementById('baseSourceKey').value.trim();
+  if(!sourceKey)return message('Indica primeiro o Source Key / identificação da base, ou escolhe TODAS AS BASES.');
+  const allBases=sourceKey.toUpperCase()==='TODAS AS BASES';
+  try{validateLoadFilter(mode,value)}catch(e){return message(e.message)}
+  loading=true; currentLoadMode=mode; currentLoadValue=value; currentSourceKey=sourceKey;
+  document.getElementById('status').textContent='A carregar clientes do Supabase…';
+  document.getElementById('loadInfo').textContent='A carregar…';
+  try{
+    const all=[],limit=1000,filter=dbFilterForLoad(mode,value);
+    for(let offset=0;;offset+=limit){
+      const sourceFilter=allBases?'':`&source_key=eq.${encodeURIComponent(sourceKey)}`;
+      const page=await api(`${TABLE}?select=*${sourceFilter}${filter}&order=name.asc&limit=${limit}&offset=${offset}`,{method:'GET'});
+      all.push(...(page||[]));
+      if(!page||page.length<limit)break;
+    }
+    rows=all;
+    selectedIds.clear(); editId=null; recordOffset=0;
+    updateStatus(); renderRecords(); clearForm(false);
+    document.getElementById('loadInfo').textContent=`${allBases?'TODAS AS BASES':sourceKey} — ${rows.length} registo(s)`;
+    message(allBases?`${rows.length} cliente(s) carregado(s) de todas as bases.`:`${rows.length} cliente(s) carregado(s) da base ${sourceKey}.`,true);
+  }catch(e){
+    document.getElementById('status').textContent='Erro na ligação ao Supabase.';
+    document.getElementById('loadInfo').textContent='Erro no carregamento';
+    message('Não foi possível carregar os clientes: '+(e.message||e));
+  }finally{loading=false}
+}
+
+async function reloadCurrentRows(){
+  if(!currentSourceKey)return loadRows();
+  document.getElementById('baseSourceKey').value=currentSourceKey;
+  document.getElementById('loadMode').value=currentLoadMode;
+  document.getElementById('loadValue').value=currentLoadValue;
+  updateLoadModeUi();
+  return loadRows(currentLoadMode,currentLoadValue);
+}
+
+function updateRecordFilterOptions(){
+  const filters=[
+    {id:'recordDistrictFilter',field:'district',label:'Todos os distritos'},
+    {id:'recordSellerFilter',field:'Vendedor',label:'Todos os vendedores'}
+  ];
+  filters.forEach(({id,field,label})=>{
+    const select=document.getElementById(id),selected=select.value;
+    const values=[...new Set(rows.map(r=>String(r[field]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt',{sensitivity:'base'}));
+    select.innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    select.value=values.includes(selected)?selected:'';
+  });
+}
+
+function filteredRows(){
+  const q=document.getElementById('recordFilter').value.trim().toLowerCase();
+  const district=document.getElementById('recordDistrictFilter').value;
+  const seller=document.getElementById('recordSellerFilter').value;
+  const status=document.getElementById('recordStatusFilter').value;
+  return rows.filter(r=>{
+    const matchesText=!q||[r.id,r.source_key,r.name,r.nif,r.district,r.zone,r.phone,r.email,r.coordenadas,extraClientValue(r,'company_group'),extraClientValue(r,'associado'),r.owner_id,r.owner_name,r.Vendedor,r.created_by,r.updated_by].some(v=>String(v??'').toLowerCase().includes(q));
+    const matchesDistrict=!district||String(r.district??'')===district;
+    const matchesSeller=!seller||String(r.Vendedor??'')===seller;
+    const isActive=r.active===true||String(r.active).toLowerCase()==='true';
+    const matchesStatus=!status||(status==='active'?isActive:!isActive);
+    return matchesText&&matchesDistrict&&matchesSeller&&matchesStatus;
+  });
+}
+
+function updateStatus(){
+  const total=rows.length,active=rows.filter(r=>r.active===true).length;
+  document.getElementById('status').textContent=`Supabase ligado — ${total} registos — ${active} ativos — ${total-active} inativos — ${sessionSaved} alteração(ões) nesta sessão`;
+  document.getElementById('kpiTotal').textContent=total;
+  document.getElementById('kpiActive').textContent=active;
+  document.getElementById('kpiInactive').textContent=total-active;
+  document.getElementById('kpiNoSeller').textContent=rows.filter(r=>blank(r.Vendedor)).length;
+  document.getElementById('kpiNoNif').textContent=rows.filter(r=>blank(r.nif)).length;
+  document.getElementById('kpiNoCoordinates').textContent=rows.filter(r=>blank(r.coordenadas)).length;
+  document.getElementById('sessionCount').textContent=`Alterações nesta sessão: ${sessionSaved}`;
+}
+
+function updateSelectedCount(){
+  const n=selectedIds.size;
+  document.getElementById('selectedCount').textContent=`${n} selecionado${n===1?'':'s'}`;
+  document.getElementById('applyBulk').disabled=n===0;
+}
+
+function renderRecords(){
+  updateRecordFilterOptions();
+  const all=filteredRows();
+  const max=Math.max(0,all.length-PAGE_SIZE);
+  recordOffset=Math.min(Math.max(0,recordOffset),max);
+  const page=all.slice(recordOffset,recordOffset+PAGE_SIZE);
+  const box=document.getElementById('recordsTable');
+  box.innerHTML=page.length?`<table>
+    <thead><tr>
+      <th class="sel">Sel.</th><th>Nome</th><th>NIF</th><th>Distrito</th><th>Zona</th><th>Telefone</th><th>Email</th><th>Coordenadas</th><th>Grupo de cliente</th><th>Associado</th><th>Responsável</th><th>Vendedor</th><th>Ativo</th><th>Source Key</th>
+    </tr></thead>
+    <tbody>${page.map(r=>`<tr data-id="${esc(r.id)}" class="${String(r.id)===String(editId)?'active':''}">
+      <td class="sel"><input class="rowSelect" type="checkbox" data-id="${esc(r.id)}" ${selectedIds.has(String(r.id))?'checked':''}></td>
+      <td><b>${esc(r.name)}</b></td><td>${esc(r.nif)}</td><td>${esc(r.district)}</td><td>${esc(r.zone)}</td><td>${esc(r.phone)}</td><td>${esc(r.email)}</td><td>${esc(r.coordenadas)}</td><td>${esc(extraClientValue(r,'company_group'))}</td><td>${esc(extraClientValue(r,'associado'))}</td><td>${esc(r.owner_name)}</td><td>${esc(r.Vendedor)}</td><td>${r.active===true?'✓':'✕'}</td><td>${esc(r.source_key)}</td>
+    </tr>`).join('')}</tbody></table>`:'<div class="muted" style="padding:14px">Sem resultados.</div>';
+
+  box.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=e=>{if(e.target.closest('.rowSelect'))return;loadFormById(tr.dataset.id)});
+  box.querySelectorAll('.rowSelect').forEach(cb=>cb.onchange=()=>{const id=String(cb.dataset.id);cb.checked?selectedIds.add(id):selectedIds.delete(id);updateSelectedCount()});
+  document.getElementById('recordPage').textContent=all.length?`A mostrar ${recordOffset+1}-${Math.min(recordOffset+PAGE_SIZE,all.length)} de ${all.length}`:'Sem resultados';
+  updateSelectedCount();
+}
+
+function loadFormById(id){
+  const r=rows.find(x=>String(x.id)===String(id));
+  if(!r)return message('Não encontrei esse cliente nos registos carregados.');
+  editId=String(r.id);
+  for(const f of FIELDS){
+    const el=document.getElementById('f-'+f); if(!el)continue;
+    if(f==='extra_fields')el.value=r.extra_fields==null?'':JSON.stringify(r.extra_fields,null,2);
+    else if(f==='active')el.value=r.active===false?'false':'true';
+    else if(f==='created_at'||f==='updated_at')el.value=toLocalDateTime(r[f]);
+    else el.value=r[f]??'';
+  }
+  document.getElementById('modeLabel').textContent=`Modo: Editar ${r.name||r.id}`;
+  document.getElementById('f-company_group').value=extraClientValue(r,'company_group');
+  document.getElementById('f-associado').value=extraClientValue(r,'associado');
+  document.getElementById('modeLabel').className='mode edit';
+  document.getElementById('save').textContent='Gravar alterações no Supabase';
+  renderRecords();
+  message(`Cliente ${r.name||r.id} carregado para edição.`,true);
+  window.scrollTo({top:document.getElementById('modeLabel').closest('.card').offsetTop-15,behavior:'smooth'});
+}
+
+function clearForm(showMessage=true){
+  editId=null;
+  FIELDS.forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value=''});
+  ['company_group','associado'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-active').value='true';
+  const chosenBase=document.getElementById('baseSourceKey').value.trim()||currentSourceKey||'';
+  document.getElementById('f-source_key').value=chosenBase.toUpperCase()==='TODAS AS BASES'?'':chosenBase;
+  document.getElementById('modeLabel').textContent='Modo: Novo cliente';
+  document.getElementById('modeLabel').className='mode';
+  document.getElementById('save').textContent='Guardar no Supabase';
+  renderRecords();
+  if(showMessage)message('Formulário limpo. Modo Novo cliente.',true);
+}
+
+function formPayload(){
+  let extra=null;
+  const rawExtra=document.getElementById('f-extra_fields').value.trim();
+  if(rawExtra){
+    try{extra=JSON.parse(rawExtra)}catch{throw new Error('O campo Extra Fields não contém JSON válido.')}
+  }
+  extra=setExtraClientValue(extra,'company_group',document.getElementById('f-company_group').value);
+  extra=setExtraClientValue(extra,'associado',document.getElementById('f-associado').value);
+  if(!Object.keys(extra).length)extra=null;
+  const p={
+    id:document.getElementById('f-id').value.trim()||null,
+    source_key:document.getElementById('f-source_key').value.trim()||null,
+    name:document.getElementById('f-name').value.trim()||null,
+    nif:document.getElementById('f-nif').value.trim()||null,
+    district:document.getElementById('f-district').value.trim()||null,
+    zone:document.getElementById('f-zone').value.trim()||null,
+    phone:document.getElementById('f-phone').value.trim()||null,
+    email:document.getElementById('f-email').value.trim()||null,
+    coordenadas:document.getElementById('f-coordenadas').value.trim()||null,
+    owner_id:document.getElementById('f-owner_id').value.trim()||null,
+    owner_name:document.getElementById('f-owner_name').value.trim()||null,
+    notes:document.getElementById('f-notes').value.trim()||null,
+    extra_fields:extra,
+    active:document.getElementById('f-active').value==='true',
+    created_by:document.getElementById('f-created_by').value.trim()||null,
+    updated_by:document.getElementById('f-updated_by').value.trim()||null,
+    created_at:fromLocalDateTime(document.getElementById('f-created_at').value),
+    updated_at:fromLocalDateTime(document.getElementById('f-updated_at').value),
+    Vendedor:document.getElementById('f-Vendedor').value.trim()||null
+  };
+  if(!p.source_key)throw new Error('O Source Key é obrigatório.');
+  return p;
+}
+
+async function saveForm(){
+  const btn=document.getElementById('save');btn.disabled=true;
+  try{
+    const payload=formPayload();
+    if(editId){
+      const oldId=editId;
+      await api(`${TABLE}?id=eq.${encodeURIComponent(oldId)}`,{method:'PATCH',body:JSON.stringify(payload),prefer:'return=representation'});
+      sessionSaved++;
+      currentSourceKey=payload.source_key;
+      document.getElementById('baseSourceKey').value=payload.source_key;
+      message('Alterações gravadas diretamente no Supabase.',true);
+    }else{
+      if(!payload.id)delete payload.id;
+      if(!payload.created_at)delete payload.created_at;
+      if(!payload.updated_at)delete payload.updated_at;
+      await api(TABLE,{method:'POST',body:JSON.stringify(payload),prefer:'return=representation'});
+      sessionSaved++;
+      currentSourceKey=payload.source_key;
+      document.getElementById('baseSourceKey').value=payload.source_key;
+      message('Novo cliente criado diretamente no Supabase.',true);
+    }
+    await loadSourceKeys();
+    await loadRows(currentLoadMode,currentLoadValue);
+  }catch(e){message('Não foi possível guardar: '+(e.message||e))}
+  finally{btn.disabled=false;updateStatus()}
+}
+
+
+// ===== IMPORTAÇÃO DE FICHEIRO DE CLIENTES =====
+let excelImportRows=[];
+let excelImportValid=[];
+let importSelected=new Set();
+
+const IMPORT_FIELDS=['id','source_key','name','nif','district','zone','phone','email','coordenadas','company_group','associado','owner_id','owner_name','notes','extra_fields','active','created_by','updated_by','created_at','updated_at','Vendedor'];
+const IMPORT_REQUIRED=['source_key','name'];
+
+function normHeader(v){
+  return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+}
+const CLIENT_HEADER_ALIASES={
+  'ID':'id','UUID':'id',
+  'SOURCE KEY':'source_key','SOURCEKEY':'source_key','BASE':'source_key','ORIGEM':'source_key','IDENTIFICACAO DA BASE':'source_key',
+  'NAME':'name','NOME':'name','CLIENTE':'name','NOME CLIENTE':'name','NOME DO CLIENTE':'name',
+  'NIF':'nif','CONTRIBUINTE':'nif','N CONTRIBUINTE':'nif','NUMERO CONTRIBUINTE':'nif',
+  'DISTRICT':'district','DISTRITO':'district',
+  'ZONE':'zone','ZONA':'zone',
+  'PHONE':'phone','TELEFONE':'phone','TELEMOVEL':'phone','TELEMÓVEL':'phone','CONTACTO':'phone',
+  'EMAIL':'email','E MAIL':'email',
+  'COORDINATES':'coordenadas','COORDENADAS':'coordenadas','GPS':'coordenadas','LAT LONG':'coordenadas','LATITUDE LONGITUDE':'coordenadas',
+  'GRUPO DE CLIENTE':'company_group','GRUPO CLIENTE':'company_group','GRUPO_CLIENTE':'company_group','CLIENT GROUP':'company_group',
+  'ASSOCIADO':'associado','ASSOCIADOS':'associado','CLIENTE ASSOCIADO':'associado','ASSOCIATED CLIENT':'associado',
+  'OWNER ID':'owner_id','RESPONSAVEL ID':'owner_id','ID RESPONSAVEL':'owner_id',
+  'OWNER NAME':'owner_name','RESPONSAVEL':'owner_name','NOME RESPONSAVEL':'owner_name',
+  'NOTES':'notes','NOTAS':'notes','OBSERVACOES':'notes','OBSERVAÇÕES':'notes',
+  'EXTRA FIELDS':'extra_fields','CAMPOS EXTRA':'extra_fields',
+  'ACTIVE':'active','ATIVO':'active','ACTIVO':'active',
+  'CREATED BY':'created_by','CRIADO POR':'created_by',
+  'UPDATED BY':'updated_by','ATUALIZADO POR':'updated_by',
+  'CREATED AT':'created_at','CRIADO EM':'created_at',
+  'UPDATED AT':'updated_at','ATUALIZADO EM':'updated_at',
+  'VENDEDOR':'Vendedor',
+  'SYNERGEE CODE':'owner_id',
+  'NAME COMPANY':'name',
+  'STREET':'_street',
+  'ZIP CODE':'_zip_code',
+  'CITY':'zone',
+  'EMAIL E COMMERCE':'email',
+  'FISCAL / VAT NUMBER':'nif',
+  'FISCAL VAT NUMBER':'nif',
+  'PROVINCE OR REGION':'district',
+  'OPENING DATE IN SYNERGEE':'_opening_date'
+};
+function clientCanonicalHeader(v){const n=normHeader(v);return CLIENT_HEADER_ALIASES[n]||null}
+function importBool(v){
+  if(typeof v==='boolean')return v;
+  const s=normHeader(v);
+  if(['SIM','S','YES','Y','TRUE','1','ATIVO','ACTIVO'].includes(s))return true;
+  if(['NAO','NÃO','N','NO','FALSE','0','INATIVO','INACTIVO'].includes(s))return false;
+  return true;
+}
+function importDateTime(v){
+  if(v===null||v===undefined||v==='')return null;
+  if(v instanceof Date && !isNaN(v))return v.toISOString();
+  if(typeof v==='number' && window.XLSX?.SSF){
+    const d=XLSX.SSF.parse_date_code(v);
+    if(d)return new Date(d.y,d.m-1,d.d,d.H||0,d.M||0,d.S||0).toISOString();
+  }
+  const d=new Date(String(v).trim());
+  return isNaN(d)?null:d.toISOString();
+}
+function importExtra(v){
+  if(v===null||v===undefined||String(v).trim()==='')return null;
+  if(typeof v==='object')return v;
+  const s=String(v).trim();
+  try{return JSON.parse(s)}catch{return {valor:s}}
+}
+function normalizeClientObject(obj,baseSourceKey){
+  const r={};
+  const extras={};
+  Object.entries(obj||{}).forEach(([k,v])=>{
+    const h=clientCanonicalHeader(k);
+    if(!h)return;
+    if(h==='_street')extras.street=String(v??'').trim();
+    else if(h==='_zip_code')extras.zip_code=String(v??'').trim();
+    else if(h==='_opening_date'){
+      if(v instanceof Date && !isNaN(v))extras.opening_date_in_synergee=v.toISOString();
+      else extras.opening_date_in_synergee=String(v??'').trim();
+    } else r[h]=v;
+  });
+  IMPORT_FIELDS.forEach(k=>{if(r[k]===undefined)r[k]=''});
+  if(!String(r.source_key??'').trim())r.source_key=baseSourceKey||'';
+  r.active=importBool(r.active);
+  const existingExtra=importExtra(r.extra_fields);
+  r.extra_fields={...(existingExtra&&typeof existingExtra==='object'?existingExtra:{}),...extras};
+  if(!Object.keys(r.extra_fields).length)r.extra_fields=null;
+  r.created_at=importDateTime(r.created_at);
+  r.updated_at=importDateTime(r.updated_at);
+  ['id','source_key','name','nif','district','zone','phone','email','coordenadas','company_group','associado','owner_id','owner_name','notes','created_by','updated_by','Vendedor'].forEach(k=>{
+    r[k]=String(r[k]??'').trim();
+  });
+  return r;
+}
+function detectClientHeaderRow(matrix){
+  let best={idx:-1,score:0,map:{}};
+  matrix.slice(0,60).forEach((row,idx)=>{
+    const map={};let score=0;
+    row.forEach((cell,col)=>{
+      const h=clientCanonicalHeader(cell);
+      if(h && map[h]===undefined){map[h]=col;score++}
+    });
+    if((map.name!==undefined || map.nif!==undefined) && score>best.score)best={idx,score,map};
+  });
+  return best;
+}
+function clientRowErrors(r){
+  const errors=[];
+  IMPORT_REQUIRED.forEach(k=>{if(blank(r[k]))errors.push(k)});
+  if(r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email))errors.push('email inválido');
+  return errors;
+}
+function clientFingerprint(r){
+  const nif=String(r.nif??'').trim().toUpperCase();
+  const name=String(r.name??'').trim().toUpperCase();
+  return `${String(r.source_key??'').trim().toUpperCase()}¦${nif||name}`;
+}
+function existingClientFingerprints(){
+  return new Set(rows.map(clientFingerprint));
+}
+function parseClientMatrix(matrix){
+  const head=detectClientHeaderRow(matrix);
+  if(head.idx<0)throw new Error('Não consegui reconhecer os cabeçalhos do ficheiro. É necessário existir pelo menos Nome/Cliente ou NIF.');
+  const out=[];
+  let base=document.getElementById('baseSourceKey').value.trim();
+  if(base.toUpperCase()==='TODAS AS BASES')base='';
+  for(let i=head.idx+1;i<matrix.length;i++){
+    const row=matrix[i]||[];
+    if(!row.some(v=>String(v??'').trim()!==''))continue;
+    const obj={};
+    Object.entries(head.map).forEach(([field,col])=>obj[field]=row[col]);
+    const data=normalizeClientObject(obj,base);
+    if(!data.name && !data.nif)continue;
+    out.push({row:i+1,data,errors:clientRowErrors(data),duplicate:false});
+  }
+  const existing=existingClientFingerprints(),seen=new Set();
+  out.forEach(x=>{
+    const fp=clientFingerprint(x.data);
+    x.duplicate=existing.has(fp)||seen.has(fp);
+    seen.add(fp);
+  });
+  return out;
+}
+function recalcClientImport(){
+  const existing=existingClientFingerprints(),seen=new Set();
+  excelImportRows.forEach(x=>{
+    x.errors=clientRowErrors(x.data);
+    const fp=clientFingerprint(x.data);
+    x.duplicate=existing.has(fp)||seen.has(fp);
+    seen.add(fp);
+  });
+  excelImportValid=excelImportRows.filter(x=>!x.errors.length && !x.duplicate);
+}
+function updateImportSelection(){
+  const n=importSelected.size;
+  document.getElementById('importSelectedCount').textContent=`${n} selecionada${n===1?'':'s'}`;
+}
+function importCellHtml(x,field){
+  let v=x.data[field];
+  if(field==='extra_fields')v=v==null?'':JSON.stringify(v);
+  if(field==='created_at'||field==='updated_at')v=v?String(v).slice(0,16):'';
+  if(field==='active'){
+    return `<select class="import-edit" data-row="${x.row}" data-field="${field}"><option value="true" ${x.data.active?'selected':''}>Sim</option><option value="false" ${!x.data.active?'selected':''}>Não</option></select>`;
+  }
+  const miss=x.errors.some(e=>e===field);
+  const type=(field==='created_at'||field==='updated_at')?'datetime-local':field==='email'?'email':'text';
+  const wide=['name','email','notes','extra_fields'].includes(field)?' wide':'';
+  return `<input class="import-edit${wide}${miss?' missing':''}" data-row="${x.row}" data-field="${field}" type="${type}" value="${esc(v)}">`;
+}
+function renderClientImportPreview(){
+  recalcClientImport();
+  const total=excelImportRows.length,invalid=excelImportRows.filter(x=>x.errors.length).length,dup=excelImportRows.filter(x=>x.duplicate).length,valid=excelImportValid.length;
+  const stats=document.getElementById('importStats');stats.style.display='grid';
+  stats.innerHTML=`<div class="importstat"><span>Linhas lidas</span><b>${total}</b></div><div class="importstat"><span>Prontas</span><b>${valid}</b></div><div class="importstat"><span>Por completar</span><b>${invalid}</b></div><div class="importstat"><span>Já existentes/duplicadas</span><b>${dup}</b></div>`;
+  document.getElementById('importMissingPanel').style.display=total?'block':'none';
+  const cols=['source_key','name','nif','district','zone','phone','email','coordenadas','company_group','associado','owner_id','owner_name','Vendedor','active','notes','created_by','updated_by'];
+  const box=document.getElementById('importPreview');box.style.display='block';
+  box.innerHTML=excelImportRows.length?`<table><thead><tr><th>Sel.</th><th>Estado</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${excelImportRows.slice(0,1000).map(x=>{
+    const cls=x.duplicate?'dup':x.errors.length?'bad':'ready';
+    const state=x.duplicate?'Já existe / duplicada':x.errors.length?'Completar: '+x.errors.join(', '):'Pronta';
+    return `<tr class="${cls}"><td><input type="checkbox" class="import-select" data-row="${x.row}" ${importSelected.has(x.row)?'checked':''}></td><td>${esc(state)}</td>${cols.map(c=>`<td>${importCellHtml(x,c)}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table>`:'<div class="muted" style="padding:14px">Não foram encontrados clientes no ficheiro.</div>';
+
+  box.querySelectorAll('.import-select').forEach(cb=>cb.onchange=()=>{const n=Number(cb.dataset.row);cb.checked?importSelected.add(n):importSelected.delete(n);updateImportSelection()});
+  box.querySelectorAll('.import-edit').forEach(el=>el.onchange=()=>{
+    const x=excelImportRows.find(z=>z.row===Number(el.dataset.row));if(!x)return;
+    const f=el.dataset.field;
+    let v=el.value;
+    if(f==='active')v=v==='true';
+    else if(f==='extra_fields')v=importExtra(v);
+    else if(f==='created_at'||f==='updated_at')v=importDateTime(v);
+    x.data[f]=v;
+    renderClientImportPreview();
+  });
+  updateImportSelection();
+  document.getElementById('importExcel').disabled=valid===0;
+}
+async function readClientExcelFile(){
+  const input=document.getElementById('excelFile'),file=input.files?.[0];
+  if(!file)return message('Escolhe primeiro o ficheiro de clientes.');
+  if(!window.XLSX)return message('Não foi possível carregar o leitor de Excel. É necessária ligação à internet para abrir ficheiros .xls/.xlsx.');
+  const base=document.getElementById('baseSourceKey').value.trim();
+  if(!base)return message('Escolhe primeiro o Source Key / identificação da base.');
+  if(base.toUpperCase()==='TODAS AS BASES'){
+    message('Com TODAS AS BASES selecionado, o ficheiro tem de trazer a coluna Source Key em cada cliente. O formulário não irá gravar "TODAS AS BASES" como Source Key.',true);
+  }
+  try{
+    document.getElementById('status').textContent='A ler o ficheiro de clientes…';
+    const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:'array',cellDates:true});
+    const sheet=wb.Sheets[wb.SheetNames[0]];
+    const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true});
+    excelImportRows=parseClientMatrix(matrix);
+    importSelected=new Set(excelImportRows.filter(x=>x.errors.length).map(x=>x.row));
+    renderClientImportPreview();
+    message(`${excelImportRows.length} cliente(s) lido(s). Revê os campos, completa o que faltar e grava apenas as linhas prontas.`,true);
+    updateStatus();
+  }catch(e){
+    excelImportRows=[];excelImportValid=[];importSelected.clear();
+    document.getElementById('importExcel').disabled=true;
+    document.getElementById('importMissingPanel').style.display='none';
+    document.getElementById('importStats').style.display='none';
+    document.getElementById('importPreview').style.display='none';
+    message('Erro ao ler o ficheiro de clientes: '+(e.message||e));
+  }
+}
+function payloadFromClientImport(r){
+  const p={...r};
+  let extra=setExtraClientValue(p.extra_fields,'company_group',p.company_group);
+  extra=setExtraClientValue(extra,'associado',p.associado);
+  delete p.company_group;delete p.associado;
+  p.extra_fields=Object.keys(extra).length?extra:null;
+  if(!p.id)delete p.id;
+  if(!p.created_at)delete p.created_at;
+  if(!p.updated_at)delete p.updated_at;
+  return p;
+}
+
+document.getElementById('excelFile').onchange=()=>{
+  document.getElementById('validateExcel').disabled=!document.getElementById('excelFile').files?.length;
+  document.getElementById('importExcel').disabled=true;
+  document.getElementById('importStats').style.display='none';
+  document.getElementById('importPreview').style.display='none';
+  document.getElementById('importMissingPanel').style.display='none';
+  excelImportRows=[];excelImportValid=[];importSelected.clear();
+};
+document.getElementById('validateExcel').onclick=readClientExcelFile;
+document.getElementById('importSelectAll').onclick=()=>{importSelected=new Set(excelImportRows.map(x=>x.row));renderClientImportPreview()};
+document.getElementById('importSelectMissing').onclick=()=>{importSelected=new Set(excelImportRows.filter(x=>x.errors.length).map(x=>x.row));renderClientImportPreview()};
+document.getElementById('importClearSelection').onclick=()=>{importSelected.clear();renderClientImportPreview()};
+document.getElementById('importBulkField').onchange=()=>{
+  const f=document.getElementById('importBulkField').value;
+  const input=document.getElementById('importBulkValue'),active=document.getElementById('importBulkActive');
+  input.style.display=f==='active'?'none':'block';
+  active.style.display=f==='active'?'block':'none';
+  input.value='';
+};
+document.getElementById('importApplyBulk').onclick=()=>{
+  const f=document.getElementById('importBulkField').value;if(!f)return message('Escolhe o campo que queres preencher.');
+  if(!importSelected.size)return message('Seleciona pelo menos uma linha.');
+  let v=f==='active'?document.getElementById('importBulkActive').value==='true':document.getElementById('importBulkValue').value;
+  if(f!=='active' && v==='')return message('Introduz o valor a aplicar.');
+  excelImportRows.forEach(x=>{if(importSelected.has(x.row))x.data[f]=v});
+  renderClientImportPreview();message(`Campo ${f} aplicado a ${importSelected.size} linha(s).`,true);
+};
+document.getElementById('importExcel').onclick=async()=>{
+  recalcClientImport();
+  if(!excelImportValid.length)return message('Ainda não existem linhas completas prontas para gravar.');
+  if(!confirm(`Gravar ${excelImportValid.length} cliente(s) no Supabase?\n\nLinhas incompletas e duplicadas não serão gravadas.`))return;
+  const btn=document.getElementById('importExcel');btn.disabled=true;let done=0;
+  try{
+    const payloads=excelImportValid.map(x=>payloadFromClientImport(x.data)),batchSize=200;
+    for(let i=0;i<payloads.length;i+=batchSize){
+      const batch=payloads.slice(i,i+batchSize);
+      await api(TABLE,{method:'POST',body:JSON.stringify(batch),prefer:'return=minimal'});
+      done+=batch.length;btn.textContent=`A gravar... ${done}/${payloads.length}`;
+    }
+    sessionSaved+=done;
+    const imported=new Set(excelImportValid.map(x=>x.row));
+    excelImportRows=excelImportRows.filter(x=>!imported.has(x.row));
+    importSelected=new Set(excelImportRows.filter(x=>x.errors.length).map(x=>x.row));
+    await loadSourceKeys();
+    await reloadCurrentRows();
+    if(excelImportRows.length){renderClientImportPreview();message(`${done} cliente(s) gravado(s). Ficaram ${excelImportRows.length} linha(s) por completar ou duplicadas.`,true)}
+    else{
+      document.getElementById('excelFile').value='';
+      document.getElementById('validateExcel').disabled=true;
+      document.getElementById('importStats').style.display='none';
+      document.getElementById('importPreview').style.display='none';
+      document.getElementById('importMissingPanel').style.display='none';
+      message(`${done} cliente(s) gravado(s) no Supabase.`,true);
+    }
+    updateStatus();
+  }catch(e){message(`Erro na gravação após ${done} linha(s): `+(e.message||e))}
+  finally{btn.textContent='Gravar linhas prontas no Supabase';btn.disabled=excelImportValid.length===0}
+};
+
+
+document.getElementById('loadMode').onchange=updateLoadModeUi;
+document.getElementById('loadFiltered').onclick=()=>loadRows();
+document.getElementById('loadAllBases').onclick=()=>{
+  document.getElementById('baseSourceKey').value='TODAS AS BASES';
+  document.getElementById('loadMode').value='all';
+  document.getElementById('loadValue').value='';
+  updateLoadModeUi();
+  loadRows('all','');
+};
+document.getElementById('loadValue').addEventListener('keydown',e=>{if(e.key==='Enter')loadRows()});
+document.getElementById('recordFilter').addEventListener('input',()=>{recordOffset=0;renderRecords()});
+['recordDistrictFilter','recordSellerFilter','recordStatusFilter'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{recordOffset=0;renderRecords()}));
+document.getElementById('clearRecordFilters').onclick=()=>{
+  document.getElementById('recordFilter').value='';
+  document.getElementById('recordDistrictFilter').value='';
+  document.getElementById('recordSellerFilter').value='';
+  document.getElementById('recordStatusFilter').value='';
+  recordOffset=0;renderRecords();
+};
+document.getElementById('showPrevious').onclick=()=>{recordOffset=Math.max(0,recordOffset-PAGE_SIZE);renderRecords()};
+document.getElementById('showNext').onclick=()=>{recordOffset+=PAGE_SIZE;renderRecords()};
+document.getElementById('refresh').onclick=()=>reloadCurrentRows();
+document.getElementById('clear').onclick=()=>clearForm();
+document.getElementById('newMode').onclick=()=>clearForm();
+document.getElementById('save').onclick=saveForm;
+
+document.getElementById('selectFiltered').onclick=()=>{
+  const all=filteredRows();
+  if(!all.length)return message('Não existem linhas no filtro atual para selecionar.');
+  all.forEach(r=>selectedIds.add(String(r.id)));renderRecords();
+};
+document.getElementById('clearSelection').onclick=()=>{selectedIds.clear();renderRecords()};
+
+document.getElementById('bulkField').onchange=()=>{
+  const field=document.getElementById('bulkField').value;
+  const input=document.getElementById('bulkValue'),sel=document.getElementById('bulkActive');
+  input.style.display=field==='active'?'none':'block';
+  sel.style.display=field==='active'?'block':'none';
+};
+
+document.getElementById('applyBulk').onclick=async()=>{
+  const ids=[...selectedIds];
+  if(!ids.length)return message('Seleciona primeiro as linhas que queres alterar.');
+  const field=document.getElementById('bulkField').value;
+  if(!field)return message('Escolhe o campo que queres editar em massa.');
+  let value=field==='active'?document.getElementById('bulkActive').value==='true':document.getElementById('bulkValue').value;
+  if(field!=='active' && value==='')return message('Introduz o novo valor.');
+  if(!confirm(`Confirmar alteração de ${ids.length} linha(s)?\n\nCampo: ${field}\nNovo valor: ${value}\n\nSerá gravado diretamente no Supabase.`))return;
+
+  const btn=document.getElementById('applyBulk');btn.disabled=true;
+  try{
+    for(const id of ids){
+      const current=rows.find(r=>String(r.id)===String(id));
+      const payload=EXTRA_FIELD_ALIASES[field]?{extra_fields:setExtraClientValue(current?.extra_fields,field,value)}:{[field]:value};
+      await api(`${TABLE}?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(payload),prefer:'return=minimal'});
+    }
+    sessionSaved+=ids.length;selectedIds.clear();
+    message(`${ids.length} registo(s) alterado(s) diretamente no Supabase.`,true);
+    await reloadCurrentRows();
+  }catch(e){message('Erro na edição em massa: '+(e.message||e))}
+  finally{btn.disabled=false;updateStatus()}
+};
+
+(async function init(){
+  updateLoadModeUi();
+  await loadSourceKeys();
+  document.getElementById('status').textContent='Supabase pronto. Escolhe o Source Key e carrega os dados.';
+  clearForm(false);
+})();
+</script>
+</body>
+</html>

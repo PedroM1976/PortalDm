@@ -13,7 +13,7 @@
 <input id="search" placeholder="Pesquisar nome, NIF, vendedor…" style="min-width:260px"><span class="pill" id="count">0 linhas</span><span class="stats" id="dirty">0 por gravar</span>
 </div>
 <div class="bar"><button class="btn secondary" id="selectAll">Selecionar visíveis</button><button class="btn secondary" id="clearSel">Limpar seleção</button><button class="btn primary" id="saveSel">Gravar selecionadas no Supabase</button><button class="btn primary" id="saveAll">Gravar todas as alterações</button></div>
-<div class="small"><b>Importar:</b> escolha um ficheiro .xlsx ou .csv com os cabeçalhos na primeira linha preenchida. Em Excel é lida a primeira folha. Reveja os dados na grelha e confirme a gravação no Supabase.<br><br><b>Colar do Excel:</b> copie as células no Excel (Ctrl+C), clique na primeira célula de destino desta grelha e use <b>Ctrl+V</b>. Pode colar uma linha, várias linhas ou várias colunas de uma só vez. Só os registos colados/editados ficam marcados para gravação. Não é necessário carregar a base inteira.<br><br>Regra de conciliação: primeiro NIF normalizado; quando não há NIF, é comparado o nome normalizado (maiúsculas/minúsculas e acentos não criam um cliente diferente). Se encontrar correspondência, atualiza o registo existente. Na importação, as células vazias e as colunas ausentes preservam os valores existentes. IDs de perfil só são enviados quando tiverem formato UUID válido.</div>
+<div class="small"><b>Importar:</b> escolha um ficheiro .xlsx ou .csv com os cabeçalhos na primeira linha preenchida da folha de dados. Em Excel é usada a primeira folha com uma coluna Nome ou NIF e registos para importar. Reveja os dados na grelha e confirme a gravação no Supabase.<br><br><b>Colar do Excel:</b> copie as células no Excel (Ctrl+C), clique na primeira célula de destino desta grelha e use <b>Ctrl+V</b>. Pode colar uma linha, várias linhas ou várias colunas de uma só vez. Só os registos colados/editados ficam marcados para gravação. Não é necessário carregar a base inteira.<br><br>Regra de conciliação: primeiro NIF normalizado; quando não há NIF, é comparado o nome normalizado (maiúsculas/minúsculas e acentos não criam um cliente diferente). Se encontrar correspondência, atualiza o registo existente. Na importação, as células vazias e as colunas ausentes preservam os valores existentes. IDs de perfil só são enviados quando tiverem formato UUID válido.</div>
 <div id="msg" class="msg" role="status"></div><div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 </fieldset></div>
 <script>
@@ -95,14 +95,19 @@ function importRecords(matrix, firstRow = 0) {
   columns.set('NOMEDOCLIENTE', 'name');
   columns.set('NIPC', 'nif');
   columns.set('NIFNIPC', 'nif');
+  columns.set('CONTACTO2', 'phone');
+  columns.set('EMAIL2', 'email');
+  columns.set('NOMEREP', 'owner_name');
 
   const nonempty = row => row.some(value => String(value ?? '').trim());
   const headerIndex = matrix.findIndex(nonempty);
-  if (headerIndex === -1) throw Error('O ficheiro está vazio.');
+  if (headerIndex === -1) return null;
+  const headers = matrix[headerIndex];
+  if (!headers.some(value => ['name', 'nif'].includes(columns.get(headerKey(value))))) return null;
 
   const ignored = [];
   const seen = new Set();
-  const fields = matrix[headerIndex].map(value => {
+  const fields = headers.map(value => {
     const label = String(value ?? '').trim();
     if (!label) return null;
     const field = columns.get(headerKey(label));
@@ -114,10 +119,6 @@ function importRecords(matrix, firstRow = 0) {
     seen.add(field);
     return field;
   });
-  if (!seen.has('name') && !seen.has('nif')) {
-    throw Error('O cabeçalho tem de incluir pelo menos uma coluna Nome ou NIF.');
-  }
-
   const records = [];
   let unidentified = 0;
   for (let index = headerIndex + 1; index < matrix.length; index++) {
@@ -146,6 +147,22 @@ function importRecords(matrix, firstRow = 0) {
   return {records, unidentified, ignored};
 }
 
+function readWorkbookImport(xlsx, workbook) {
+  for (const sheetName of workbook.SheetNames) {
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet?.['!ref']) continue;
+    const matrix = xlsx.utils.sheet_to_json(sheet, {header:1, raw:true, blankrows:true});
+    const firstRow = xlsx.utils.decode_range(sheet['!ref']).s.r;
+    try {
+      const result = importRecords(matrix, firstRow);
+      if (result?.records.length) return {...result, sheetName};
+    } catch (error) {
+      throw Error('Folha «' + sheetName + '». ' + error.message);
+    }
+  }
+  throw Error('Nenhuma folha contém uma coluna Nome ou NIF com registos para importar.');
+}
+
 async function stageImport(file) {
   if (!file) return;
   const extension = file.name.split('.').pop().toLowerCase();
@@ -156,14 +173,9 @@ async function stageImport(file) {
   try {
     const [xlsx, bytes] = await Promise.all([loadSheetJs(), file.arrayBuffer()]);
     const workbook = extension === 'csv'
-      ? xlsx.read(readCsvText(bytes), {type:'string', raw:true, sheets:0})
-      : xlsx.read(bytes, {cellDates:true, sheets:0});
-    const sheetName = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
-    const matrix = sheet ? xlsx.utils.sheet_to_json(sheet, {header:1, raw:true, blankrows:true}) : [];
-    const firstRow = sheet?.['!ref'] ? xlsx.utils.decode_range(sheet['!ref']).s.r : 0;
-    const {records, unidentified, ignored} = importRecords(matrix, firstRow);
-    if (!records.length) throw Error('O ficheiro não contém linhas com Nome ou NIF para importar.');
+      ? xlsx.read(readCsvText(bytes), {type:'string', raw:true})
+      : xlsx.read(bytes, {cellDates:true});
+    const {records, unidentified, ignored, sheetName} = readWorkbookImport(xlsx, workbook);
 
     const imported = records.map(record => {
       const row = blankRow({...record, _new:true});
@@ -180,7 +192,8 @@ async function stageImport(file) {
     const notes = [];
     if (unidentified) notes.push(unidentified + ' linha(s) ignorada(s) por falta de Nome ou NIF.');
     if (ignored.length) notes.push('Colunas sem correspondência: ' + ignored.slice(0, 5).join(', ') + (ignored.length > 5 ? '…' : '.'));
-    msg([records.length + ' linha(s) de «' + file.name + '» na grelha. Reveja os dados antes de gravar.', ...notes].join(' '), notes.length ? 'warn' : 'ok');
+    const source = extension === 'xlsx' ? ' da folha «' + sheetName + '»' : '';
+    msg([records.length + ' linha(s)' + source + ' de «' + file.name + '» na grelha. Reveja os dados antes de gravar.', ...notes].join(' '), notes.length ? 'warn' : 'ok');
   } catch (error) {
     msg('Não foi possível importar «' + file.name + '». ' + error.message, 'err');
   } finally {

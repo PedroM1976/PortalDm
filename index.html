@@ -14001,10 +14001,12 @@ function openGeneralBackup(){
     if(error)throw error;
     return data.session?.access_token||'';
   }
+  let pendingMonitorSession;
   window.dmAssistantReadEntries=async module=>{
     if(!['portal','gestao'].includes(module)||sessionStorage.getItem('dmCurrentUser')!=='assistencia'||!isAllowed())throw Error('Acesso reservado à Assistência.');
-    const token=await dbAccessToken();if(!token)throw Error('Ligue a conta Supabase da Assistência.');
-    const data=await dbRequest('rpc/dm_portal_usage_report',{method:'POST',token,headers:dbHeaders(true,token),body:JSON.stringify({p_module:module,p_days:1,p_user:''})});
+    pendingMonitorSession??=dbAccessToken().finally(()=>{pendingMonitorSession=null});
+    const token=await pendingMonitorSession;if(!token)throw Error('No Centro de Assistência, abra Imagens e Logótipos e ligue a conta Supabase da Assistência no mesmo navegador e endereço do Portal. Depois, carregue em Atualizar no assistente.');
+    const data=await dbRequest('rpc/dm_portal_usage_report',{method:'POST',token,signal:AbortSignal.timeout(15000),body:JSON.stringify({p_module:module,p_days:1,p_user:''})});
     if(!Array.isArray(data?.users)||!isAllowed())throw Error('Monitorização indisponível.');
     return data.users.filter(r=>r.portal_user&&Number(r.sessions)>0).map(r=>({id:r.portal_user,count:Number(r.sessions),day:r.last_day}));
   };
@@ -15361,7 +15363,12 @@ async function monitorEntries(module,valid,issues){
  logs.unshift(new Date().toLocaleTimeString('pt-PT')+' · '+msg);logs=logs.slice(0,100);displayFeed();speak(msg);
  if(window.Notification?.permission==='granted')try{new Notification('Assistente DM',{body:msg})}catch{}
  }
- }catch{if(valid()){delete cache[k];issues.push('Monitorização · '+entryText(module))}}
+ }catch(error){if(enabled()){
+   delete cache[k];
+   const message=error?.name==='TimeoutError'?'O servidor demorou a responder. Volte a atualizar.':error?.message==='Failed to fetch'?'Falhou a ligação ao Supabase. Verifique a ligação à Internet.':error?.message||'O relatório não respondeu.';
+   const previous=issues.find(item=>typeof item==='object'&&item.message===message);
+   if(previous)previous.modules.push(entryText(module));else issues.push({message,modules:[entryText(module)]});
+ }}
 }
 function displayFeed(){feed.replaceChildren();for(const s of logs.slice(0,35))el('li',s,feed)}
 function diff(type,rows){const prior=baseline[type],next=new Map(),changes=[];for(const r of rows){if(!r.id)continue;const rid=String(r.id),value=r.version||'';next.set(rid,value);if(!prior)continue;
@@ -15376,7 +15383,7 @@ async function refresh(){if(task||!account)return task;const ticket=epoch,user=a
  await Promise.all([monitorEntries('portal',valid,issues),monitorEntries('gestao',valid,issues),source('sales',allowedSales(),async()=>{await loadSupabaseSales(true);if(!valid()||!allowedSales())throw Error();return roleVisibleRows(DATA).map(r=>({ano:r.ano,mes:r.mes,date:r.data_venda||r.data_documento,vendedor:r.vendedor,area:r.area,documento:r.documento,nif:r.nif,cliente:r.cliente,valor:Number(r.valor_liquido)||0}))}),
  source('clients',management(),async()=>{const fn=await waitFor(()=>apiFrame('dmGestaoComercialFrame')?.dmAssistantReadClients);if(!fn)throw Error();return fn(user)}),
  source('crm',management()&&allowedButton(id('dmGestaoNavCrm')),async()=>{const fn=await waitFor(()=>apiFrame('dmCrmIntegratedFrame')?.dmAssistantReadDeals);if(!fn)throw Error();return fn(user)})]);
- if(valid()){notice.textContent='Consulta às '+new Date().toLocaleTimeString('pt-PT')+(issues.length?' · Indisponível: '+issues.join(', '):'');pollAt=Date.now()}})().finally(()=>{if(ticket===epoch)task=null});return task
+ if(valid()){notice.textContent='Consulta às '+new Date().toLocaleTimeString('pt-PT')+(issues.length?' · Indisponível: '+issues.map(item=>typeof item==='string'?item:item.modules.join(' e ')+' — '+item.message).join(' · '):'');pollAt=Date.now()}})().finally(()=>{if(ticket===epoch)task=null});return task
 }
 let navigation=0;
 function nav(target){if(!prefs().nav)return say('A navegação está desativada nas preferências.');

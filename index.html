@@ -5307,9 +5307,7 @@ async function refresh(){
    return {rows,year,month};
  }
  function ensureUI(){
-   const weekStrip=t$('dmWeekStrip');
-   const monthStrip=t$('dmMonthStrip');
-   const anchor=weekStrip||monthStrip;
+   const anchor=t$('dmDayStrip');
    let targets=t$('businessTargets');
    if(anchor){
      if(!targets){
@@ -8586,7 +8584,25 @@ body.dm-clientes-no-scroll{overflow:hidden}
 
 <style id="dmVisitCalendarStyles">
 #tab-visitas .visit-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-#tab-visitas .visit-topbar{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center}
+#tab-visitas .visit-topbar{display:grid;grid-template-columns:minmax(155px,195px) auto auto minmax(0,1fr) auto auto;gap:10px;align-items:end}
+#tab-visitas .visit-topbar label{min-width:0;margin:0}
+#tab-visitas #visitViews{display:flex;padding:3px;gap:3px;border-radius:12px;background:#edf2f8}
+#tab-visitas #visitViews button{flex:1;min-height:34px;padding:6px 12px;color:#294462;background:transparent;box-shadow:none;border:0;border-radius:9px}
+#tab-visitas #visitViews button[aria-pressed="true"]{background:var(--accent,#0657ff);color:white}
+@media(max-width:700px){#tab-visitas .visit-topbar #visitViews{grid-column:1/-1;grid-row:2}#tab-visitas .visit-topbar label{grid-column:1/-1}}
+#tab-visitas .visit-topbar :is(select,input){width:100%;min-width:0;box-sizing:border-box}
+#tab-visitas .visit-topbar :is(button,input,select){min-height:40px}
+#tab-visitas .visit-topbar #visitMonthLabel{align-self:end;min-height:40px;display:grid;place-items:center;font-size:clamp(16px,1.3vw,21px)}
+@media(max-width:1100px){
+  #tab-visitas .visit-topbar{grid-template-columns:1fr 1fr 1fr}
+  #tab-visitas .visit-topbar #visitMonthLabel{grid-row:1;grid-column:3;order:0}
+}
+@media(max-width:700px){
+  #tab-visitas .visit-topbar{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:8px}
+  #tab-visitas .visit-topbar #visitMonthLabel{grid-column:1/-1}
+  #tab-visitas #visitToday{grid-column:1/-1}
+  #tab-visitas .visit-topbar button{padding-inline:4px;white-space:normal;font-size:12px}
+}
 #tab-visitas .visit-month-label{font-size:22px;font-weight:900;text-align:center;text-transform:capitalize}
 #tab-visitas .visit-form{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;align-items:end}
 #tab-visitas .visit-form .visit-wide{grid-column:span 2}
@@ -8625,7 +8641,7 @@ body.dm-clientes-no-scroll{overflow:hidden}
    administrador:'Administrador',assistencia:'Assistência',comercial:'Domingos Lopes',jose_morgado:'José Morgado',
    rui_ferreira:'Rui Ferreira',joao_rebelo:'João Rebelo',sandro_loureiro:'Sandro Loureiro',ccenter:'CCenter',clara_morgado:'Clara Morgado',mario_leal:'Mario Leal'
  };
- const state={month:new Date(new Date().getFullYear(),new Date().getMonth(),1),rows:[],loading:false,lastSync:null,selectedClient:''};
+ const state={month:new Date(),mode:'month',rows:[],loading:false,lastSync:null,selectedClient:''};
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const currentUser=()=>sessionStorage.getItem('dmCurrentUser')||window.dmCurrentUser||'';
@@ -8658,9 +8674,14 @@ body.dm-clientes-no-scroll{overflow:hidden}
      </div>
      <div class="panel wide">
       <div class="visit-topbar">
-       <label>Ir para a data <input id="visitJumpDate" type="date"></label><label>Vista <select id="visitPeriod"><option value="month">Mês</option><option value="week">Semana</option><option value="day">Dia</option></select></label>
+       <label>Ir para a data <input id="visitJumpDate" type="date"></label>
+       <div id="visitViews" role="group" aria-label="Vista do calendário">
+        <button type="button" data-visit-view="month" aria-pressed="true">Mês</button>
+        <button type="button" data-visit-view="week" aria-pressed="false">Semana</button>
+        <button type="button" data-visit-view="day" aria-pressed="false">Dia</button>
+       </div>
        <button id="visitPrev" class="secondary" type="button">◀ Mês anterior</button>
-       <div id="visitMonthLabel" class="visit-month-label"></div>
+       <div id="visitMonthLabel" class="visit-month-label" aria-live="polite"></div>
        <button id="visitNext" class="secondary" type="button">Mês seguinte ▶</button>
        <button id="visitToday" class="secondary" type="button">Hoje</button>
       </div>
@@ -8680,11 +8701,22 @@ body.dm-clientes-no-scroll{overflow:hidden}
    bind(); syncRoleUI(); populateClients();
  }
  function bind(){
-   const period=$('visitPeriod');
+   const views=$('visitViews');
+   views.onclick=event=>{
+     const selected=event.target.closest('button[data-visit-view]');
+     if(!selected)return;
+     state.mode=selected.dataset.visitView;
+     for(const button of views.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===selected));
+     render();
+   };
    $('visitJumpDate').onchange=e=>{const target=new Date(e.target.value+'T12:00:00');if(Number.isFinite(target.getTime())){state.month=target;render()}};
-   function step(delta){const d=state.month;state.month=period.value==='month'?new Date(d.getFullYear(),d.getMonth()+delta,1):new Date(d.getFullYear(),d.getMonth(),d.getDate()+delta*(period.value==='week'?7:1));render()}
+   function step(delta){
+     const d=state.month,mode=state.mode;
+     state.month=mode==='month'?new Date(d.getFullYear(),d.getMonth()+delta,1):new Date(d.getFullYear(),d.getMonth(),d.getDate()+delta*(mode==='week'?7:1));
+     render();
+   }
    $('visitPrev').onclick=()=>step(-1);$('visitNext').onclick=()=>step(1);
-   $('visitToday').onclick=()=>{state.month=new Date();render()};period.onchange=()=>{const now=new Date();if(state.month.getMonth()===now.getMonth()&&state.month.getFullYear()===now.getFullYear())state.month=now;render()};
+   $('visitToday').onclick=()=>{state.month=new Date();render()};
    $('visitRefresh').onclick=async()=>{await loadVisitMasterClients(true);return loadRows(true)};
    $('visitAdd').onclick=addVisit;
    ['visitFilterUser','visitFilterStatus','visitFilterDistrict'].forEach(id=>$(id)?.addEventListener('change',render));
@@ -8909,7 +8941,7 @@ body.dm-clientes-no-scroll{overflow:hidden}
  function isoWeekNumber(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-yearStart)/86400000)+1)/7)}
  function render(){
    if(!$('visitCalendar'))return;syncRoleUI();populateClients();
-   const d=state.month,mode=$('visitPeriod').value,year=d.getFullYear(),month=d.getMonth(),first=new Date(year,month,mode==='month'?1:d.getDate());
+   const d=state.month,mode=state.mode,year=d.getFullYear(),month=d.getMonth(),first=new Date(year,month,mode==='month'?1:d.getDate());
    if(mode!=='day')first.setDate(first.getDate()-(first.getDay()+6)%7);
    const length=mode==='month'?42:mode==='week'?7:1,last=new Date(first);last.setDate(first.getDate()+length-1);
    const fmt=date=>date.toLocaleDateString('pt-PT');$('visitMonthLabel').textContent=mode==='month'?d.toLocaleDateString('pt-PT',{month:'long',year:'numeric'}):mode==='week'?fmt(first)+' — '+fmt(last):fmt(first);
@@ -15694,5 +15726,52 @@ setInterval(()=>{const user=role()==='assistencia'?'assistencia':'';if(user!==ac
 #dmVisitReportBody .dm-report-intro p{margin:0;color:#42596a}
 @media(max-width:850px){#dmPeriodKpiFixedHost .dm-period-strip{padding:0 0 8px!important}#dmPeriodKpiFixedHost .dm-period-head{position:static;width:auto;padding:9px 13px}#dmPeriodKpiFixedHost .dm-period-kpis{padding:8px 8px 0}}
 @media(max-width:580px){#dmPeriodKpiFixedHost .dm-period-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style><style>#dmMaintenancePanel:not([hidden]){display:grid;gap:6px;margin-top:12px;padding:12px;border:1px solid #d5e0e9;border-radius:10px;background:#f4f7fa}#dmMaintenancePanel p{margin:0;color:#243f58}#dmMaintenanceToggle,#dmMaintenanceNotice button{padding:9px 14px;background:#19395c;color:#fff;border:0;border-radius:8px;cursor:pointer}#dmMaintenanceNotice{max-width:min(400px,85vw);padding:24px;border:0;border-radius:16px;color:#183852}#dmMaintenanceNotice::backdrop{background:#102039e8}</style></body>
+</style><style>#dmMaintenancePanel:not([hidden]){display:grid;gap:6px;margin-top:12px;padding:12px;border:1px solid #d5e0e9;border-radius:10px;background:#f4f7fa}#dmMaintenancePanel p{margin:0;color:#243f58}#dmMaintenanceToggle,#dmMaintenanceNotice button{padding:9px 14px;background:#19395c;color:#fff;border:0;border-radius:8px;cursor:pointer}#dmMaintenanceNotice{max-width:min(400px,85vw);padding:24px;border:0;border-radius:16px;color:#183852}#dmMaintenanceNotice::backdrop{background:#102039e8}</style><style id="dm-compact-seller-targets">
+#dmSellerMonthlyTargets{height:auto!important;padding-block:16px}
+#dmSellerMonthlyTargetGrid{margin-top:13px;gap:14px}
+#dmSellerMonthlyTargets .dm-target-card{padding:12px;min-width:0}
+#dmSellerMonthlyTargets .dm-target-head{margin-top:9px!important;flex-wrap:wrap;gap:3px 8px;align-items:baseline}
+#dmSellerMonthlyTargets .dm-target-values{margin-left:auto;font-variant-numeric:tabular-nums;color:#465e78}
+#dmSellerMonthlyTargets .dm-target-track{height:13px;margin-top:6px}
+#dmSellerMonthlyTargets .dm-target-percent{margin-top:5px}
+#dmSellerMonthlyTargets .dm-target-card small{color:#405873}
+@media(max-width:600px){
+  #dmSellerMonthlyTargets{padding:12px}
+  #dmSellerMonthlyTargetGrid{gap:10px}
+}
+</style><style id="dm-compact-monthly-targets">
+#businessTargets{padding-block:17px}
+#businessTargetGrid{margin-top:14px}
+#businessTargets .dm-target-card{padding-block:13px}
+#businessTargets .dm-target-track{height:15px;margin-top:9px}
+#businessTargets .dm-target-percent{margin-top:5px}
+#businessTargets .dm-no-target-wrap{margin-top:14px;padding-top:13px}
+#businessTargets .dm-no-target-card{padding-block:11px}
+#dmSellerMonthlyTargets{padding-block:13px}
+#dmSellerMonthlyTargetGrid{margin-top:10px}
+#dmSellerMonthlyTargets .dm-target-card{padding-block:9px}
+#dmSellerMonthlyTargets .dm-target-head{margin-top:6px!important}
+#dmSellerMonthlyTargets .dm-target-track{height:11px;margin-top:4px}
+#dmSellerMonthlyTargets .dm-target-percent{margin-top:4px}
+@media(max-width:600px){
+  #businessTargets{padding:12px}
+  #businessTargets .dm-target-head{flex-wrap:wrap;gap:3px 8px}
+  #businessTargets .dm-target-values{margin-left:auto}
+  #businessTargetGrid{gap:12px}
+  #dmSellerMonthlyTargets{padding-block:10px}
+}
+</style><style id="dm-period-compact-10">
+#dmPeriodKpiFixedHost .dm-period-strip{padding-block:8.5px!important;min-height:76px}
+#dmPeriodKpiFixedHost .dm-period-head{padding-block:7px}
+#dmPeriodKpiFixedHost .dm-period-kpi{padding-block:7px!important;min-height:52px!important}
+@media(min-width:851px) and (max-width:1250px){
+  #dmPeriodKpiFixedHost .dm-period-strip{min-height:96px}
+}
+@media(max-width:850px){
+  #dmPeriodKpiFixedHost .dm-period-strip{padding-block:0 6px!important}
+  #dmPeriodKpiFixedHost .dm-period-kpis{padding-block:5px 0}
+  #dmPeriodKpiFixedHost .dm-period-head{padding-block:6px}
+  #dmPeriodKpiFixedHost .dm-period-kpi{padding-block:6px!important;min-height:53.5px!important}
+}
+</style></body>
 </html>

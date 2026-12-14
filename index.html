@@ -13256,14 +13256,30 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
   function modules(){return [...builtins,...custom()]}
   function isAllowed(){return current()==='assistencia'}
   const catalogProfiles={administrador:'Administrador',comercial:'Domingos Lopes',jose_morgado:'José Morgado',rui_ferreira:'Rui Ferreira',joao_rebelo:'João Rebelo',sandro_loureiro:'Sandro Loureiro',ccenter:'CCenter',clara_morgado:'Clara Morgado',mario_leal:'Mário Leal'};
-  const defaultCatalog={ccenter:['crm-clients','client-groups','client-list','communication','orders','sales-form']};
-  let catalogRules=defaultCatalog;
+  const defaultCatalog={};
   const catalogCache='dmAssistanceProfilesCacheV1';
+  let catalogRules=cleanCatalog(defaultCatalog);
+  function catalogMode(profile,tool){
+    if(!Object.hasOwn(catalogProfiles,profile)||tool.id==='mak-2027')return '';
+    if(tool.url)return 'external';
+    if(tool.id==='portal-manual')return 'internal';
+    if(profile==='ccenter'&&['client-audit','support-notes'].includes(tool.id))return 'internal';
+    return '';
+  }
   function cleanCatalog(value){
     const ids=new Set(builtins.map(tool=>tool.id));
-    return Object.fromEntries(Object.keys(catalogProfiles).map(profile=>[profile,Array.isArray(value?.[profile])?[...new Set(value[profile].filter(id=>ids.has(id)))]:[]]));
+    const rules={_edit:{}};
+    for(const profile of Object.keys(catalogProfiles)){
+      const items=Array.isArray(value?.[profile])?value[profile]:[];
+      rules[profile]=[...new Set(items.filter(id=>ids.has(id)))];
+      const edits=value?._edit?.[profile];
+      rules._edit[profile]=Array.isArray(edits)?rules[profile].filter(id=>edits.includes(id)):[];
+    }
+    return rules;
   }
-  try{const trusted=JSON.parse(localStorage.getItem(catalogCache)||'null');if(trusted)catalogRules=cleanCatalog(trusted);}catch(_){}
+  function canEditTool(id){
+    return allowedCatalogTools().has(id)&&catalogRules._edit[current()]?.includes(id)===true;
+  }
   function applyCatalog(value){
     const config=cleanCatalog(value??defaultCatalog);
     const changed=JSON.stringify(cleanCatalog(catalogRules))!==JSON.stringify(config);
@@ -13280,7 +13296,10 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     if(!Array.isArray(rows)||rows.length!==1)throw Error('Configuração de perfis indisponível.');
     if(request===catalogRead)applyCatalog(rows[0].assistance_visibility);
   }
-  function allowedCatalogTools(){const ids=new Set(catalogRules[current()]||[]);ids.delete('maintenance-profiles');ids.delete('dm-assistant');ids.delete('portal-source');ids.delete('mak-2027');if(catalogProfiles[current()])for(const id of ['calculadora-pneus','orders'])ids.add(id);if(current()==='ccenter'){ids.add('client-audit');ids.add('support-notes');ids.delete('corrections')}return ids;}
+  function allowedCatalogTools(){
+    const profile=current(),selected=new Set(catalogRules[profile]||[]);
+    return new Set(builtins.filter(tool=>selected.has(tool.id)&&catalogMode(profile,tool)).map(tool=>tool.id));
+  }
   function catalogVisible(){return allowedCatalogTools().size>0;}
   function openCatalogTool(url,name){
     const tab=window.open('','_blank');
@@ -13306,11 +13325,9 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
   }
   function catalogToolAction(tool){if(tool.type==='assistant')return '<button data-open-assistant type="button">Preferências e abertura</button>';
     if(tool.url&&allowedCatalogTools().has(tool.id))return '<a class="dmAcCatalogLink" data-tool-name="'+esc(tool.name)+'" href="'+esc(tool.id==='orders'?'https://pedrom1976.github.io/DMClientes_Encomendas/':tool.url)+'" target="_blank" rel="noopener noreferrer">Abrir '+esc(tool.name)+'</a>';
-    if(current()!=='ccenter')return '';
-    if(['client-audit','support-notes'].includes(tool.id))return '<button type="button" data-cc-read="'+tool.id+'">Consultar</button>';
-    const destinations=new Map([['crm-clients','./crm-clientes.html'],['client-list','./listagem-clientes.html'],['client-groups','./grupos-clientes.html'],['communication','./comunicacao-clientes-dm-atualizado.html'],['orders','https://pedrom1976.github.io/DMClientes_Encomendas/'],['sales-form','./formulario-vendas.html']]);
-    const url=destinations.get(tool.id);
-    if(url)return '<a class="dmAcCatalogLink" data-tool-name="'+esc(tool.name)+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir '+esc(tool.name)+'</a>'+(tool.id==='orders'?'<small> Requer o início de sessão das Encomendas.</small>':'');
+    if(catalogMode(current(),tool)==='internal'){
+      return '<button type="button" data-cc-read="'+esc(tool.id)+'">Abrir · '+(canEditTool(tool.id)?'Editar':'Só visualizar')+'</button>';
+    }
     return '';
   }
 const deviceKey='dmCcenterSuggestionDeviceV1';
@@ -13339,26 +13356,27 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
     return sendingSuggestions
   }
   window.addEventListener('online',()=>sendSuggestions().catch(()=>{}));
-  function appendCcenterForm(panel){
+  function appendCcenterForm(panel,editable){
     const form=document.createElement('form');form.className='dm-cc-compose';
     form.innerHTML='<label>Sugestão para a Assistência<textarea rows="3" maxlength="4000" placeholder="Descreva a melhoria que sugere" required></textarea></label><button>Registar sugestão</button><p role="status"></p><div data-history></div>';panel.append(form);
+    if(!editable){form.querySelector('label').remove();form.querySelector('button').remove()}
     const field=form.querySelector('textarea'),status=form.querySelector('[role=status]'),list=form.querySelector('[data-history]');
     function draw(){if(!form.isConnected||current()!=='ccenter')return;list.replaceChildren();const notes=Object.keys(localStorage).filter(k=>k.startsWith('dmSupportNote:')).map(k=>JSON.parse(localStorage.getItem(k)||'null')).filter(Boolean).sort((a,b)=>b.at-a.at);
       for(const n of notes){const item=document.createElement('p');item.textContent=[new Date(n.at).toLocaleString('pt-PT'),n.kind,n.title,n.sender==='ccenter'&&localStorage.getItem('dmSupportPending:'+n.id)?'A aguardar envio':n.state].filter(Boolean).join(' · ');list.append(item)}
     }
     function sync(){sendSuggestions().then(draw).catch(()=>{draw();status.textContent='Sugestão guardada. A entrega à Assistência está pendente.'})}
-    form.onsubmit=e=>{e.preventDefault();const title=field.value.trim();if(!title||current()!=='ccenter')return;
+    form.onsubmit=e=>{e.preventDefault();const title=field.value.trim();if(!title||current()!=='ccenter'||!editable||!canEditTool('support-notes'))return;
       const n={id:crypto.randomUUID(),at:Date.now(),kind:'Sugestão',title:'CCenter · '+title,state:'Recebida',sender:'ccenter',recipient:'assistencia'};
       for(const prefix of ['dmSupportPending:','dmSupportNote:'])localStorage.setItem(prefix+n.id,JSON.stringify(n));
       field.value='';status.textContent='Sugestão registada.';draw();sync()
-    };draw();sync()
+    };draw();if(editable)sync()
   }
   function openCatalog(){
     if(isAllowed()||!current()||!catalogVisible())return;
     $('dmAcConsultation')?.remove();
     const allowed=allowedCatalogTools();
     const dialog=document.createElement('dialog');
-    dialog.id='dmAcConsultation';
+    dialog.id='dmAcConsultation';dialog.dataset.profile=current();
     dialog.setAttribute('aria-labelledby','dmAcConsultationTitle');
     const groups=groupedModules().filter(group=>group.id!=='custom').map(group=>({...group,tools:group.tools.filter(tool=>allowed.has(tool.id))})).filter(group=>group.tools.length);
     dialog.innerHTML='<header><h2 id="dmAcConsultationTitle">Centro de Assistência</h2><form method="dialog"><button type="submit" autofocus>Fechar</button></form></header><div class="dmAcCatalogLayout"><nav aria-label="Abas do Centro de Assistência"></nav><section class="dmAcCatalogPanel" aria-labelledby="dmAcCatalogGroup"></section></div>';
@@ -13375,16 +13393,27 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
     panel.addEventListener('click',event=>{
       if(event.target.closest('[data-open-assistant]')&&current()&&allowed.has('dm-assistant')){window.dmAssistantSettings(panel);return}
       const id=event.target.closest('[data-cc-read]')?.dataset.ccRead;
-      if(current()==='ccenter'&&allowed.has(id)&&['client-audit','support-notes'].includes(id)){
+      if(allowed.has(id)&&allowedCatalogTools().has(id)&&['portal-manual','client-audit','support-notes'].includes(id)){
         const group=groups.find(g=>g.tools.some(t=>t.id===id));
         const title=document.createElement('h3'),back=document.createElement('button');
         title.id='dmAcCatalogGroup';title.textContent=group.tools.find(t=>t.id===id).name;
         back.textContent='Voltar a '+group.name;back.onclick=()=>showGroup(group);panel.replaceChildren(title,back);
-        if(id==='client-audit'){
-          const frame=document.createElement('iframe');frame.title=title.textContent;frame.dataset.dmClientAudit='edit';
-          frame.style.cssText='display:block;width:100%;height:65vh;border:0';panel.append(frame);frame.srcdoc=window.dmCommercialDoc();return;
+        const editable=canEditTool(id);
+        if(id==='portal-manual'){
+          const owner=current(),root=document.createElement('div');
+          root.className='dm-support-tools';if(editable){const hint=document.createElement('p');hint.textContent='As alterações ao texto ficam guardadas para este perfil neste navegador.';panel.append(hint)}panel.append(root);
+          const live=()=>root.isConnected&&dialog.open&&current()===owner&&allowedCatalogTools().has(id);
+          window.dmSupportTools.openManual(root,live,()=>live()&&canEditTool(id),owner);
+          return;
         }
-        appendCcenterForm(panel);return;
+        if(id==='client-audit'){
+          const frame=document.createElement('iframe');frame.title=title.textContent;frame.dataset.dmClientAudit=editable?'edit':'view';
+          frame.style.cssText='display:block;width:100%;height:65vh;border:0';panel.append(frame);frame.srcdoc=window.dmCommercialDoc().replace(
+            "function dmMayReadClientAudit(){return isAssistenciaUser()||currentUser()==='ccenter'&&window.frameElement?.dataset.dmClientAudit==='edit'}",
+            "function dmMayReadClientAudit(){return isAssistenciaUser()||currentUser()==='ccenter'&&['view','edit'].includes(window.frameElement?.dataset.dmClientAudit)}"
+          );return;
+        }
+        appendCcenterForm(panel,editable);return;
       }
       const link=event.target.closest('a.dmAcCatalogLink');
       if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||current()!=='ccenter')return;
@@ -13428,15 +13457,59 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
   }
   function openCentralAccess(){
     const root=$('dmAcAdminTools');
-    root.innerHTML='<form class="dm-v3-settings"><h2>Ferramentas visíveis por perfil</h2><p>Escolha um utilizador e marque as ferramentas que aparecem no catálogo. A calculadora de pneus e as Encomendas estão sempre disponíveis. O simulador de preços MAK é exclusivo da Assistência. Os vistos bloqueados seguem as regras fixas do perfil. Os restantes ficam em rascunho até publicar. O perfil Assistência mantém acesso completo.</p><label>Utilizador<select name="profile">'+Object.entries(catalogProfiles).map(([id,name])=>'<option value="'+esc(id)+'" '+(id==='ccenter'?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><div data-profile-tools></div><button type="submit">Publicar visibilidade</button><p role="status"></p></form>';
+    root.innerHTML='<form class="dm-v3-settings"><h2>Ferramentas visíveis por perfil</h2><p>Marque as ferramentas que pretende mostrar e escolha o acesso. Sem visto, a ferramenta fica oculta. As ligações externas usam as permissões da aplicação de destino. Publique para aplicar as alterações.</p><label>Utilizador<select name="profile">'+Object.entries(catalogProfiles).map(([id,name])=>'<option value="'+esc(id)+'" '+(id==='ccenter'?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><div data-profile-tools></div><button type="submit">Publicar visibilidade</button><p role="status"></p></form>';
     const form=root.querySelector('form'),status=form.querySelector('[role=status]'),tools=form.querySelector('[data-profile-tools]');
-    const button=form.querySelector('button');const draftKey='dmAssistanceVisibilityDraft';let changes={};try{changes=JSON.parse(sessionStorage.getItem(draftKey)||'{}')||{}}catch{}let draft=cleanCatalog(catalogRules);function restoreDraft(){draft=cleanCatalog(catalogRules);for(const [profile,picks] of Object.entries(changes))if(profile in draft)for(const [id,on] of Object.entries(picks)){draft[profile]=draft[profile].filter(x=>x!==id);if(on)draft[profile].push(id)}}restoreDraft();
-    function draw(){
-      const profile=form.elements.profile.value,selected=new Set(draft[profile]);const fixed=new Set(['calculadora-pneus','orders',...(profile==='ccenter'?['client-audit','support-notes']:[])]);
-      tools.innerHTML=groupedModules().filter(group=>group.id!=='custom').map(group=>'<fieldset><legend>'+esc(group.name)+'</legend>'+group.tools.map(tool=>'<label style="display:block"><input type="checkbox" value="'+esc(tool.id)+'" '+(fixed.has(tool.id)?'checked disabled':(['maintenance-profiles','dm-assistant','portal-source','mak-2027'].includes(tool.id)||(profile==='ccenter'&&tool.id==='corrections'))?'disabled':selected.has(tool.id)?'checked':'')+'> '+esc(tool.name)+'</label>').join('')+'</fieldset>').join('');
+    const button=form.querySelector('button');const draftKey='dmAssistanceVisibilityDraft';let changes={};try{changes=JSON.parse(sessionStorage.getItem(draftKey)||'{}')||{}}catch{}let draft;
+    function restoreDraft(){
+      draft=cleanCatalog(catalogRules);
+      for(const [profile,picks] of Object.entries(changes)){
+        if(!Object.hasOwn(catalogProfiles,profile))continue;
+        for(const [id,mode] of Object.entries(picks)){
+          draft[profile]=draft[profile].filter(value=>value!==id);
+          draft._edit[profile]=draft._edit[profile].filter(value=>value!==id);
+          if(mode)draft[profile].push(id);
+          if(mode==='edit')draft._edit[profile].push(id);
+        }
+      }
     }
-    draw();form.elements.profile.onchange=draw;
-    tools.onchange=e=>{const profile=form.elements.profile.value,input=e.target;if(input.type!=='checkbox'||input.disabled)return;(changes[profile]??={})[input.value]=input.checked;sessionStorage.setItem(draftKey,JSON.stringify(changes));restoreDraft();status.textContent='Alterações por publicar.'};
+    function draw(){
+      const profile=form.elements.profile.value;
+      tools.replaceChildren();
+      for(const group of groupedModules()){
+        if(group.id==='custom')continue;
+        const fieldset=document.createElement('fieldset'),legend=document.createElement('legend');
+        legend.textContent=group.name;fieldset.append(legend);
+        for(const tool of group.tools){
+          const kind=catalogMode(profile,tool);
+          if(!kind)continue;
+          const row=document.createElement('div'),label=document.createElement('label'),check=document.createElement('input');
+          row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #dfe7ef';
+          label.style.cssText='display:flex;align-items:center;gap:8px;margin:0';
+          check.type='checkbox';check.value=tool.id;check.checked=draft[profile].includes(tool.id);
+          check.style.width='auto';label.append(check,tool.name);row.append(label);
+          if(kind==='internal'){
+            const mode=document.createElement('select');
+            mode.setAttribute('aria-label','Acesso a '+tool.name);mode.style.width='auto';
+            mode.add(new Option('Só visualizar','view'));mode.add(new Option('Editar','edit'));
+            mode.value=draft._edit[profile].includes(tool.id)?'edit':'view';
+            mode.disabled=!check.checked;row.append(mode);
+          }else{
+            const info=document.createElement('small');info.textContent='Abrir aplicação';row.append(info);
+          }
+          fieldset.append(row);
+        }
+        if(fieldset.childElementCount>1)tools.append(fieldset);
+      }
+    }
+    restoreDraft();draw();form.elements.profile.onchange=draw;
+    tools.onchange=event=>{
+      const profile=form.elements.profile.value,row=event.target.closest('div');
+      const check=row.querySelector('input'),mode=row.querySelector('select');
+      if(!check||event.target.disabled||!isAllowed())return;
+      if(mode){mode.disabled=!check.checked;if(!check.checked)mode.value='view'}
+      (changes[profile]??={})[check.value]=check.checked?(mode?.value||'view'):false;
+      sessionStorage.setItem(draftKey,JSON.stringify(changes));restoreDraft();status.textContent='Alterações por publicar.';
+    };
     form.onsubmit=async event=>{
       event.preventDefault();if(!isAllowed()||button.disabled)return;
       button.disabled=true;tools.inert=true;form.elements.profile.disabled=true;status.textContent='A publicar…';
@@ -13455,17 +13528,18 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
   }
   const refreshCatalog=()=>loadCatalog().catch(()=>{});
   window.addEventListener('focus',refreshCatalog);
+  setInterval(()=>{if(!document.hidden&&current()&&!isAllowed())refreshCatalog()},20000);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refreshCatalog,{once:true});else refreshCatalog();
   function ensureButton(){
     let b=$('dmAssistanceCentralButton');
-    if(!b){const host=document.querySelector('.auth-session');if(!host)return null;b=document.createElement('button');b.id='dmAssistanceCentralButton';b.type='button';b.innerHTML='<span aria-hidden="true">🛠️</span> Centro de Assistência';b.title='Abrir configurações, correções e ferramentas';b.addEventListener('click',()=>isAllowed()?open():openCatalog());const logout=$('logoutBtn');logout?host.insertBefore(b,logout):host.appendChild(b)}
+    if(!b){const host=document.querySelector('.auth-session');if(!host)return null;b=document.createElement('button');b.id='dmAssistanceCentralButton';b.type='button';b.innerHTML='<span aria-hidden="true">🛠️</span> Centro de Assistência';b.title='Abrir configurações, correções e ferramentas';b.addEventListener('click',async()=>{if(isAllowed()){open();return}try{await loadCatalog();openCatalog()}catch{alert('Não foi possível confirmar os acessos. Volte a tentar.')}});const logout=$('logoutBtn');logout?host.insertBefore(b,logout):host.appendChild(b)}
     const allowed=isAllowed();
     const visible=allowed||(!!current()&&catalogVisible());
     b.classList.toggle('show',visible);
     b.title=allowed?'Abrir configurações, correções e ferramentas':'Consultar o catálogo de ferramentas';
     if(!allowed&&$('dmAssistanceCentral').classList.contains('open'))close();
     const catalog=$('dmAcConsultation');
-    if(catalog&&(!visible||allowed))catalog.close();
+    if(catalog&&(!visible||allowed||catalog.dataset.profile!==current()))catalog.close();
   }
   const assistanceGroups=[
     {id:'clients',name:'Clientes e CRM',icon:'👥',desc:'Fichas, mapa, carteiras e correções de clientes.',items:['geo-clients','crm-hidden','transfer','batch','data-quality','base-clientes','crm-clients','client-groups','client-list','communication']},
@@ -15298,8 +15372,10 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  const key='dmManualTextV1',vk='dmEntryVideoOrderV1';
  function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
  function draftGuides(){return Object.entries(read('dmCodePresentationV1',{})).map(([id,code])=>{const t=document.createElement('template');t.innerHTML=String(code);const fields=[...t.content.querySelectorAll('input,button,select,textarea,[data-kpi-card],.kpi-label')].map(e=>e.getAttribute('aria-label')||e.name||e.id||e.textContent?.trim().slice(0,60)).filter(Boolean);return {area:'Editor de código',kind:'Componente',title:'Rascunho · '+id,body:'Elementos presentes na cópia guardada: '+(fields.join(', ')||'sem campos interativos')+'. Consulte a apresentação no editor.'}})}
- function manual(root,live){
-   const edits=read(key,{}),rows=[...chapters,...draftGuides(),...inventory].map(r=>({...r,id:JSON.stringify([r.kind,r.area,r.title])}));
+ function manual(root,live,canEdit=()=>live()&&sessionStorage.getItem('dmCurrentUser')==='assistencia',owner='assistencia'){
+   const delegated=owner!=='assistencia';
+   const manualKey=delegated?key+':'+owner:key;
+   const edits={...read(key,{}),...read(manualKey,{})},rows=[...chapters,...draftGuides(),...inventory].map(r=>({...r,id:JSON.stringify([r.kind,r.area,r.title])}));
    const tools=$('div'),query=$('input'),area=$('select'),list=$('div'),status=$('p');
    query.type='search';query.placeholder='Pesquisar aba, filtro ou tarefa';query.setAttribute('aria-label',query.placeholder);
    area.setAttribute('aria-label','Área do manual');area.add(new Option('Todas as áreas',''));[...new Set(rows.map(r=>r.area))].sort().forEach(a=>area.add(new Option(a,a)));
@@ -15308,11 +15384,11 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
    function entry(r,edit){
      const box=$('article');box.append($('small',r.area+' · '+r.kind),$('h3',r.title),$('p',body(r)));
      if(r.flow){const graph=$('div');graph.className='dm-manual-flow';r.flow.split(' → ').forEach(s=>graph.append($('span',s)));box.append(graph)}
-     if(edit)box.append(action('Editar',()=>{
+     if(edit&&canEdit())box.append(action('Editar',()=>{
        const field=$('textarea');field.value=body(r);field.rows=5;field.setAttribute('aria-label',r.title);
        box.replaceChildren($('h3',r.title),field,action('Guardar texto',()=>{
-         if(!live()||!field.value.trim())return;
-         try{const next={...read(key,{}),[r.id]:field.value.trim()};localStorage.setItem(key,JSON.stringify(next));Object.assign(edits,next);note('Manual',r.area+' → '+r.title,'',{store:key,key:r.id,value:field.value.trim()});draw();status.textContent='Texto guardado neste navegador.'}catch{status.textContent='Não foi possível guardar o texto.'}
+         if(!live()||!canEdit()||!field.value.trim())return;
+         try{const next={...read(manualKey,{}),[r.id]:field.value.trim()};localStorage.setItem(manualKey,JSON.stringify(next));Object.assign(edits,next);if(!delegated)note('Manual',r.area+' → '+r.title,'',{store:key,key:r.id,value:field.value.trim()});draw();status.textContent='Texto guardado neste navegador.'}catch{status.textContent='Não foi possível guardar o texto.'}
        }),action('Cancelar',draw));field.focus();
      }));
      return box;
@@ -15329,7 +15405,7 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
      const header=$('header'),logo=document.querySelector('header .logo')?.cloneNode();if(logo){logo.removeAttribute('class');header.append(logo)}header.append($('h1','Manual do Portal DM'),$('p','Domingos & Morgado · '+new Date().toLocaleDateString('pt-PT')));d.body.append(header,action('Imprimir / Guardar como PDF',()=>w.print()));
      for(const a of new Set(rows.map(r=>r.area))){d.body.append($('h2',a));rows.filter(r=>r.area===a).forEach(r=>d.body.append(entry(r,false)))}window.dmApplyDocumentModel(d,'Manual do Portal');
    }
-   tools.append(query,area,type,action('Exportar Excel',excel),action('PDF com logótipo DM',pdf));query.oninput=area.onchange=type.onchange=()=>{limit=30;draw()};root.append(tools,status,list);draw();watch(list,'dm:support-data',()=>{Object.assign(edits,read(key,{}));rows.splice(0,rows.length,...[...chapters,...draftGuides(),...inventory].map(r=>({...r,id:JSON.stringify([r.kind,r.area,r.title])})));if(!list.querySelector('textarea'))draw()});
+   tools.append(query,area,type,action('Exportar Excel',excel),action('PDF com logótipo DM',pdf));query.oninput=area.onchange=type.onchange=()=>{limit=30;draw()};root.append(tools,status,list);draw();watch(list,'dm:support-data',()=>{Object.assign(edits,read(key,{}),read(manualKey,{}));rows.splice(0,rows.length,...[...chapters,...draftGuides(),...inventory].map(r=>({...r,id:JSON.stringify([r.kind,r.area,r.title])})));if(!list.querySelector('textarea'))draw()});
  }
  function guide(root){
    root.append($('p','Escolha uma parte do Portal para consultar a sua função, a localização no ficheiro e um excerto do código desta versão.'));
@@ -15549,7 +15625,7 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  function audit(root,live){const frame=$('iframe');frame.title='Revisão das fichas dos clientes do CCenter';frame.style.cssText='width:100%;height:72vh;border:0';frame.dataset.dmClientAudit='1';root.append(frame);frame.srcdoc=window.dmReferenceDocument('Gestão Comercial')}
  function exportLook(root){const choices=$('select');for(const [v,t] of [['shift','Gradiente Shift'],['solid','Cor sólida'],['outline','Contorno'],['original','Aspeto original do Portal']])choices.add(new Option(t,v));choices.value=localStorage.getItem('dmExportModel')||'shift';choices.setAttribute('aria-label','Modelo dos botões de exportação');const status=$('p');function save(v){localStorage.setItem('dmExportModel',v);choices.value=v;window.dmExportUpdate?.();status.textContent='Modelo aplicado neste navegador.'}root.append($('p','Aplicar aos botões de exportação PDF e Excel do Portal e dos módulos incorporados.'),choices,action('Guardar modelo',()=>save(choices.value)),action('Repor modelo inicial',()=>save('shift')),status)}
 
- window.dmSupportTools={play,syncSupport,logCorrection(title){if(sessionStorage.getItem('dmCurrentUser')==='assistencia')note('Retificação',title)},open(mode,root,live){if(!live())return;if(['support-notes','code-editor','portal-manual'].includes(mode)){syncSupport();const timer=setInterval(()=>{if(!live()||!root.isConnected)clearInterval(timer);else if(!document.hidden)syncSupport()},20000)}root.classList.add('dm-support-tools');({ 'client-audit':audit,'html-reference':references,'export-look':exportLook,'support-notes':notifications,'code-editor':codeEditor,'media-library':library,'portal-manual':manual,'source-guide':guide,'entry-videos':videos })[mode](root,live)}};
+ window.dmSupportTools={play,syncSupport,openManual:manual,logCorrection(title){if(sessionStorage.getItem('dmCurrentUser')==='assistencia')note('Retificação',title)},open(mode,root,live){if(!live())return;if(['support-notes','code-editor','portal-manual'].includes(mode)){syncSupport();const timer=setInterval(()=>{if(!live()||!root.isConnected)clearInterval(timer);else if(!document.hidden)syncSupport()},20000)}root.classList.add('dm-support-tools');({ 'client-audit':audit,'html-reference':references,'export-look':exportLook,'support-notes':notifications,'code-editor':codeEditor,'media-library':library,'portal-manual':manual,'source-guide':guide,'entry-videos':videos })[mode](root,live)}};
 })();
 
 

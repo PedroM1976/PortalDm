@@ -1897,7 +1897,88 @@ main,.panel,.card,.filter,.tables,.grid,.tab-panel{min-width:0}
 #dmCrmReportHost:not(.dm-show){display:none!important}
 #dmGestaoComercialFrame{contain:layout paint}
 </style>
-<style>.dm-cc-compose{display:grid;gap:12px;padding:14px 0}.dm-cc-compose label{display:grid;gap:5px}.dm-cc-compose fieldset{border:1px solid #d6e0ee;border-radius:8px;display:grid;gap:8px}.dm-cc-compose input,.dm-cc-compose textarea,.dm-cc-compose select{box-sizing:border-box;width:100%;padding:8px}.dm-cc-compose [hidden]{display:none!important}</style><style id="dmTopStyle">.dmRanks{font:14px/1.45 system-ui,sans-serif;color:#173451;min-width:0;container-type:inline-size}
+<style>.dm-cc-compose{display:grid;gap:12px;padding:14px 0}.dm-cc-compose label{display:grid;gap:5px}.dm-cc-compose fieldset{border:1px solid #d6e0ee;border-radius:8px;display:grid;gap:8px}.dm-cc-compose input,.dm-cc-compose textarea,.dm-cc-compose select{box-sizing:border-box;width:100%;padding:8px}.dm-cc-compose [hidden]{display:none!important}</style><style id="dmTopStyle">.dmRanks .dmPhases{margin:14px 0;padding:13px;border:1px solid #d6e0ec;background:#f6f9fc;border-radius:15px;break-inside:avoid}
+.dmRanks .phGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.dmRanks .phGrid .phTile,#dmAcAdminTools .dmRanks .phGrid button.phTile{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;text-align:left;color:#183956;background:white;border:1px solid #d4dfeb;border-top:3px solid #447ac6;border-radius:10px;padding:11px 10px;font:13px/1.35 system-ui;white-space:normal;overflow-wrap:anywhere;min-width:0;height:auto}
+.dmRanks .phTile>*{max-width:100%}.dmRanks .phTile span,.dmRanks .phTile small{font-size:12px;color:#516581}.dmRanks .phTile strong{font-size:16px}
+#dmAcAdminTools .dmRanks .phTile:is(:nth-child(5),:nth-child(6)){border-top-color:#078465!important}
+#dmAcAdminTools .dmRanks .phTile:nth-child(7){border-top-color:#8b4bbb!important}
+#dmAcAdminTools .dmRanks .phTile:nth-child(8){border-top-color:#c84253!important}
+#dmAcAdminTools .dmRanks .phGrid button.phTile:is(:hover,[aria-pressed=true]){background:#e8f4ff;box-shadow:inset 0 0 0 2px #165baa}
+#dmAcAdminTools .dmRanks [data-phases]{background:#ffcf32;color:#142d46}
+@container(max-width:760px){.dmRanks .phGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dmRanks .phTile strong{font-size:14px}}
+@media print{.dmRanks .phGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.dmRanks .phGrid .phTile{font-size:11px;padding:6px}.dmRanks .phTile strong{font-size:12px}.dmRanks .phTile span{font-size:10px}}
+#dmAcSidebar #dmAcNav .dm-ac-group-tools button span:last-child,#dmAcSidebar #dmAcNav .dm-ac-group-tools button strong{white-space:normal!important;text-overflow:clip;line-height:1.32;overflow-wrap:anywhere;display:block;font-size:12px}
+#dmAcSidebar #dmAcNav .dm-ac-group-tools button{padding:7px 8px;min-height:40px;height:auto}
+#dmAcSidebar #dmAcNav .dm-ac-icon{height:28px;width:28px;flex:0 0 28px}
+#dmAcLanding>label{display:grid;gap:6px;max-width:660px}
+#dmAcLanding .dm-ac-card .dm-ac-icon{margin:0}
+#dmAcSidebar .dm-ac-group summary svg,#dmAcCards .dm-ac-icon svg{display:block;width:21px;height:21px}
+#dmAcAdminTools .dmRanks [data-presets] button[data-curve]{background:#edf3fb;color:#21476b;border:1px solid #d5e0ef;font-weight:650;font-size:13px;border-radius:20px;padding:7px 12px}
+#dmAcAdminTools .dmRanks [data-presets] button[data-curve]:is([aria-pressed=true],:hover){background:#123d68;color:white;border-color:#123d68}
+#dmAcAdminTools .dmRanks details.curveOptions{background:white;border:1px solid #dce5ed;border-radius:12px;padding:9px 13px;margin:9px 0}
+#dmAcAdminTools .dmRanks details.curveOptions summary{cursor:pointer;color:#153a61;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+#dmAcAdminTools .dmRanks .curveMain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px;margin:11px 0}
+#dmAcAdminTools .dmRanks .curveMain label{margin:0}
+#dmAcAdminTools .dmRanks .curveMain [data-chosen]:empty{display:none}
+#dmAcAdminTools .dmRanks .curveMain [data-chosen]{grid-column:1/-1}
+#dmAcAdminTools .dmRanks .curveMain button{background:#e8f4fc;color:#153a61;font-size:12px}
+#dmAcAdminTools .dmRanks .trHead button[data-pdf]:not(:disabled){background:#ffcf32!important;color:#16304a!important}
+@media(max-width:680px){#dmAcAdminTools .dmRanks .curveMain{grid-template-columns:repeat(2,minmax(0,1fr))}#dmAcAdminTools .dmRanks .curveMain label{min-width:0}#dmAcAdminTools .dmRanks .trHead{padding:13px}#dmAcAdminTools .dmRanks .trHead h2{font-size:19px}}
+.dmRanks .dmPlot{padding:16px;background:white;border:1px solid #d5e0ec;border-radius:16px;margin:12px 0;break-inside:avoid}
+.dmRanks .plotScroll{overflow:auto;max-width:100%;margin-top:12px}
+.dmRanks .plotScroll table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.dmRanks .plotScroll :is(td,th){border-bottom:1px solid #e0e7f0;text-align:right;padding:8px;overflow-wrap:anywhere}
+.dmRanks .plotScroll th{background:#f3f7fa;color:#274567}
+.dmRanks .plotScroll td{white-space:nowrap}
+.dmRanks .plotScroll circle:hover,.dmRanks .plotScroll circle:focus{stroke:#092a49;stroke-width:3}
+.dmRanks .trRow button{max-width:100%;overflow-wrap:anywhere}
+@media screen{.dmRanks .dmPlot svg{min-width:620px}.dmRanks .plotScroll table{min-width:480px}}
+@media print{.dmRanks .plotScroll{overflow:visible}.dmRanks .plotScroll table{font-size:10px;table-layout:fixed}.dmRanks .plotScroll :is(td,th){padding:5px 2px;white-space:normal}.dmRanks .trGrid:has(.dmPlot){display:block}.dmRanks h2{overflow-wrap:anywhere}.dmRanks tr{break-inside:avoid}}
+#dmAssistanceCentral #dmAcLanding{background:linear-gradient(145deg,#edf4fa,#f7f9fc 62%);padding:clamp(14px,2.1vw,36px);color:#16334d}
+#dmAcLanding h1{font-size:clamp(22px,2vw,31px);letter-spacing:-.04em;margin:8px 0}
+#dmAcLanding #dmToolSearch{padding:12px 16px;border:1px solid #cad9e8;border-radius:12px;width:100%;max-width:660px;background:white;color:#112f4f}
+#dmAcLanding #dmAcGroupTabs{gap:7px;margin:17px 0}
+#dmAcLanding #dmAcGroupTabs button{border:1px solid #d4dfeb;background:#fff;color:#33516c;font-size:12px;border-radius:22px;padding:8px 13px;width:auto}
+#dmAcLanding #dmAcGroupTabs button[aria-pressed=true]{background:#102e51;color:white;border-color:#102e51}
+#dmAcCards.dm-ac-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));gap:15px}
+#dmAcCards button.dm-ac-card{--tone:#145cae;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:#fff;border-radius:18px;border:1px solid #dce5ef;box-shadow:0 6px 18px #13395909;color:#102f51;padding:18px;gap:10px;text-align:left;white-space:normal;transition:border-color .15s,box-shadow .15s;min-height:0}
+#dmAcCards button:nth-child(3n+2){--tone:#067265}
+#dmAcCards button:nth-child(3n+3){--tone:#6252a7}
+#dmAcCards button:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 8px 24px #1339591c}
+#dmAcCards .dm-ac-card .dm-ac-icon{display:grid;place-items:center;width:42px;height:42px;font-size:20px;border-radius:13px;background:color-mix(in srgb,var(--tone) 9%,white);color:var(--tone)}
+#dmAcCards button h3{margin:0;color:#112e4d;font-size:17px;letter-spacing:-.025em;line-height:1.3}
+#dmAcCards button p{margin:0;color:#536880;font-size:13px;font-weight:450;line-height:1.5;overflow-wrap:anywhere}
+#dmAcCards button>span:last-child{margin-top:auto;color:var(--tone);font-weight:750;font-size:12px;padding-top:5px}
+#dmAcCards button .acTotal{position:absolute;top:19px;right:17px;background:#f3f6f9;padding:5px 9px;border-radius:16px;font-size:11px;color:#51667c}
+#dmAcSidebar #dmAcNav{display:grid;gap:6px}
+#dmAcSidebar .dm-ac-group{border:1px solid color-mix(in srgb,var(--ac-fg) 12%,transparent);overflow:hidden}
+#dmAcSidebar .dm-ac-group summary{display:flex;align-items:center;gap:10px;padding:11px;font-size:13px;cursor:pointer;line-height:1.3}
+#dmAcSidebar .dm-ac-group summary span:first-child{display:grid;place-items:center;height:29px;min-width:29px;border-radius:9px;background:color-mix(in srgb,var(--ac-accent) 10%,var(--ac-bg))}
+#dmAcSidebar .dm-ac-group summary:after{content:'⌄';margin-left:auto;font-size:15px}
+#dmAcSidebar .dm-ac-group[open] summary:after{transform:rotate(180deg)}
+#dmAcSidebar .dm-ac-group[open] summary,#dmAcSidebar .dm-ac-group-tools button:hover,#dmAcSidebar .dm-ac-group-tools button.active{background:color-mix(in srgb,var(--ac-accent) 10%,var(--ac-bg))}
+#dmAcSidebar .dm-ac-group-tools button{border:0;padding:9px;white-space:normal}
+#dmAcSidebar .dm-ac-group-tools button.active{box-shadow:inset 4px 0 var(--ac-accent);border:0}
+#dmAcConsultation .dmAcCatalogTiles article{border:1px solid #dbe5ed;border-radius:16px;padding:16px;box-shadow:0 4px 12px #0f304309}
+#dmAcConsultation .dmAcCatalogTiles h4{font-size:16px;color:#102e51}
+#dmAcLanding .acLaunch{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+#dmAcLanding .acLaunch button{border:0;padding:11px 16px;border-radius:11px;background:#133456;color:white;width:auto;white-space:normal}
+#dmAcLanding .acLaunch button:first-child{background:#ffd13d;color:#102c4d}
+#dmAcLanding .acLaunch button:hover{box-shadow:0 0 0 2px #8099b6}
+#dmAcAdminTools .agGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:14px 0}
+#dmAcAdminTools .agGrid article{border-top:3px solid #8094aa;overflow-wrap:anywhere}
+#dmAcAdminTools .agGrid article[data-state="ok"]{border-top-color:#10846b}
+#dmAcAdminTools .agGrid article[data-state="warn"]{border-top-color:#e48a16}
+#dmAcAdminTools .agGrid article b{display:block;color:#193e60;font-size:18px;margin:7px 0}
+#dmAcAdminTools .agGrid article small{color:#516785}
+#dmAcAdminTools .agTabs{margin:12px 0}
+#dmAcAdminTools .agTabs [aria-pressed=true]{background:#114c85;color:white}
+#dmAcAdminTools .agSettings input[type=checkbox]{width:17px;height:17px;margin:4px;accent-color:#06675d}
+#dmAcAdminTools .agSettings label:has(input[type=checkbox]){display:flex;align-items:center}
+#dmAcAdminTools .agLog{display:grid;grid-template-columns:145px 1fr;gap:8px;border-bottom:1px solid #dce5ef;padding:10px 0;overflow-wrap:anywhere}
+@media(max-width:600px){#dmAcAdminTools .agLog{grid-template-columns:1fr}#dmAcCards button.dm-ac-card{padding:14px;gap:6px}#dmAcLanding #dmAcGroupTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}#dmAcLanding #dmAcGroupTabs button{flex:none}}
+.dmRanks{font:14px/1.45 system-ui,sans-serif;color:#173451;min-width:0;container-type:inline-size}
 .dmRanks *{box-sizing:border-box}
 .dmRanks .trHead{background:linear-gradient(112deg,#0c294d,#165484);color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:19px;border-radius:16px}
 .dmRanks .trHead h2{color:white;font-size:23px;margin:0 0 5px}
@@ -1979,18 +2060,18 @@ async function pdf(root,n){
  const btn=doc.createElement('button');btn.className='dm-print-control';btn.textContent='Imprimir / Guardar como PDF';btn.onclick=()=>win.print();doc.body.prepend(btn);
  await Promise.all([...doc.images].map(x=>x.decode().catch(()=>{})));win.focus();win.print()
 }
-function availability(root,live,db){
+function availability(root,live,db,shared=null){
  root.innerHTML='<div class="dmPulse"><h2>Disponibilidade</h2><p>Verificações neste navegador a cada 5 minutos com esta aba aberta. As percentagens indicam respostas bem-sucedidas entre as verificações com resultado conhecido. Uma falha de ligação local não confirma uma indisponibilidade geral.</p><div class="dpTools">'+['Hoje','Ontem','7 dias','30 dias'].map((v,i)=>'<button type="button" data-days="'+[1,0,7,30][i]+'">'+v+'</button>').join('')+'<label>De<input type="date"></label><label>Até<input type="date"></label><button data-apply>Aplicar</button><button data-check>Verificar agora</button></div><p role="status"></p><div data-results></div><details><summary>Configurar prazos e serviços externos</summary><p>Indique a data de renovação do domínio. Para o SSL e os fornecedores, importe o ficheiro dm-estado.json gerado pelo verificador local. Os prazos e o histórico ficam neste navegador.</p><div class="dpTools"><label>Domínio<input type="date"></label><label>Importar verificações<input type="file" accept=".json"></label></div></details></div>';
- const el=root.firstChild,[from,to,domain,file]=el.querySelectorAll('input'),msg=el.querySelector('p[role]'),results=el.querySelector('[data-results]'),check=el.querySelector('[data-check]'),key='dmChecks2:'+location.pathname;
+ const el=root.firstChild,[from,to,domain,file]=el.querySelectorAll('input'),msg=el.querySelector('p[role]'),results=el.querySelector('[data-results]'),check=el.querySelector('[data-check]'),baseKey='dmChecks2:'+location.pathname,key=baseKey+(shared?':'+shared.owner:'');
  const online=/^https?:$/.test(location.protocol),DAY=86400000,labels=['Portal DM','Base de dados · Supabase','Certificado SSL','MAK Wheels','AVUS Italia'];
- let log=read(key,[]),extra=read(key+'ext',{rows:[]}),a,b;
- domain.value=read(key+'domain','');
+ let log=read(key,[]),extra=read(key+'ext',read(baseKey+'ext',{rows:[]})),a,b;
+ domain.value=read(key+'domain',read(baseKey+'domain',''));if(shared&&!shared.mayEdit())domain.closest('details').hidden=true;
  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{msg.textContent='Sem espaço para guardar o histórico local.'}};
- domain.onchange=()=>{save(key+'domain',domain.value);draw()};
+ domain.onchange=()=>{if(!live()||shared&&!shared.mayEdit())return;save(key+'domain',domain.value);draw()};
  file.onchange=async()=>{try{
  const data=JSON.parse(await file.files[0].text());
  if(!online||data.origin!==location.origin||!Array.isArray(data.rows)||data.rows.length>2200||!data.rows.every(row=>Array.isArray(row)&&row.length===5&&row.every(v=>Number.isSafeInteger(v)&&v>=0&&v<1e14)&&row[0]<=Date.now()+60000&&row.slice(1,4).every(v=>v<=599)))throw Error();
- extra=data;save(key+'ext',extra);msg.textContent='Verificações externas importadas.';draw()
+ if(!live()||shared&&!shared.mayEdit())return;extra=data;save(key+'ext',extra);msg.textContent='Verificações externas importadas.';draw()
  }catch{msg.textContent='Use um relatório válido gerado para o domínio deste Portal aberto por HTTPS.'}};
  function period(n){let today=day(Date.now());to.value=n?today:shift(today,-1);from.value=shift(to.value,1-(n||1));apply(n)}
  function apply(n){if(!from.value||!to.value||from.value>to.value||to.value>day(Date.now())||(Date.parse(to.value)-Date.parse(from.value))/DAY>=90){msg.textContent='Escolha um período até hoje com 1 a 90 dias.';return}
@@ -3184,7 +3265,7 @@ async function loadSupabaseSalesCore(preserveFilters=false){
  window.DATA=DATA;
  buildMeta();initTabs();initSelects();
  if(typeof update==='function')update();
- dmSalesCachePut(DATA);
+ dmSalesCachePut(DATA);try{localStorage.setItem('dmArgusSalesSync',String(Date.now()))}catch{}
  if(statusEl)statusEl.textContent='Supabase ligado · '+DATA.length.toLocaleString('pt-PT')+' linhas de vendas carregadas.';
  return true;
 }
@@ -9419,10 +9500,11 @@ body.dm-clientes-no-scroll{overflow:hidden}
  function boot(){ensureUI();syncRoleUI();populateClients();const n=new Date();if($('visitDate')&&!$('visitDate').value)$('visitDate').value=isoDate(n);if($('visitTime')&&!$('visitTime').value)$('visitTime').value=`${String(n.getHours()).padStart(2,'0')}:${String(Math.ceil(n.getMinutes()/5)*5%60).padStart(2,'0')}`;if(currentUser())loadRows(true);setInterval(()=>{if(!document.hidden&&currentUser())loadRows()},300000);window.addEventListener('focus',()=>{if(currentUser())loadRows()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser())loadRows()});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,120));else setTimeout(boot,120);
  const oldUpdate=window.update;if(typeof oldUpdate==='function')window.update=function(){const out=oldUpdate.apply(this,arguments);setTimeout(populateClients,20);return out};window.dmRefreshVisits=()=>loadRows(true);
- window.dmTopVisitRows=async()=>{
-   if(currentUser()!=='assistencia'||!privileged()||document.getElementById('tab-visitas')?.classList.contains('role-hidden')||document.querySelector('.tab-btn[data-tab="tab-visitas"]')?.classList.contains('role-hidden'))throw Error('É necessário acesso ao calendário da Assistência.');
+ window.dmTopVisitRows=async(sharedCheck)=>{
+   const viewer=currentUser(),shared=viewer!=='assistencia'&&typeof sharedCheck==='function'&&sharedCheck('visits');
+   if(!shared&&(currentUser()!=='assistencia'||!privileged()||document.getElementById('tab-visitas')?.classList.contains('role-hidden')||document.querySelector('.tab-btn[data-tab="tab-visitas"]')?.classList.contains('role-hidden')))throw Error('É necessário acesso ao calendário da Assistência.');
    const old=state.lastSync;await loadRows(true);
-   if(currentUser()!=='assistencia'||state.loadedForUser!=='assistencia'||!state.lastSync||old===state.lastSync)throw Error('Não foi possível atualizar as visitas. Verifique a ligação ao calendário.');
+   if(viewer!==currentUser()||state.loadedForUser!==viewer||!state.lastSync||old===state.lastSync||(shared&&!sharedCheck('visits')))throw Error('Não foi possível atualizar as visitas. Verifique a ligação ao calendário.');
    return state.rows.map(({utilizador,cliente,data_visita,tipo_visita,estado,anulada})=>({utilizador,cliente,data_visita,tipo_visita,estado,anulada}));
  };
 })();
@@ -12123,6 +12205,7 @@ window.dmRenderOverviewMonthlyByDocumentDate=renderOverviewMonthlyByDocumentDate
 <script id="dmCrmReportEnhancement20260908Script">
 (function(){
   const PIPELINE_DEFAULT=['Nova','Proposta enviada','Em negociação','Hot Deal','Ganho para faturar','Ganho','Nutrição','Perdido'];
+  window.dmReportPhases=Object.freeze([...PIPELINE_DEFAULT]);
   const URGENT_STATUSES=new Set(['Proposta enviada','Em negociação','Hot Deal','Ganho para faturar']);
   const FUNNEL_STAGES=['Criadas','Proposta enviada','Em negociação','Hot Deal','Ganho para faturar','Ganho'];
   // V3: helpers locais. O módulo V2 não depende mais das funções privadas do relatório antigo.
@@ -13356,7 +13439,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
       </div>
     </aside>
     <main class="dm-ac-main">
-      <section id="dmAcLanding" class="dm-ac-home"><button id="dmAcBackToGroups" class="secondary" type="button" hidden>Voltar aos grupos</button><h1 id="dmAcLandingTitle">Grupos de ferramentas</h1><p>Escolha um grupo para ver as ferramentas disponíveis.</p><label>Procurar ferramenta<input id="dmToolSearch" type="search" placeholder="Nome da aba ou ferramenta"></label><nav id="dmAcGroupTabs" aria-label="Grupos do Centro de Assistência"></nav><div id="dmAcCards" class="dm-ac-cards"></div></section>
+      <section id="dmAcLanding" class="dm-ac-home"><button id="dmAcBackToGroups" class="secondary" type="button" hidden>Voltar aos grupos</button><h1 id="dmAcLandingTitle">Grupos de ferramentas</h1><p>Escolha um grupo para ver as ferramentas disponíveis.</p><div class="acLaunch"><button data-quick-ac="dm-lines">⌁ Comparações</button><button data-quick-ac="dm-top-three">Top 3</button><button data-quick-ac="dm-argus">◉ DM Argus</button></div><label>Procurar ferramenta<input id="dmToolSearch" type="search" placeholder="Nome da aba ou ferramenta"></label><nav id="dmAcGroupTabs" aria-label="Grupos do Centro de Assistência"></nav><div id="dmAcCards" class="dm-ac-cards"></div></section>
       <section id="dmAcAdminTools" class="dm-ac-view dm-v2"></section>
       <section id="dmAcSettings" class="dm-ac-view dm-ac-settings"><div id="dmAcSettingsLoading" class="dm-ac-empty"><div><strong>A carregar configurações da Assistência…</strong><span>Permissões, avatares, notas, backups, relatórios, chat e introdução.</span></div></div></section>
       <section id="dmAcSupabase" class="dm-ac-view dm-ac-db"><div class="dm-ac-db-head"><div><h2>Dados Supabase</h2><p>Consultar, adicionar e corrigir dados das tabelas utilizadas pelo Portal DM.</p></div><span id="dmAcDbStatus" class="dm-ac-db-status">Por verificar</span></div><div class="dm-ac-db-note"><strong>Segurança:</strong> usa apenas a chave pública configurada no Portal e respeita as políticas RLS. Nunca introduza aqui uma chave service_role.</div><div class="dm-ac-db-tools"><select id="dmAcDbTable"></select><label>Ordenar por <select id="dmAcDbOrder"><option value="asc">ID · menor primeiro</option><option value="desc">ID · maior primeiro</option><option value="recent" disabled>Data de criação · mais recentes</option></select></label><input id="dmAcDbSearch" type="search" placeholder="Pesquisar nos registos carregados"><button id="dmAcDbRefresh" type="button">Atualizar</button><button id="dmAcDbNew" type="button">Novo registo</button><button id="dmAcDbExport" class="secondary" type="button">Exportar CSV</button></div><form id="dmAcSalesFilters" class="dm-ac-db-tools dm-ac-sales-filters" aria-label="Filtros de vendas" hidden><label>Data do documento · De<input id="dmAcSalesFrom" type="date"></label><label>Até<input id="dmAcSalesTo" type="date"></label><label>Vendedor<input id="dmAcSalesSeller" type="search" maxlength="120" placeholder="Nome do vendedor"></label><label>Artigo<input id="dmAcSalesArticle" type="search" maxlength="120" placeholder="Código do artigo"></label><button type="submit">Aplicar filtros</button><button id="dmAcSalesClear" class="secondary" type="button">Limpar filtros</button></form><div id="dmAcDbTableWrap" class="dm-ac-db-table"><div class="dm-ac-db-empty">Escolha uma tabela para carregar os dados.</div></div></section>
@@ -13435,6 +13518,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     {id:'geo-clients',name:'Dados e Mapa de Clientes',icon:'📍',desc:'Consultar o mapa, validar coordenadas e corrigir fichas de clientes.',type:'admin-tools'},
     {id:'transfer',name:'Carteiras e responsáveis',icon:'👥',desc:'Transferir clientes e oportunidades entre responsáveis.',type:'admin-tools'},
     {id:'dm-top-three',name:'Top 3 · Relatórios',icon:'🏆',desc:'Vendedores, produtos, famílias e geografia. Vendas, CRM e visitas com PDF DM.',type:'dm-top-three'},
+    {id:'dm-crm-phases',name:'Fases do CRM · Top 3',icon:'◫',desc:'Comparar as fases das oportunidades autorizadas para o perfil.',type:'dm-crm-phases'},
     {id:'sales-reports',name:'Relatórios PDF',icon:'📄',desc:'Vendas por ano, vendedor, cliente, artigo e distrito.',type:'sales-reports'},
     {id:'maintenance-profiles',name:'Portal em manutenção',icon:'⏸',desc:'Bloquear ou reativar a entrada por utilizador.',type:'maintenance-profiles'},
     {id:'central-access',name:'Visibilidade do Centro de Assistência',icon:'◉',desc:'Mostrar ou ocultar o botão para os restantes utilizadores.',type:'central-access'},
@@ -13471,6 +13555,8 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
     {"id":"wheel-dm","name":"Pesquisa de carro, jantes e outros","icon":"🚗","desc":"Rodas e pneus · Execute Iniciar-Jantes-DM.cmd e mantenha a janela aberta.","url":"http://127.0.0.1:8766/","type":"dm-direct"},
     {"id":"mak-b2b","name":"MAK Wheels · B2B","icon":"↗","desc":"Acesso direto à loja profissional MAK Wheels.","url":"https://b2bshop.makwheels.it/login.php","type":"dm-direct"},
     {"id":"avus-b2b","name":"AVUS Italia · B2B","icon":"↗","desc":"Acesso direto à área profissional AVUS Italia.","url":"https://www.avusitalia.it/frw-area-b2b/","type":"dm-direct"},
+    {id:'dm-argus',name:'DM Argus',icon:'◉',desc:'Serviços, qualidade dos dados, alertas e versões.',type:'dm-argus'},
+    {id:'dm-lines',name:'Comparações · Gráficos de linhas',icon:'⌁',desc:'Compare vendedores, áreas, meses e anos e exporte o relatório PDF.',type:'dm-lines'},
     {id:'dm-availability',name:'Disponibilidade',icon:'◷',desc:'Resposta do Portal, base de dados, SSL e fornecedores.',type:'dm-checks'},
     {id:'monitor-v2',name:'Monitorização do Portal',icon:'📈',desc:'Dashboard centralizado de entradas, ações, áreas e resposta Supabase.',type:'admin-tools'},
     {id:'usage-shared',name:'Utilização do Portal',icon:'📈',desc:'Consultar sessões, ações, áreas utilizadas e atividade recente do Portal DM.',type:'admin-tools'},
@@ -13506,7 +13592,7 @@ html .dm-look-grid[data-dm-look="outline"]>*{box-shadow:none!important;border:2p
       try{const address=new URL(tool.url,location.href);if(['https:','http:'].includes(address.protocol)||(address.protocol==='file:'&&location.protocol==='file:'))return 'external'}catch{}
       return '';
     }
-    if(['portal-manual','stock','pdf-model','export-look','visual'].includes(tool.id))return 'internal';
+    if(['dm-top-three','dm-crm-phases','dm-lines','dm-argus','dm-availability','portal-manual','stock','pdf-model','export-look','visual'].includes(tool.id))return 'internal';
     if(profile==='ccenter'&&['client-audit','support-notes'].includes(tool.id))return 'internal';
     return '';
   }
@@ -13644,6 +13730,7 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
         const editable=canEditTool(id),tool=group.tools.find(t=>t.id===id);
         const permitted=()=>dialog.open&&dialog.dataset.profile===current()&&allowedCatalogTools().has(id);
         const writeAllowed=()=>permitted()&&canEditTool(id);
+        if(['dm-top-three','dm-crm-phases','dm-lines','dm-argus','dm-availability'].includes(id)){sharedReport(panel,id,permitted,writeAllowed);return}
         if(tool.url){
           const frame=document.createElement('iframe'),hint=document.createElement('p');
           hint.textContent='Pré-visualização sem interação. Algumas aplicações exigem início de sessão ou impedem a pré-visualização.';
@@ -13718,7 +13805,7 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
   }
   function openCentralAccess(){
     const root=$('dmAcAdminTools');
-    root.innerHTML='<form class="dm-v3-settings"><h2>Ferramentas visíveis por perfil</h2><p>Marque as ferramentas que pretende mostrar e escolha o acesso. Sem visto, a ferramenta fica oculta. Nas aplicações externas, Só visualizar abre uma pré-visualização sem interação. Editar permite abrir a aplicação, que controla as suas próprias permissões. Publique para aplicar as alterações.</p><label>Utilizador<select name="profile">'+Object.entries(catalogProfiles).map(([id,name])=>'<option value="'+esc(id)+'" '+(id==='ccenter'?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><div data-profile-tools></div><button type="submit">Publicar visibilidade</button><p role="status"></p></form>';
+    root.innerHTML='<form class="dm-v3-settings"><h2>Ferramentas visíveis por perfil</h2><p>Marque as ferramentas que pretende mostrar e escolha o acesso. Sem visto, a ferramenta fica oculta. Nas aplicações externas, Só visualizar abre uma pré-visualização sem interação. Editar permite abrir a aplicação, que controla as suas próprias permissões. Nos relatórios, marque Fases do CRM para disponibilizar os dados CRM também no Top 3 e nas Comparações. Editar permite guardar preferências pessoais, sem alterar dados comerciais. No Argus e na Disponibilidade as definições do perfil são locais. Publique para aplicar as alterações.</p><label>Utilizador<select name="profile">'+Object.entries(catalogProfiles).map(([id,name])=>'<option value="'+esc(id)+'" '+(id==='ccenter'?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><div data-profile-tools></div><button type="submit">Publicar visibilidade</button><p role="status"></p></form>';
     const form=root.querySelector('form'),status=form.querySelector('[role=status]'),tools=form.querySelector('[data-profile-tools]');
     const button=form.querySelector('button');const draftKey='dmAssistanceVisibilityDraft';let changes={};try{changes=JSON.parse(sessionStorage.getItem(draftKey)||'{}')||{}}catch{}let draft;
     function restoreDraft(){
@@ -13747,6 +13834,7 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
           label.style.cssText='display:flex;align-items:center;gap:8px;margin:0';
           check.type='checkbox';check.value=tool.id;check.checked=draft[profile].includes(tool.id);
           check.style.width='auto';label.append(check,tool.name);row.append(label);
+          if(tool.id==='dm-crm-phases'){const info=document.createElement('small');info.textContent='Inclui o filtro CRM nos relatórios autorizados';label.append(info);label.style.flexWrap='wrap'}
           if(kind==='internal'||kind==='external'){
             const mode=document.createElement('select');
             mode.setAttribute('aria-label','Acesso a '+tool.name);mode.style.width='auto';
@@ -13801,10 +13889,10 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
   }
   const assistanceGroups=[
     {id:'clients',name:'Clientes e CRM',icon:'👥',desc:'Fichas, mapa, carteiras e correções de clientes.',items:['geo-clients','crm-hidden','transfer','batch','data-quality','base-clientes','crm-clients','client-groups','client-list','communication']},
-    {id:'sales',name:'Vendas e compras',icon:'🧾',desc:'Encomendas, custos, vendas e importações.',items:['stock','dm-stock-kit','mak-2027','calculadora-pneus','orders','finance','cost-sheet','sales-form','sales-check','dm-top-three','sales-reports','purchase-import','rules']},
+    {id:'sales',name:'Vendas e compras',icon:'🧾',desc:'Encomendas, custos, vendas e importações.',items:['stock','dm-stock-kit','mak-2027','calculadora-pneus','orders','finance','cost-sheet','sales-form','sales-check','dm-top-three','dm-crm-phases','dm-lines','sales-reports','purchase-import','rules']},
     {id:'dm-suppliers',name:'Pesquisa e fornecedores',icon:'🚗',desc:'Consulta de veículos e portais de fornecedores.',items:['wheel-dm','mak-b2b','avus-b2b']},
     {id:'dashboard',name:'Indicadores e vistas',icon:'📊',desc:'Previsões, KPI, metas, gráficos e filtros favoritos.',items:['forecast-center','look-commercial-kpis','look-modules','look-charts','look-regions','kpi-organise','kpi-goals','kpi-look','visual','favourites']},
-    {id:'portal',name:'Perfis e navegação',icon:'⚙️',desc:'Utilizadores, permissões, menus, imagens e utilização.',items:['settings','menus','sidebar-look','central-access','maintenance-profiles','preview','quick-links','opening-times','monitor-v2','dm-availability','usage-shared','gestao-shared']},
+    {id:'portal',name:'Perfis e navegação',icon:'⚙️',desc:'Utilizadores, permissões, menus, imagens e utilização.',items:['settings','menus','sidebar-look','central-access','maintenance-profiles','preview','quick-links','opening-times','dm-argus','monitor-v2','dm-availability','usage-shared','gestao-shared']},
     {id:'resources',name:'Conteúdos e apresentação',icon:'▤',desc:'Entrada, biblioteca, manual, editor e modelos visuais.',items:['seasonal-intro','images','portal-manual','entry-videos','source-guide','media-library','code-editor','export-look','html-reference','pdf-model','dm-assistant','portal-source']},
     {id:'data',name:'Dados e suporte',icon:'🗄️',desc:'Dados Supabase, diagnóstico, pedidos e histórico.',items:['sales-reconcile','supabase-data','diagnostics','corrections','audit','client-audit','support-notes','backup-geral']},
     {id:'custom',name:'Atalhos adicionados',icon:'🔗',desc:'Ferramentas personalizadas.',items:[]}
@@ -13816,6 +13904,7 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
   }
   function groupCards(groupId){
     const groups=groupedModules(),group=groups.find(entry=>entry.id===groupId),cards=$('dmAcCards');
+    for(const b of $('dmAcLanding').querySelectorAll('[data-quick-ac]'))b.onclick=()=>select(b.dataset.quickAc);
     const q=$('dmToolSearch'),tabs=$('dmAcGroupTabs');const groupNames=JSON.stringify(groups.map(g=>[g.id,g.name]));if(tabs.dataset.groups!==groupNames){tabs.replaceChildren();tabs.dataset.groups=groupNames;
     for(const entry of [{id:'',name:'Todos os grupos'},...groups]){const b=document.createElement('button');b.type='button';b.textContent=entry.name;b.setAttribute('aria-pressed',String((groupId||'')===entry.id));b.onclick=()=>{q.value='';groupCards(entry.id)};b.dataset.groupId=entry.id;tabs.append(b)}}
     for(const button of tabs.children)button.setAttribute('aria-pressed',String((groupId||'')===button.dataset.groupId));
@@ -13826,14 +13915,15 @@ const deviceKey='dmCcenterSuggestionDeviceV1';
     cards.innerHTML=group?group.tools.map(m=>cardMarkup(m,'data-ac-id','Abrir ferramenta')).join('')
       :groups.map(g=>cardMarkup(g,'data-ac-group','Abrir grupo')).join('');
   }
+  function acGlyph(g){const path=({"clients":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q6 3 0 6M18 15q4 0 4 6","sales":"M3 4h3l3 13h10l3-10H7M11 21h.1M18 21h.1M11 11h6","dm-suppliers":"M3 16v-4l3-7h12l3 7v4H3M3 12h18M6 17v2M18 17v2M6 14h1M17 14h1","dashboard":"M3 3v18h18M7 17v-6m6 6V5m6 12V8","portal":"M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z","resources":"M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 0-4-2-9 0zM12 6v14","data":"M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0","custom":"M5 12h14M12 5v14"})[g.id];return path?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>':esc(g.icon||'↗')}
   function cardMarkup(item,attribute,action){
-    return '<button type="button" class="dm-ac-card" '+attribute+'="'+esc(item.id)+'"><span class="dm-ac-icon">'+esc(item.icon||'🔗')+
-      '</span><h3>'+esc(item.name)+'</h3><p>'+esc(item.desc||'Ferramenta personalizada da Assistência.')+'</p><span>'+action+' →</span></button>';
+    return '<button type="button" class="dm-ac-card" '+attribute+'="'+esc(item.id)+'"><span class="dm-ac-icon">'+ (item.tools?acGlyph(item):esc(item.icon||'🔗')) +
+      '</span>'+(item.tools?'<small class="acTotal">'+item.tools.length+' ferramentas</small>':'')+'<h3>'+esc(item.name)+'</h3><p>'+esc(item.desc||'Ferramenta personalizada da Assistência.')+'</p><span>'+action+' →</span></button>';
   }
   function render(){
     const nav=$('dmAcNav'),opened=nav.querySelector('details[open]')?.dataset.group;const version=localStorage.getItem(CUSTOM_KEY)||'';if(nav.dataset.catalogVersion===version&&nav.querySelector('[data-ac-id]')){const input=nav.querySelector('input[type=search]');if(input?.value){input.value='';input.dispatchEvent(new Event('input'))}return}nav.dataset.catalogVersion=version;
     nav.innerHTML=groupedModules().map(group=>
-      '<details class="dm-ac-group" name="dm-ac-groups" data-group="'+esc(group.id)+'"'+(group.id===opened?' open':'')+'><summary title="'+esc(group.name)+'"><span aria-hidden="true">'+esc(group.icon)+'</span><span>'+esc(group.name)+'</span></summary><div class="dm-ac-group-tools">'+
+      '<details class="dm-ac-group" name="dm-ac-groups" data-group="'+esc(group.id)+'"'+(group.id===opened?' open':'')+'><summary title="'+esc(group.name)+'"><span aria-hidden="true">'+acGlyph(group)+'</span><span>'+esc(group.name)+'</span></summary><div class="dm-ac-group-tools">'+
       group.tools.map(m=>{
         const open='<button type="button" data-ac-id="'+esc(m.id)+'" title="'+esc(m.name)+'"><span class="dm-ac-icon">'+esc(m.icon||'🔗')+'</span><span><strong>'+esc(m.name)+'</strong></span></button>';
         if(group.id!=='custom') return open;
@@ -13943,8 +14033,8 @@ function openStock(root=$('dmAcAdminTools'),mayRead=isAllowed,mayWrite=isAllowed
  const next=[];for(let i=start+1;i<values.length;i++){const row=values[i];const code=String(row[idx[0]]??'').trim(),description=String(row[idx[1]]??'').trim();if(!code||/^licenciado a\s/i.test(code))continue;if(grouped&&description&&row[idx[2]]==null&&row[idx[3]]==null){supplier=description;continue}
  next.push(idx.map((c,j)=>{if(c<0)return j===4?supplier:'';if(isNumber(j)){const value=number(row[c]);if(value===null&&String(row[c]??'').trim())throw Error('Valor inválido em '+names[j]+', linha '+(i+1)+'.');return value}
  const cell=ws[lib.utils.encode_cell({r:i,c})];return String(j===0&&cell?(cell.w??cell.v??''):(row[c]??'')).trim()}))}
- const data={rows:next,origin:file.files[0].name+' · '+sheet.value+' · Importado em '+new Date().toLocaleString('pt-PT')};if(!next.length)throw Error('A folha não tem artigos.');
- await tagsReady;if(!live()||stamp!==version)return;display(data);try{await storage('readwrite',data);if(live()&&stamp===version)status.textContent='Stock importado e guardado neste navegador.'}catch{if(live()&&stamp===version)status.textContent='Stock importado para esta sessão. O navegador não permitiu guardar a cópia.'}
+ const data={importedAt:Date.now(),rows:next,origin:file.files[0].name+' · '+sheet.value+' · Importado em '+new Date().toLocaleString('pt-PT')};if(!next.length)throw Error('A folha não tem artigos.');
+ await tagsReady;if(!live()||stamp!==version)return;display(data);try{await storage('readwrite',data);try{localStorage.setItem('dmArgusStock',JSON.stringify({at:data.importedAt,n:next.length}))}catch{}if(live()&&stamp===version)status.textContent='Stock importado e guardado neste navegador.'}catch{if(live()&&stamp===version)status.textContent='Stock importado para esta sessão. O navegador não permitiu guardar a cópia.'}
  }catch(e){if(live()&&stamp===version)status.textContent='Não foi possível importar. '+e.message}}
  file.onchange=async()=>{const selected=file.files[0];if(!selected)return;const version=++stamp;workbook=null;find('[data-sheet]').hidden=true;status.textContent='A ler o Excel…';try{const lib=await window.dmStockExcel();const bytes=await selected.arrayBuffer();if(!live()||version!==stamp)return;workbook=lib.read(bytes,{type:'array',cellText:true,cellFormula:false});sheet.replaceChildren(...workbook.SheetNames.map(n=>new Option(n,n)));find('[data-sheet]').hidden=workbook.SheetNames.length<2;await loadSheet()}catch(e){if(live()&&version===stamp)status.textContent='Falha ao ler o Excel. '+e.message}};
  sheet.onchange=loadSheet;draw();const elapsed=()=>Math.round(performance.now()-openedAt);requestAnimationFrame(()=>{if(live())timing.visible=elapsed()});Promise.all([storage('readonly'),tagsReady]).then(([data])=>{if(!live()||stamp)return;if(data)display(data);requestAnimationFrame(()=>{if(!live()||stamp)return;if(rows.length)timing.first=elapsed();timing.complete=elapsed();window.dmStockOpeningSample?.(timing)})}).catch(()=>{});
@@ -14028,7 +14118,221 @@ function openGeneralBackup(){
  }catch(e){outcome='Falhou';lines.push(e.message);if(live())status.textContent=e.message}finally{button.disabled=false;try{localStorage.setItem(key,JSON.stringify({at,state:outcome,lines}));if(live())drawHistory()}catch{if(live())status.append(' Histórico indisponível neste navegador.')}}}
 }
 
-function dmTopThree(root,loadCrm,allowed){
+const dmArgus=(()=>{
+ const prefix='dmArgusV1:',version='DM 2026.12 · Visibilidade por perfil',health='dmChecks2:'+location.pathname,day=86400000;
+ const defaults={auto:false,minutes:15,delay:2000,sales:3,stock:7,crm:15,bell:true,voice:false,remote:false,web:true,base:true,quality:true,external:true};
+ function get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+ let fault=false;
+ function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{fault=true}}
+ const stamp=t=>t&&Number.isFinite(+t)?new Date(+t).toLocaleString('pt-PT',{timeZone:'Europe/Lisbon'}):'Sem leitura';
+ const settings=()=>({...defaults,...get(prefix+'cfg',{})});
+ let busy=false,view=null,requestedAt=0;
+ function log(text){const hist=get(prefix+'history',[]);hist.unshift({at:Date.now(),text});put(prefix+'history',hist.slice(0,200))}
+ const auth=()=>isAllowed()&&document.getElementById('authOverlay')?.classList.contains('hidden');
+ function emit(msg,opts){
+ if(!auth())return;
+ if(opts.bell)window.dmAssistBell?.({id:'dm-argus-'+Date.now(),kind:'DM Argus',title:msg,at:Date.now()});
+ if(opts.voice&&'speechSynthesis' in window&&document.visibilityState==='visible'){const u=new SpeechSynthesisUtterance('DM Argus. '+msg);u.lang='pt-PT';speechSynthesis.speak(u)}
+ }
+ async function request(url,opts){
+ const start=performance.now();
+ try{const r=await fetch(url,{...opts,cache:'no-store',signal:AbortSignal.timeout(9000)});return [r.status,Math.round(performance.now()-start),r.headers.get('last-modified')]}catch{return [0,0]}
+ }
+ async function audit(cfg,add){
+ try{
+ const token=await dbAccessToken();if(!token)throw Error();
+ async function all(table){
+ let last='',out=[];
+ while(auth()){
+ const params=new URLSearchParams({select:'*',order:'id.asc',limit:500});if(last)params.set('id','gt.'+last);
+ const chunk=await dbRequest(table+'?'+params,{token,signal:AbortSignal.timeout(15000)});
+ if(!Array.isArray(chunk))throw Error();out.push(...chunk);
+ if(chunk.length<500)return out;
+ const id=String(chunk.at(-1)?.id??'');if(!id||id===last)throw Error();last=id
+ }
+ throw Error()
+ }
+ const results=await Promise.allSettled([all('crm_opportunities'),all('crm_clients')]);
+ if(!auth())return;
+ if(results[0].status==='fulfilled'){
+ let late=0,unknown=0,recent=0,open=0;
+ for(const o of results[0].value){
+ if(o.hidden_at||o.is_hidden)continue;
+ const date=Date.parse(o.updated_at||o.status_changed_at||o.stage_changed_at||o.created_at||o.data_oportunidade);
+ if(Number.isFinite(date))recent=Math.max(recent,date);
+ const phase=window.dmCrmReportCanonicalStatus?.(o.status)||o.status;
+ if(!['Nova','Proposta enviada','Em negociação','Hot Deal','Nutrição'].includes(phase))continue;
+ open++;if(!Number.isFinite(date))unknown++;else if(Date.now()-date>cfg.crm*day)late++
+ }
+ add('crm','CRM · oportunidades',late+' por rever',open+' abertas · '+unknown+' sem data · última alteração observada '+stamp(recent),late||unknown?'warn':'ok','quality')
+ }else add('crm','CRM','Sem leitura','Verifique a ligação da Assistência.','unknown','quality');
+ if(results[1].status==='fulfilled'){
+ const map=new Map();let incomplete=0,total=0;
+ for(const client of results[1].value){
+ const f=Object.fromEntries(Object.entries(client).map(([k,v])=>[k.toLowerCase(),String(v??'').trim()]));
+ if(['false','0'].includes(f.active||f.ativo))continue;
+ total++;
+ const nif=(f.nif||f.contribuinte||f.nipc||f.vat||'').replace(/\D/g,'');
+ if(/^\d{9}$/.test(nif)&&!['999999990','000000000'].includes(nif))map.set(nif,(map.get(nif)||0)+1);
+ if(!(f.nome||f.cliente||f.name||f['razao social']||f['razão social'])||!nif||!(f.email||f.telefone||f.phone||f.telemovel||f['telemóvel']))incomplete++
+ }
+ const repeated=[...map.values()].filter(n=>n>1).length;
+ add('clients','Clientes · revisão',incomplete+' incompletos',total+' fichas · '+repeated+' NIF repetidos. Verifica nome, NIF e pelo menos um contacto.',incomplete||repeated?'warn':'ok','quality')
+ }else add('clients','Clientes','Sem leitura','Confirme o acesso às fichas.','unknown','quality')
+ }catch{add('access','Clientes e CRM','Sem ligação','Ligue a conta Supabase da Assistência para consultar estes dados.','unknown','quality')}
+ }
+ async function check(manual=false){
+ if(!auth()||busy)return;
+ const cfg=settings();busy=true;requestedAt=Date.now();
+ if(view?.live())view.status('A verificar os serviços e os dados…');
+ const now=Date.now(),entries=[],add=(id,name,value,info,state,channel)=>entries.push({id,name,value,info,state,channel});
+ try{
+ const online=/^https?:$/.test(location.protocol),db=dbCfg();
+ const [site,base]=await Promise.all([online?request(location.origin+location.pathname,{method:'HEAD'}):[0,0],db?.key&&db.url?request(db.url.replace(/\/$/,'')+'/rest/v1/dm_portal_shared_intro_v1?id=eq.1&select=maintenance_enabled',{headers:{apikey:db.key}}):[0,0]]);
+ if(!auth())return;
+ if(online||base[0]){
+ const samples=get(health,[]).filter(s=>s[0]>now-90*day).slice(-26999);samples.push([now,site[0],site[1],base[0],base[1]]);put(health,samples)
+ }
+ for(const [id,title,r] of [['web','Portal DM',site],['base','Supabase · leitura',base]]){
+ const [code,ms]=r,local=id==='web'&&!online;
+ add(id,title,local?'Ficheiro local':!code?'Sem resposta':code>=400?'HTTP '+code:ms>cfg.delay?'Resposta lenta':'Disponível',local?'Abra o endereço publicado.':code?'HTTP '+code+' · '+ms+' ms':'Verificação inconclusiva neste navegador.',local?'unknown':!code||code>=400||ms>cfg.delay?'warn':'ok',id)
+ }
+ const prev=get(prefix+'modified',''),modified=site[0]===200&&site[2]||'';
+ if(modified&&prev&&prev!==modified){log('O servidor indicou uma nova data de alteração do INDEX. Atualize o Portal para confirmar a versão.');if(cfg.web)emit('O ficheiro publicado foi alterado. Confirme a versão do Portal.',cfg)}
+ if(modified)put(prefix+'modified',modified);
+ const ext=get(health+'ext',{}),last=ext.origin===location.origin?ext.rows?.at(-1):null;
+ for(const [i,name] of [[1,'Certificado SSL'],[2,'MAK Wheels'],[3,'AVUS Italia']]){
+ const code=last?.[i],fresh=last&&now-last[0]<=7200000,days=i===1&&last?.[4]?Math.ceil((last[4]-now)/day):null;
+ add('ext'+i,name,!last?'Sem importação':!fresh?'Leitura antiga':!code?'Inconclusivo':days!==null?days+' dias':code===599?'Falha':'HTTP '+code,'Verificador DM · '+stamp(last?.[0]),!fresh||!code?'unknown':code>=400||days!==null&&days<15?'warn':'ok','external')
+ }
+ let latest='';for(const row of window.DATA||[]){const d=String(row.data_venda||row.data_documento||'').slice(0,10);if(/^\d{4}-\d\d-\d\d$/.test(d)&&d>latest)latest=d}
+ const today=Date.parse(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Lisbon'}).format(now)),age=(today-Date.parse(latest))/day;
+ add('sales','Última venda',latest?latest.split('-').reverse().join('/'):'Sem data', 'Leitura das vendas · '+stamp(get('dmArgusSalesSync',0)),!latest?'unknown':age>cfg.sales?'warn':'ok','quality');
+ let st=get('dmArgusStock',{});
+ if(!st.at&&window.indexedDB?.databases)try{
+ const dbs=await indexedDB.databases();
+ if(dbs.some(x=>x.name==='dmStockPortalV1')){
+ const data=await new Promise((ok,fail)=>{const req=indexedDB.open('dmStockPortalV1');req.onerror=fail;req.onblocked=fail;req.onsuccess=()=>{const db=req.result;try{const read=db.transaction('ficheiros','readonly').objectStore('ficheiros').get('stock');read.onsuccess=()=>ok(read.result);read.onerror=fail}catch(e){fail(e)}finally{db.close()}}});
+ const m=String(data?.origin||'').match(/Importado em (\d{1,2})[\/-](\d{1,2})[\/-](\d{4})[ ,]+(\d{1,2}):(\d{2})/);
+ const at=data?.importedAt||(m&&+new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]));
+ if(at&&auth()){st={at,n:data.rows.length};put('dmArgusStock',st)}
+ }
+ }catch{}
+ add('stock','Stock local',st.at?st.n+' artigos':'Sem data de importação',st.at?stamp(st.at):'A próxima importação regista a data neste navegador.',!st.at?'unknown':now-st.at>cfg.stock*day?'warn':'ok','quality');
+ if(cfg.remote)await audit(cfg,add);
+ if(!auth())return;
+ const prevState=get(prefix+'state',{}),changes=[];
+ for(const x of entries){
+ const before=prevState[x.id];if(x.state==='unknown')continue;
+ if(x.state!==before&&(x.state==='warn'||before==='warn')){
+ const msg=x.name+' · '+(x.state==='warn'?x.value:'Normalizado');log(msg);if(cfg[x.channel])changes.push(msg)
+ }
+ prevState[x.id]=x.state
+ }
+ put(prefix+'state',prevState);put(prefix+'latest',{at:now,entries,modified});if(changes.length)emit(changes.join('. '),cfg);
+ if(manual)log('Verificação manual · '+entries.filter(x=>x.state==='warn').length+' avisos.');
+ }catch{if(auth())log('Verificação incompleta. Tente novamente.')}
+ finally{busy=false;if(view?.live()&&auth())view.draw()}
+ }
+ setInterval(()=>{if(!auth())return;const c=settings();if(c.auto&&Date.now()-Math.max(requestedAt,get(prefix+'latest',{}).at||0)>=c.minutes*60000)check()},30000);
+
+ function open(root,loader,live){
+ if(!live())return;
+ if(get(prefix+'version','')!==version){put(prefix+'version',version);log('Versão aberta neste navegador · '+version)}
+ root.innerHTML=`<div class="dmRanks"><div class="trHead"><div><small>DOMINGOS &amp; MORGADO</small><h2>DM Argus</h2>Estado dos serviços e qualidade dos dados</div><button data-run>Verificar agora</button></div><div class="trRow agTabs"><button data-tab-ag="health">Saúde</button><button data-tab-ag="quality">Dados</button><button data-tab-ag="alerts">Alertas</button><button data-tab-ag="versions">Versões e histórico</button></div><div class="trNote" role="status"></div><div data-agbody></div></div>`;
+ const host=root.firstChild,body=host.querySelector('[data-agbody]'),status=t=>host.querySelector('[role=status]').textContent=t;
+ let tab='health';
+ function draw(force=false){
+ if(!live()||!host.isConnected)return;
+ const cfg=settings(),last=get(prefix+'latest',{}),entries=last.entries||[],history=get(prefix+'history',[]);
+ host.querySelectorAll('[data-tab-ag]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tabAg===tab)));
+ status((busy?'A verificar…':'Última leitura · '+stamp(last.at))+' · '+(cfg.auto?'Automático · '+cfg.minutes+' min':'Verificação manual')+(fault?' · Falha ao guardar o histórico local.':''));
+ if(tab==='alerts'){
+ if(!force&&body.querySelector('form'))return;
+ const toggles={auto:'Verificação automática',remote:'Consultar clientes e CRM com a conta da Assistência',bell:'Campainha da Assistência',voice:'Ler alertas em voz alta com o Portal visível',web:'Portal',base:'Supabase',external:'Serviços importados',quality:'Qualidade dos dados'};
+ body.innerHTML='<form class="agSettings"><p>Configuração local da Assistência. O navegador tem de estar aberto com sessão iniciada. Os alertas são enviados quando o estado muda, incluindo a recuperação.</p><div class="trControls">'+Object.entries(toggles).map(([k,n])=>'<label><input type="checkbox" name="'+k+'" '+(cfg[k]?'checked':'')+'>'+n+'</label>').join('')+'</div><div class="trControls"><label>Intervalo<select name="minutes">'+[5,15,30,60].map(n=>'<option '+(cfg.minutes===n?'selected':'')+' value="'+n+'">'+n+' min</option>').join('')+'</select></label>'+Object.entries({delay:'Resposta lenta (ms)',sales:'Dias sem vendas',stock:'Idade do stock (dias)',crm:'Dias de inatividade CRM'}).map(([k,n])=>'<label>'+n+'<input name="'+k+'" type="number" min="1" max="'+(k==='delay'?60000:3650)+'" required value="'+Number(cfg[k])+'"></label>').join('')+'</div><div class="trRow"><button>Guardar</button><button type="button" data-reset-ag>Repor predefinições</button></div></form>';
+ const form=body.querySelector('form');
+ form.onsubmit=e=>{e.preventDefault();if(!live())return;const conf={};for(const k of Object.keys(defaults))conf[k]=k in toggles?form.elements[k].checked:+form.elements[k].value;put(prefix+'cfg',conf);log('Definições de alertas atualizadas.');draw(true);status(fault?'Não foi possível guardar.':'Definições guardadas. Selecione Verificar agora para uma nova leitura.')};
+ form.querySelector('[data-reset-ag]').onclick=()=>{if(!live())return;put(prefix+'cfg',defaults);log('Alertas repostos.');draw(true)};return
+ }
+ if(tab==='versions'){
+ const tasks=get(prefix+'tasks',[]);
+ body.innerHTML='<div class="agGrid"><article><h3>INDEX em utilização</h3><b>'+version+'</b>Gráficos, menus e DM Argus</article><article><h3>Última alteração HTTP</h3><b>'+stamp(Date.parse(last.modified||''))+'</b>Data comunicada pelo servidor. Pode diferir da publicação.</article></div><h3>Alterações pendentes</h3><form class="trRow" style="margin:10px 0"><input name="task" required maxlength="160" style="max-width:480px" placeholder="Registar uma melhoria para a próxima versão" aria-label="Melhoria pendente"><button>Adicionar</button></form>'+tasks.map((v,i)=>'<div class="agLog"><button data-done="'+i+'">Concluir</button><span>'+esc(v)+'</span></div>').join('')+'<p>Histórico deste navegador · até 200 eventos</p>'+history.map(x=>'<div class="agLog"><small>'+stamp(x.at)+'</small><span>'+esc(x.text)+'</span></div>').join('');
+ const form=body.querySelector('form');
+ form.onsubmit=e=>{e.preventDefault();const title=form.elements.task.value.trim();if(!live()||!title)return;tasks.push(title);put(prefix+'tasks',tasks);log('Pendente · '+title);draw(true)};
+ body.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{if(!live())return;const x=tasks.splice(+b.dataset.done,1)[0];put(prefix+'tasks',tasks);log('Concluída · '+x);draw(true)});return
+ }
+ const data=tab==='quality';
+ body.innerHTML='<div class="agGrid">'+entries.filter(x=>data?x.channel==='quality'&&(cfg.remote||['sales','stock'].includes(x.id)):x.channel!=='quality').map(x=>'<article data-state="'+esc(x.state)+'"><h3>'+esc(x.name)+'</h3><b>'+esc(x.value)+'</b><small>'+esc(x.info)+'</small></article>').join('')+'</div><p class="trNote">'+(data?'Os prazos são ajustáveis em Alertas. '+(cfg.remote?'Os avisos de CRM usam a última alteração disponível. A revisão não modifica fichas.':'Ative Consultar clientes e CRM em Alertas para incluir essas verificações.'):'As medições são feitas a partir deste dispositivo. Para SSL, MAK e AVUS importe o relatório do Verificador DM em Disponibilidade.')+'</p><div class="trRow">'+(data?'<button data-go="client-audit">Revisão de clientes</button><button data-go="stock">Stock</button>':'<button data-go="dm-availability">Disponibilidade</button><button data-go="monitor-v2">Monitorização</button>')+'</div>'
+ }
+ view={live:()=>live()&&host.isConnected,status,draw};
+ host.onclick=e=>{if(!live())return;const d=e.target.closest('button')?.dataset;if(!d)return;if(d.tabAg){tab=d.tabAg;draw(true)}if(d.go)select(d.go);if('run'in d)check(true)};
+ draw();if(!busy&&!get(prefix+'latest',{}).at)check(true)
+ }
+ return {open}
+})();
+
+ function sharedSales(owner){
+ if(current()!==owner)return [];
+ const all=Array.isArray(window.DATA)?window.DATA:[];
+ const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+ return window.dmCanSeeGlobalSales(owner)?all:all.filter(r=>key(r.vendedor)===key(catalogProfiles[owner]))
+ }
+ function sharedReport(panel,id,permitted,mayEdit){
+ const owner=current(),root=document.createElement('div');panel.append(root);
+ const live=()=>root.isConnected&&permitted()&&current()===owner;
+ const has=k=>allowedCatalogTools().has(k);
+ if(id==='dm-availability'){window.dmPulse.availability(root,live,dbCfg,{owner,mayEdit});return}
+ if(id==='dm-argus'){sharedHealth(root,owner,live,mayEdit);return}
+ const tab=id=>{const el=$(id),btn=document.querySelector('[data-tab="'+id+'"]');return !!el&&!el.classList.contains('role-hidden')&&!btn?.classList.contains('role-hidden')};
+ const crmOK=()=>has('dm-crm-phases')&&!!$('dmCrmTabBtn')&&!$('dmCrmTabBtn').classList.contains('role-hidden')&&!$('dmCrmTabBtn').disabled;
+ const seller=['rui_ferreira','joao_rebelo','sandro_loureiro'].includes(owner);
+ const canUse=mode=>live()&&(mode==='crm'?crmOK():id!=='dm-crm-phases'&&(mode==='visits'?seller||tab('tab-visitas'):mode==='sales'&&(tab('tab-visao')||tab('tab-comercial'))));
+ const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/_/g,' ').toLowerCase().trim();
+ async function crm(){
+ if(!canUse('crm'))throw Error('Este perfil não tem acesso ao CRM.');
+ const out=[],cfg=dbCfg(),name=catalogProfiles[owner],admin=owner==='administrador';
+ for(;;){
+ const params=new URLSearchParams({select:'*',order:'id.asc',limit:500,offset:out.length});
+ if(!admin)params.set('or','(owner_id.eq.'+owner+',owner_name.ilike.'+name+')');
+ const batch=await dbRequest('crm_opportunities?'+params,{headers:{Authorization:'Bearer '+cfg.key},signal:AbortSignal.timeout(15000)});
+ if(!canUse('crm')||!Array.isArray(batch))throw Error('Não foi possível consultar o CRM deste perfil.');
+ if(batch.length&&out.length&&batch[0].id===out.at(-batch.length)?.id)throw Error('A consulta do CRM não avançou.');
+ out.push(...batch);if(batch.length<500)break
+ }
+ return out.filter(o=>admin||clean(o.owner_id)===clean(owner)||clean(o.owner_name)===clean(name))
+ }
+ if(!['sales','crm','visits'].some(canUse)){root.textContent='Esta ferramenta requer acesso aos dados de origem no Portal. Verifique as permissões do perfil.';return}
+ dmTopThree(root,crm,live,id==='dm-lines',{id,owner,canUse,mayEdit,sales:()=>sharedSales(owner)})
+ }
+ function sharedHealth(root,owner,live,mayEdit){
+ const key='dmArgusProfile:'+owner+':'+location.pathname;
+ const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(key+k))??f}catch{return f}};
+ const limit=()=>read(':delay',2000);
+ root.innerHTML='<div class="dmRanks"><div class="trHead"><h2>DM Argus · Estado dos serviços</h2><button data-test>Verificar agora</button></div><p role="status"></p><div class="agGrid"></div><p class="trNote">Medições deste navegador. O SSL, a MAK e a AVUS dependem da última importação em Disponibilidade.</p><div class="trRow"></div></div>';
+ const grid=root.querySelector('.agGrid'),status=root.querySelector('[role=status]'),button=root.querySelector('button');
+ if(mayEdit()){
+ const form=document.createElement('form');form.className='trRow';
+ form.innerHTML='<label>Aviso de resposta lenta (ms)<input type="number" min="1" max="60000" required value="'+Number(limit())+'"></label><button>Guardar limite pessoal</button>';
+ form.onsubmit=e=>{e.preventDefault();if(!live()||!mayEdit())return;try{localStorage.setItem(key+':delay',form.querySelector('input').value);run()}catch{status.textContent='Não foi possível guardar.'}};root.querySelector('.trRow').append(form)
+ }
+ async function run(){
+ if(!live()||button.disabled)return;
+ button.disabled=true;status.textContent='A verificar…';
+ const db=dbCfg(),check=async(url,opt)=>{const t=performance.now();try{const r=await fetch(url,{...opt,signal:AbortSignal.timeout(8000),cache:'no-store'});return [r.status,Math.round(performance.now()-t)]}catch{return [0,0]}};
+ const [site,base]=await Promise.all([/^https?:$/.test(location.protocol)?check(location.origin+location.pathname,{method:'HEAD'}):[0,0],db?.key&&db.url?check(db.url.replace(/\/$/,'')+'/rest/v1/dm_portal_shared_intro_v1?id=eq.1&select=maintenance_enabled',{headers:{apikey:db.key}}):[0,0]]);
+ if(!live())return;grid.replaceChildren();
+ function card(title,val,info){const node=document.createElement('article');node.innerHTML='<h3>'+esc(title)+'</h3><b>'+esc(val)+'</b><small>'+esc(info)+'</small>';grid.append(node)}
+ for(const [name,[http,ms]] of [['Portal DM',site],['Supabase',base]])card(name,!http?'Sem leitura':http>=400?'HTTP '+http:ms>limit()?'Resposta lenta':'Disponível',http?ms+' ms':'Sem medição conclusiva');
+ const key='dmChecks2:'+location.pathname;
+ let last;try{const raw=JSON.parse(localStorage.getItem(key+':'+owner+'ext')||localStorage.getItem(key+'ext'));if(raw?.origin===location.origin)last=raw.rows?.at(-1)}catch{}
+ for(const [i,n] of [[1,'SSL'],[2,'MAK'],[3,'AVUS']])card(n,!last?.[i]?'Sem leitura':Date.now()-last[0]>7200000?'Leitura antiga':last[i]>=400?'Falha':'Disponível',last?new Date(last[0]).toLocaleString('pt-PT'):'Verificador DM');
+ status.textContent='Última consulta · '+new Date().toLocaleString('pt-PT')+' · limite '+limit()+' ms';button.disabled=false
+ }
+ button.onclick=run;run()
+ }
+
+function dmTopThree(root,loadCrm,allowed,lines=false,shared=null,crmFirst=false){
  if(!allowed())return;
  const dims={vendedor:'Vendedores',area:'Áreas de negócio',artigo:'Produtos',familia:'Famílias',subfamilia:'Subfamílias',grupo:'Grupos de artigos',distrito:'Distritos',cliente:'Clientes',grupo_cliente:'Grupos de clientes',associado:'Associados',fornecedor:'Fornecedores',tecnico:'Técnicos',documento:'Documentos',ano:'Anos',mes:'Meses',semana:'Semanas',dia:'Dias',fase:'Fases do CRM',origem:'Origens',oportunidade:'Oportunidades',tipo:'Tipos de visita',estado:'Estados'};
  const measures={valor_liquido:'Vendas sem IVA',valor_total:'Vendas com IVA',quantidade:'Quantidade',margem:'Margem em euros',iva:'IVA',comissao:'Comissões',clientes:'Clientes distintos',produtos:'Produtos distintos',valor:'Valor das oportunidades',count:'N.º de registos'};
@@ -14044,14 +14348,139 @@ function dmTopThree(root,loadCrm,allowed){
  <div class="trRow" data-chips></div><div role="status" class="trSummary"></div><p class="trNote" data-note></p><div class="trGrid"></div><div class="trRow" data-pager></div></div>`;
  const panel=root.firstChild,q=x=>panel.querySelector(x),field=k=>q('#rt'+k),live=()=>panel.isConnected&&allowed(),source=field('Source'),metric=field('Metric'),rank=field('Rank'),split=field('Split'),filter=field('Field'),value=field('Val'),pdf=q('[data-pdf]'),grid=q('.trGrid'),status=q('[role=status]'),note=q('[data-note]');
  let rows=[],filters=new Map(),sequence=0,mode='sales',cards=[],page=0,timer,ready=false,summary='',explanation='',params='',values=[],lookup=new Map();
+ const profileKey=shared?'dmReportPrefs:'+shared.owner+':'+shared.id:'';
+ if(shared){
+ for(const option of [...source.options])if(!shared.canUse(option.value))option.remove();
+ if(!window.dmCanSeeGlobalSales(shared.owner))metrics.sales=metrics.sales.filter(k=>!['margem','comissao'].includes(k));
+ }
+ if(crmFirst)source.value='crm';
+
+
+ let phasePDF='',phaseRows=[];
+ const stagePanel=document.createElement('section');
+ if(!lines){
+ stagePanel.hidden=true;stagePanel.className='dmPhases';q('[data-presets]').after(stagePanel);
+ if(!shared||shared.canUse('crm')) q('[data-reload]').insertAdjacentHTML('beforebegin','<button type="button" data-phases>Fases do CRM</button>')
+ }
+ function drawPhases(input){
+ const order=window.dmReportPhases||[],groups=new Map();
+ const ensure=(id,name)=>{if(!groups.has(id))groups.set(id,{id,name,count:0,known:0,amount:0});return groups.get(id)};
+ for(const name of order)ensure(name.toLocaleLowerCase('pt-PT'),name);
+ for(const t of input){
+ const id=key(t,'fase'),g=ensure(id,title(t,'fase'));
+ g.count++;
+ if(t.row.valor!=null&&clean(t.row.valor)!==''&&Number.isFinite(+t.row.valor)){g.known++;g.amount+=Number(t.row.valor)}
+ }
+ phaseRows=[...groups.values()];
+ const selected=filters.get('fase')?.[0];
+ function tile(g,i,print){
+ const tag=print?'div':'button',amount=g.known?currency.format(g.amount):'—';
+ return `<${tag} class="phTile" ${print?'':`type="button" data-phase="${i}" aria-pressed="${selected===g.id}"`}><b>${safe(g.name)}</b><span>${num.format(g.count)} ${g.count===1?'oportunidade':'oportunidades'}</span><strong>${safe(amount)}</strong>${g.known<g.count?`<small>${g.count-g.known} sem valor</small>`:''}</${tag}>`
+ }
+ stagePanel.hidden=false;
+ stagePanel.innerHTML=`<div class="trRow"><h3>Fases do CRM</h3><button data-phase="all" aria-pressed="${!selected}">Todas as fases</button></div><p class="trNote">Totais por fase atual, antes do filtro de fase. Escolha uma fase para filtrar o Top 3. As datas referem-se à criação da oportunidade.</p><div class="phGrid">${phaseRows.map((g,i)=>tile(g,i,false)).join('')}</div>`;
+ const visible=phaseRows.filter(g=>!selected||selected===g.id);
+ phasePDF=`<section class="dmPhases"><h3>Fases do CRM</h3><div class="phGrid">${visible.map((g,i)=>tile(g,i,true)).join('')}</div></section>`
+ }
+
  const list=(sel,pairs,first)=>{sel.replaceChildren();if(first)sel.add(new Option(first,''));const frag=document.createDocumentFragment();for(const [v,k] of pairs)frag.append(new Option(k,v));sel.append(frag)};
  const money=v=>['clientes','produtos','quantidade','count'].includes(metric.value)?num.format(v):currency.format(v);
  const month=v=>new Date(2024,+v-1,1).toLocaleString('pt-PT',{month:'long'});
+
+ const palette=['#115ac2','#008071','#c15718','#8741bd','#ad2659','#506480'];
+ let picks=new Set(),curveHTML='';
+ function initLines(){
+ const labels=rank.parentNode;
+ labels.firstChild.textContent='Comparar';
+ split.parentNode.firstChild.textContent='Eixo temporal';
+ panel.querySelector('h2').textContent='Comparações · Evolução';
+ panel.querySelector('.trHead>div').lastChild.textContent='Gráficos de linhas e valores por período';
+ const bar=q('[data-presets]');bar.insertAdjacentHTML('afterend','<div class="trControls"><label>Escolher séries (até 6)<select id="rtSeries"></select></label><div class="trRow" data-chosen style="align-self:end"></div></div>');
+ }
+ function setupLines(){
+ list(rank,keys[mode].filter(x=>!['dia','semana'].includes(x)).map(k=>[k,dims[k]]));rank.value='vendedor';
+ const presets=[['Vendedores','vendedor'],...(mode==='sales'?[['Áreas de negócio','area'],['Produtos','artigo'],['Famílias','familia'],['Distritos','distrito']]:[]),['Anos lado a lado','ano'],['Meses lado a lado','mes']];
+ q('[data-presets]').innerHTML=presets.map(([n,k])=>`<button data-curve="${k}">${n}</button>`).join('');
+ resetLines()
+ }
+ function resetLines(){
+ picks.clear();split.disabled=false;
+ const k=rank.value;
+ list(split,k==='ano'?[['cycle','Janeiro a dezembro']]:k==='mes'?[['annual','Anos']]:[['monthly','Meses'],['annual','Anos'],['daily','Dias']]);
+ list(field('Series'),choices(k),'Automático · até 3 linhas');
+ q('[data-chosen]').replaceChildren()
+ }
+ function drawLines(records,missing){
+ const k=rank.value,axis=split.value,labels=choices(k),optionsMap=new Map(labels),sets=new Map(),times=new Set();
+ panel.querySelectorAll('[data-curve]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.curve===k)));
+ const selected=['De','Ate','Query'].map((id,i)=>field(id).value?['De ','Até ','Pesquisa '][i]+field(id).value:'').filter(Boolean);
+ q('.curveOptions summary').textContent=selected.length?'Mais filtros · '+selected.join(' · '):'Mais filtros · datas, pesquisa e categorias';
+ field('Series').options[0].textContent=picks.size?'Adicionar série…':'Automático · até 3 linhas';
+ const box=q('[data-chosen]');box.innerHTML=[...picks].map((id,i)=>`<button data-drop="${i}">${safe(optionsMap.get(id))} ×</button>`).join('');
+ let absent=0;
+ for(const [t,v] of records){
+ const id=key(t,k),time=axis==='cycle'?t.mes:axis==='annual'?t.ano:axis==='daily'?t.dia:t.ano&&t.mes?t.ano+'-'+t.mes.padStart(2,'0'):'';
+ if(!id||!time){absent++;continue}
+ if(picks.size&&!picks.has(id))continue;
+ times.add(time);
+ let g=sets.get(id);if(!g){g={name:optionsMap.get(id),sum:agg(),map:new Map()};sets.set(id,g)}
+ if(!g.map.has(time))g.map.set(time,agg());add(g.map.get(time),v);add(g.sum,v)
+ }
+ const series=picks.size?[...picks].map(x=>sets.get(x)||{name:optionsMap.get(x),sum:agg(),map:new Map()}):[...sets.values()].sort((a,b)=>k==='ano'?Number(b.name)-Number(a.name):b.sum.total-a.sum.total||coll.compare(a.name,b.name)).slice(0,3);
+ if(!picks.size){times.clear();for(const g of series)for(const t of g.map.keys())times.add(t)}const ticks=[...times].sort(coll.compare);
+ function stop(s){status.textContent=s;pdf.disabled=true;curveHTML='';grid.innerHTML=''}
+ if(!ticks.length)return stop(rows.length?'Sem dados identificados para esta comparação. Altere as séries ou os filtros.':'Ainda não há registos carregados. Selecione Atualizar quando a leitura do Portal terminar.');
+ const first=ticks[0],last=ticks.at(-1),slots=[];
+ if(axis==='cycle'){for(let i=1;i<=12;i++)slots.push(String(i))}
+ else if(axis==='annual'){for(let i=+first;i<=+last&&slots.length<=120;i++)slots.push(String(i))}
+ else{
+ const dt=new Date(first+(axis==='monthly'?'-01':'')+'T00:00:00Z');
+ while(Number.isFinite(+dt)&&slots.length<=120){
+ const d=dt.toISOString().slice(0,axis==='monthly'?7:10);if(d>last)break;slots.push(d);
+ if(axis==='monthly')dt.setUTCMonth(dt.getUTCMonth()+1);else dt.setUTCDate(dt.getUTCDate()+1)
+ }}
+ if(!slots.length||slots.length>120)return stop('Escolha um intervalo de até 120 períodos ou use um eixo temporal mais amplo.');
+ const caption=t=>axis==='cycle'?month(t).slice(0,3):axis==='annual'?t:axis==='daily'?t.slice(8)+'/'+t.slice(5,7)+'/'+t.slice(2,4):t.slice(5,7)+'/'+t.slice(0,4);
+ const data=series.flatMap(g=>[...g.map.values()].map(v=>v.total)),lo=Math.min(0,...data),hi=Math.max(0,...data),span=hi-lo||1;
+ const X=i=>slots.length===1?476:95+i*753/(slots.length-1),Y=v=>242-215*(v-lo)/span;
+ const fmt=new Intl.NumberFormat('pt-PT',{notation:'compact',maximumFractionDigits:2});
+ let svg='<svg role="img" aria-label="Evolução por período" viewBox="0 0 900 288" width="100%" style="display:block">';
+ for(let j=0;j<=4;j++){const v=lo+j*span/4;svg+=`<path d="M92 ${Y(v)}H856" stroke="#dce6ee"/><text x="84" text-anchor="end" y="${Y(v)+5}" fill="#536782" font-size="14">${fmt.format(v)}</text>`}
+ svg+=`<path d="M92 ${Y(0)}H856" stroke="#92a8bf"/>`;
+ slots.forEach((t,i)=>{if(i%Math.ceil(slots.length/11)===0)svg+=`<text x="${X(i)}" y="270" text-anchor="middle" fill="#435e7a" font-size="13">${caption(t)}</text>`});
+ series.forEach((g,j)=>{
+ let path='',dots='',move=true;
+ slots.forEach((t,i)=>{const v=g.map.get(t);if(!v){move=true;return}
+ path+=(move?'M':'L')+X(i)+' '+Y(v.total)+' ';move=false;
+ const detail=g.name+' · '+caption(t)+' · '+money(v.total);
+ dots+=`<circle data-point="${safe(detail)}" tabindex="0" aria-label="${safe(detail)}" cx="${X(i)}" cy="${Y(v.total)}" r="${slots.length>45?3:5}" fill="${palette[j]}" stroke="white" stroke-width="1.5"><title>${safe(detail)}</title></circle>`});
+ svg+=`<path d="${path}" stroke="${palette[j]}" stroke-width="3" fill="none" stroke-linejoin="round"/>${dots}`
+ });
+ const legend=series.map((g,i)=>`<div style="border-left:4px solid ${palette[i]};padding-left:9px;overflow-wrap:anywhere;flex:1;min-width:110px">${safe(g.name)}<br><b>${g.sum.n?money(g.sum.total):'—'}</b></div>`).join('');
+ const table=`<table><thead><tr><th>Período</th>${series.map((g,i)=>`<th style="border-top:3px solid ${palette[i]}">${safe(g.name)}</th>`).join('')}</tr></thead><tbody>${slots.map(t=>`<tr><th>${caption(t)}</th>${series.map(g=>`<td>${g.map.has(t)?money(g.map.get(t).total):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ params=[source.selectedOptions[0].textContent,measures[metric.value],dims[k],split.selectedOptions[0].textContent,...['Ano','Mes','Week','De','Ate','Query'].map((id,i)=>field(id).value?['Ano','Mês','Semana','De','Até','Pesquisa'][i]+' '+field(id).value:''),...[...filters].map(([x,p])=>dims[x]+' · '+p[1])].filter(Boolean).join(' · ');
+ summary=(picks.size?'Seleção manual':k==='ano'?'Até 3 anos mais recentes':'Até 3 maiores totais')+' · '+measures[metric.value]+' · '+slots.length+' períodos';
+ explanation='O traço indica ausência de registos. Os valores zero são representados. '+(mode==='sales'?'Data de venda ou documento. Inclui devoluções.':mode==='crm'?'Data de criação ou da oportunidade. Valores CRM não são vendas.':'Data de visita, sem anuladas.')+(missing+absent?' Registos sem indicador, identificação ou período: '+(missing+absent)+'.':'');
+ curveHTML=`<div class="dmPlot"><div class="trRow">${legend}</div><div class="plotScroll">${svg}</svg></div></div><div class="plotScroll">${table}</div>`;
+ grid.style.display='block';grid.style.minWidth='0';grid.innerHTML=curveHTML;
+ status.textContent=summary;note.textContent=explanation;pdf.disabled=false;
+ grid.onpointerover=grid.onfocusin=grid.onclick=e=>{if(e.target.dataset?.point)status.textContent=e.target.dataset.point};
+ grid.onpointerleave=()=>status.textContent=summary
+ }
+ if(lines){
+ initLines();
+ const options=document.createElement('details');options.className='curveOptions';options.innerHTML='<summary>Mais filtros · datas, pesquisa e categorias</summary>';
+ const dates=field('De').parentElement.parentElement;
+ dates.before(options);options.append(dates,filter.parentElement.parentElement);
+ const main=field('Series').parentElement.parentElement;main.classList.add('curveMain');
+ main.prepend(field('Ano').parentElement,field('Mes').parentElement,field('Week').parentElement);
+ }
+
  function item(r){
  const iso=clean(mode==='sales'?r.data_venda||r.data_documento:mode==='crm'?r.created_at||r.data_oportunidade:r.data_visita).slice(0,10);
  const dia=/^\d{4}-\d\d-\d\d$/.test(iso)?iso:'';
  const ano=dia.slice(0,4)||clean(r.ano),mes=Number(dia.slice(5,7)||r.mes),semana=clean(r.semana),nif=clean(r.nif||r.client_nif).replace(/\D/g,'');
- const row=mode==='sales'?r:mode==='crm'?{vendedor:r.owner_name||r.responsavel||r.owner||clean(r.owner_id).replaceAll('_',' '),cliente:r.client_name||r.cliente_nome||r.cliente,fase:r.status?(window.dmCrmReportCanonicalStatus?.(r.status)||r.status):'',origem:r.source,oportunidade:r.title,valor:r.value??r.valor,id:r.id}:{vendedor:r.utilizador_nome||clean(r.utilizador).replaceAll('_',' '),cliente:r.cliente,tipo:r.tipo_visita,estado:r.estado};
+ const row=mode==='sales'?r:mode==='crm'?{vendedor:r.owner_name||r.responsavel||r.owner||clean(r.owner_id).replaceAll('_',' '),cliente:r.client_name||r.cliente_nome||r.cliente,fase:valid(clean(r.status))?(window.dmCrmReportCanonicalStatus?.(r.status)||r.status):'Sem fase',origem:r.source,oportunidade:r.title,valor:r.value??r.valor,id:r.id}:{vendedor:r.utilizador_nome||clean(r.utilizador).replaceAll('_',' '),cliente:r.cliente,tipo:r.tipo_visita,estado:r.estado};
  return {row,nif,ano:valid(ano)&&Number(ano)>0?ano:'',mes:mes>=1&&mes<=12?String(mes):'',semana:valid(semana)?semana:'',dia}
  }
  function key(t,k){
@@ -14080,21 +14509,31 @@ function dmTopThree(root,loadCrm,allowed){
  function splits(){const old=split.value;list(split,rank.value?keys[mode].filter(k=>k!==rank.value).map(k=>[k,dims[k]]):[],'Sem divisão');split.value=[...split.options].some(o=>o.value===old)?old:'';split.disabled=!rank.value}
  function reset(){
  for(const id of ['Ano','Mes','Week','De','Ate','Query'])field(id).value='';
- filters.clear();value.value='';render()
+ if(lines)resetLines(); filters.clear();value.value='';render()
  }
  function toolbar(){
  const cols=keys[mode].map(k=>[k,dims[k]]);
  list(metric,metrics[mode].map(k=>[k,measures[k]]));list(rank,cols,'Todos os Top 3');splits();
  list(filter,cols.filter(([k])=>!['ano','mes','semana','dia'].includes(k)));options();
  for(const [id,k] of [['Ano','ano'],['Mes','mes'],['Week','semana']]){const select=field(id);select.parentElement.hidden=!keys[mode].includes(k);list(select,k==='ano'?choices(k).slice().reverse():choices(k),'Todos')}
- const presets=mode==='sales'?[['Vendedores por área','vendedor','area'],['Vendedores por produto','vendedor','artigo'],['Vendedores por família','vendedor','familia'],['Produtos por distrito','artigo','distrito'],['Produtos por vendedor','artigo','vendedor']]:mode==='crm'?[['Vendedores por fase','vendedor','fase'],['Clientes por vendedor','cliente','vendedor']]:[['Clientes por vendedor','cliente','vendedor'],['Vendedores por estado','vendedor','estado']];
+ const presets=mode==='sales'?[['Vendedores por área','vendedor','area'],['Vendedores por produto','vendedor','artigo'],['Vendedores por família','vendedor','familia'],['Produtos por distrito','artigo','distrito'],['Produtos por vendedor','artigo','vendedor']]:mode==='crm'?[['Top 3 fases','fase',''],['Oportunidades por fase','oportunidade','fase'],['Clientes por fase','cliente','fase'],['Vendedores por fase','vendedor','fase'],['Clientes por vendedor','cliente','vendedor']]:[['Clientes por vendedor','cliente','vendedor'],['Vendedores por estado','vendedor','estado']];
  q('[data-presets]').innerHTML=[['Visão geral','',''],...presets].map(([n,k,g])=>`<button data-k="${k}" data-g="${g}">${n}</button>`).join('');
+ if(lines)setupLines();else if(mode==='crm'){rank.value='vendedor';splits();split.value='fase'}
+ if(shared){
+ let cfg;try{cfg=JSON.parse(localStorage.getItem(profileKey+':'+mode))}catch{}
+ if(cfg){
+ const set=(el,v)=>{if([...el.options].some(o=>o.value===v))el.value=v};
+ set(metric,cfg.metric);set(rank,cfg.rank);if(lines)resetLines();else splits();set(split,cfg.split)
+ }
+ }
  reset()
  }
  async function load(){
  const seq=++sequence;clearTimeout(timer);mode=source.value;ready=false;cards=[];rows=[];filters.clear();lookup.clear();pdf.disabled=true;grid.replaceChildren();q('[data-pager]').replaceChildren();q('[data-chips]').replaceChildren();note.textContent='';status.textContent='A preparar classificações…';
+ stagePanel.hidden=true;stagePanel.replaceChildren();phasePDF='';
  try{
- let data=mode==='sales'?window.DATA:mode==='crm'?await loadCrm():await window.dmTopVisitRows();
+ if(shared&&!shared.canUse(mode))throw Error('Não tem acesso a esta origem de dados.');
+ let data=mode==='sales'?(shared?shared.sales():window.DATA):mode==='crm'?await loadCrm():await window.dmTopVisitRows(shared?.canUse);
  if(seq!==sequence||!live())return;
  if(!Array.isArray(data))throw Error('Ainda não há dados disponíveis. Atualize o Portal e tente novamente.');
  rows=data.filter(r=>r&&(mode!=='crm'||!r.hidden_at&&!r.is_hidden)&&(mode!=='visits'||!r.anulada)).map(item);
@@ -14120,16 +14559,20 @@ function dmTopThree(root,loadCrm,allowed){
  }
  function render(){
  clearTimeout(timer);if(!live()||!ready)return;page=0;cards=[];pdf.disabled=true;grid.replaceChildren();q('[data-pager]').replaceChildren();note.textContent='';
+ stagePanel.hidden=true;phasePDF='';const isCRM=mode==='crm'&&!lines,phaseInput=[];
  q('[data-chips]').innerHTML=[...filters].map(([k,p])=>`<button data-remove="${k}">${dims[k]} · ${safe(p[1])} ×</button>`).join('');
  const a=field('De').value,b=field('Ate').value,search=norm(field('Query').value),y=field('Ano').value,m=field('Mes').value,w=field('Week').value;
  if(a&&b&&b<a){status.textContent='A data final é anterior à data inicial.';return}
  const applied=[...filters],records=[],base=agg();let missing=0,unknown=0;
  for(const t of rows){
- if(y&&t.ano!==y||m&&t.mes!==m||w&&t.semana!==w||a&&t.dia<a||b&&(!t.dia||t.dia>b)||applied.some(([k,p])=>key(t,k)!==p[0]))continue;
+ if(y&&t.ano!==y||m&&t.mes!==m||w&&t.semana!==w||a&&t.dia<a||b&&(!t.dia||t.dia>b)||applied.some(([k,p])=>!(isCRM&&k==='fase')&&key(t,k)!==p[0]))continue;
  if(search){t.text??=norm([t.nif,t.row.descricao,...keys[mode].map(k=>t.row[k]||t[k])].join(' '));if(!t.text.includes(search))continue}
+ if(isCRM){phaseInput.push(t);if(filters.has('fase')&&key(t,'fase')!==filters.get('fase')[0])continue}
  const v=measure(t);if(v===null){missing++;continue}
  records.push([t,v]);add(base,v)
  }
+ if(isCRM)drawPhases(phaseInput);
+ if(lines)return drawLines(records,missing);
  const k=rank.value,by=split.value;
  if(!k)for(const col of keys[mode])group(records,col,dims[col]);
  else if(!by)group(records,k,dims[k]);
@@ -14142,7 +14585,7 @@ function dmTopThree(root,loadCrm,allowed){
  summary=records.length?measures[metric.value]+' · '+money(base.total)+'   |   '+num.format(records.length)+(records.length===1?' registo':' registos')+'   |   '+num.format(cards.length)+(cards.length===1?' classificação':' classificações'):'Sem registos para estes filtros e indicador.';
  status.textContent=summary;
  explanation=({sales:'Vendas carregadas no Portal. Data de venda ou, na sua ausência, data do documento. Devoluções incluídas com o respetivo sinal.',crm:'Oportunidades visíveis por data de criação ou data da oportunidade. Valor de CRM não equivale a vendas.',visits:'Visitas carregadas no calendário por data de visita, sem anuladas.'})[mode]+' Sem identificação, a linha fica fora da respetiva classificação. Desempate por nome.'+(base.set?' As contagens distintas podem sobrepor-se.':' Percentagens sobre o total identificado de cada quadro, quando positivo.')+(missing?' Sem indicador: '+missing+'.':'')+(unknown?' Sem grupo: '+unknown+'.':'');
- note.textContent=explanation+(cards.length?' Selecione uma posição para filtrar.':'');pdf.disabled=!cards.length;paint()
+ note.textContent=explanation+(cards.length?' Selecione uma posição para filtrar.':'');pdf.disabled=!cards.length&&!(isCRM&&phaseInput.length&&(!filters.has('fase')||phaseInput.some(t=>key(t,'fase')===filters.get('fase')[0])));paint()
  }
  function card(c,i,print){
  const tag=print?'div':'button';
@@ -14157,10 +14600,10 @@ function dmTopThree(root,loadCrm,allowed){
  const report=part?cards.slice(page*12,page*12+12):cards;
  if(report.length>120&&!confirm('O relatório contém '+report.length+' quadros. Gerar todos? Pode restringir os filtros ou imprimir apenas a página visível.'))return;
  const win=window.open('','_blank');if(!win)return alert('Autorize a abertura do relatório neste navegador.');
- win.opener=null;const doc=win.document;doc.documentElement.lang='pt-PT';doc.title='DM · Top 3 · '+source.selectedOptions[0].textContent;
+ win.opener=null;const doc=win.document;doc.documentElement.lang='pt-PT';doc.title=(lines?'DM · Comparações · ':'DM · Top 3 · ')+source.selectedOptions[0].textContent;
  doc.head.append(document.getElementById('dmTopStyle').cloneNode(true));
- doc.body.innerHTML=`<main class="dmRanks"><h2>${safe(params)}</h2><div class="trSummary">${safe(summary)}${part?' · Apenas página '+(page+1):''}</div><p class="trNote">${safe(explanation)}</p><div class="trGrid">${report.map((c,i)=>card(c,i,true)).join('')}</div></main>`;
- window.dmApplyDocumentModel(doc,'Top 3 · Desempenho comercial');
+ doc.body.innerHTML=`<main class="dmRanks"><h2>${safe(params)}</h2><div class="trSummary">${safe(summary)}${part?' · Apenas página '+(page+1):''}</div><p class="trNote">${safe(explanation)}</p>${phasePDF}<div class="trGrid">${lines?curveHTML:report.map((c,i)=>card(c,i,true)).join('')}</div></main>`;
+ window.dmApplyDocumentModel(doc,lines?'Comparações · Evolução':'Top 3 · Desempenho comercial');
  const btn=doc.createElement('button');btn.className='dm-print-control';btn.textContent='Imprimir / Guardar como PDF';btn.onclick=()=>win.print();doc.body.prepend(btn);
  await Promise.all([...doc.images].map(img=>img.decode().catch(()=>{})));if(!win.closed){win.focus();win.print()}
  }
@@ -14168,13 +14611,21 @@ function dmTopThree(root,loadCrm,allowed){
  const x=e.target;if(x===source)return load();if(!ready||!live())return;
  if(x===filter)return options();
  if(x===value&&x.value!==''){filters.set(filter.value,values[Number(x.value)]);value.value=''}
- if(x===rank)splits();render()
+ if(lines&&x===field('Series')){
+ if(!x.value)picks.clear();else if(picks.size<6)picks.add(x.value);else alert('Retire uma série antes de adicionar outra.');
+ x.value=''
+ }
+ if(x===rank){if(lines)resetLines();else splits()}render()
  };
  field('Query').oninput=()=>{clearTimeout(timer);pdf.disabled=true;timer=setTimeout(render,200)};
  panel.onclick=e=>{
  const b=e.target.closest('button');if(!b||!live())return;
  const d=b.dataset;
+ if('phases'in d){if(mode!=='crm'||!ready){source.value='crm';return load()}filters.delete('fase');rank.value='vendedor';splits();split.value='fase';render();return}
+ if('phase'in d&&ready&&mode==='crm'){const g=phaseRows[+d.phase];if(!g||filters.get('fase')?.[0]===g.id)filters.delete('fase');else filters.set('fase',[g.id,g.name]);render();return}
  if('reload'in d)return load();if(!ready)return;
+ if('curve'in d){rank.value=d.curve;resetLines();render();return}
+ if('drop'in d){picks.delete([...picks][Number(d.drop)]);render();return}
  if('clear'in d)return reset();
  if('pdf'in d||'part'in d)return print('part'in d);
  if('pageTr'in d){page+=Number(d.pageTr);paint();status.scrollIntoView({block:'start'});return}
@@ -14183,6 +14634,12 @@ function dmTopThree(root,loadCrm,allowed){
  if('pos'in d){const [i,j]=d.pos.split(',').map(Number),c=cards[i],g=c.best[j];if(c.bucket)filters.set(...c.bucket);if(['ano','mes','semana'].includes(c.k))field(({ano:'Ano',mes:'Mes',semana:'Week'})[c.k]).value=g.id;else filters.set(c.k,[g.id,g.name]);rank.value='';splits()}
  render()
  };
+ if(shared&&shared.mayEdit()){
+ const save=document.createElement('button');save.type='button';save.textContent='Guardar vista pessoal';
+ save.title='Guarda o indicador, o agrupamento e a divisão por origem neste navegador';
+ save.onclick=()=>{if(!live()||!shared.mayEdit()||!ready||!shared.canUse(mode))return;try{localStorage.setItem(profileKey+':'+mode,JSON.stringify({metric:metric.value,rank:rank.value,split:split.value}));status.textContent='Vista pessoal guardada neste navegador.'}catch{status.textContent='Não foi possível guardar a vista.'}};
+ q('.trHead .trRow').append(save)
+ }
  load()
 }
   function select(id,context){
@@ -14257,7 +14714,7 @@ function dmTopThree(root,loadCrm,allowed){
     if(m.type==='assistant'){$('dmAcOpenExternal').hidden=true;show('admin-tools');window.dmAssistantSettings($('dmAcAdminTools'));return}
     if(m.type==='pdf-model'){$('dmAcOpenExternal').hidden=true;show('admin-tools');openPdfModel();return}
     if(m.type==='backup-geral'){$('dmAcOpenExternal').hidden=true;show('admin-tools');openGeneralBackup();return}
-    if(m.type==='sales-reports'||m.type==='dm-top-three'){
+    if(['sales-reports','dm-top-three','dm-lines','dm-crm-phases','dm-argus'].includes(m.type)){
       $('dmAcOpenExternal').hidden=true;
       show('admin-tools');
       const loadOpportunities=async()=>{
@@ -14278,7 +14735,9 @@ function dmTopThree(root,loadCrm,allowed){
           lastId=next;
         }
       };
-      if(m.type==='dm-top-three')dmTopThree($('dmAcAdminTools'),loadOpportunities,()=>isAllowed()&&active===m&&$('dmAssistanceCentral').classList.contains('open'));
+      const live=()=>isAllowed()&&active===m&&$('dmAssistanceCentral').classList.contains('open');
+      if(m.type==='dm-argus')dmArgus.open($('dmAcAdminTools'),loadOpportunities,live);
+      else if(m.type==='dm-top-three'||m.type==='dm-lines'||m.type==='dm-crm-phases')dmTopThree($('dmAcAdminTools'),loadOpportunities,live,m.type==='dm-lines',null,m.type==='dm-crm-phases');
       else window.dmV3SalesReports($('dmAcAdminTools'),loadOpportunities);
       return;
     }
@@ -14333,7 +14792,7 @@ function dmTopThree(root,loadCrm,allowed){
       };
     }
   }
-  function home(){groupCards();active=null;$('dmAcCurrent').textContent='Página inicial';$('dmAcOpenExternal').hidden=true;$('dmAcForecastCompare').hidden=true;$('dmAcNav').querySelectorAll('button.active').forEach(b=>b.classList.remove('active'));show('home')}
+  function home(){if($('dmToolSearch'))$('dmToolSearch').value='';groupCards();active=null;$('dmAcCurrent').textContent='Página inicial';$('dmAcOpenExternal').hidden=true;$('dmAcForecastCompare').hidden=true;$('dmAcNav').querySelectorAll('button.active').forEach(b=>b.classList.remove('active'));show('home')}
   function initCentralMenu(){
     const central=$('dmAssistanceCentral'),toggle=$('dmAcMenuToggle'),form=$('dmAcAppearance').querySelector('form'),key='dmAcMenuLookV1';
     if(toggle.dataset.ready)return;toggle.dataset.ready='1';
@@ -15814,6 +16273,10 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  const $=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
  const action=(label,fn)=>{const b=$('button',label);b.type='button';b.onclick=fn;return b};
  const chapters=[
+ ['Centro de Assistência','Visibilidade dos novos relatórios','Em Perfis e navegação, abra Visibilidade do Centro de Assistência. Escolha um utilizador, marque as ferramentas pretendidas e publique. Fases do CRM tem um visto próprio. As permissões de carteira continuam a aplicar-se. Só visualizar permite consultar, filtrar e exportar. Editar também permite guardar a vista pessoal. Argus partilhado mostra o estado dos serviços e não expõe o histórico administrativo.'],
+ ['Centro de Assistência','Top 3 · Fases do CRM','Em Vendas e compras, abra Top 3 e escolha Fases do CRM. Os cartões mostram a quantidade de oportunidades e o valor conhecido por fase atual. Selecione uma fase para filtrar os vendedores, clientes ou oportunidades. Todas as fases retira o filtro. Top 3 fases ordena as próprias fases pelo indicador escolhido. O PDF inclui o resumo selecionado.'],
+ ['Centro de Assistência','Comparações · Gráficos de linhas','Em Vendas e compras escolha Comparações. Selecione vendas, CRM ou visitas e um indicador. Compare vendedores ou áreas por mês, ou escolha Anos lado a lado para comparar janeiro a dezembro. Adicione até seis séries. Um traço significa ausência de dados. O PDF inclui filtros, gráfico e valores.'],
+ ['Centro de Assistência','DM Argus','Em Perfis e navegação consulte Saúde, Dados, Alertas e Versões. Verificar agora consulta o Portal e o Supabase. Os controlos de CRM e clientes requerem ligação da Assistência. Em Alertas escolha a frequência e os limites. A monitorização automática funciona neste navegador enquanto o Portal estiver aberto com Assistência. Os resultados do SSL e dos fornecedores dependem da última importação em Disponibilidade.'],
  ['Centro de Assistência','Top 3 · Relatórios','Em Vendas e compras, abra Top 3 · Relatórios. Escolha Vendas, CRM ou Visitas e o indicador. Use a visão geral ou selecione Top 3 de Vendedores e Separar por Famílias, Produtos ou Distritos. Selecione valores em Filtrar por para combinar critérios. Clique numa posição para detalhar. As barras mostram a dimensão relativa ao maior valor absoluto. Registos sem identificação não concorrem nesse quadro. Relatório PDF imprime todas as classificações com os filtros atuais. Para uma lista longa use PDF desta página.'],
  ['Gestão Comercial','Rotas · planear e acompanhar visitas','Escolha o comercial autorizado e a data. Filtre o CRM ou selecione um primeiro cliente com coordenadas e aplique o raio em linha reta. Selecione 2 a 10 clientes. Ajuste o início, a pausa e o custo por km. Calcule o percurso, adapte os minutos de cada visita e verifique avisos. Os conflitos são estimativas com base nas visitas visíveis, com 45 minutos por defeito. O potencial exclui ganhos e perdas. Guarde no calendário, use Modo viagem e Cheguei no dia da visita. A chegada é provisória até finalizar o relatório. Justifique as ausências. Reagende no calendário se autorizado. Reutilizar prepara uma nova seleção de clientes ativos identificados sem ambiguidade. O PDF inclui o traçado do percurso.'],
  ['Centro de Assistência','Pesquisa e fornecedores','Feche o CMD anterior e execute Iniciar-Jantes-DM.cmd na pasta jantes-dm com Node.js 22 ou superior. Mantenha a janela aberta. No Portal publicado, autorize o acesso local se solicitado. Use Abrir em novo separador para configurar a API e Recarregar pesquisa para voltar a consultar. A AVUS abre no Portal e a MAK abre num novo separador.'],
@@ -16110,7 +16573,7 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  generate.onclick=async()=>{if(!live())return;generate.disabled=true;try{const url=await window.dmCreateSuggestionLink();if(live()){out.hidden=false;out.value=url;out.select()}}catch(e){help.textContent=e.message}finally{generate.disabled=false}};device.append(label,help,generate,out);root.append(device);
  const phase=$('select');phase.setAttribute('aria-label','Estado das sugestões');for(const [v,t] of [['','Todos os estados'],['Recebida','Recebidas'],['Em análise','Em análise'],['Concluída','Concluídas · histórico']])phase.add(new Option(t,v));const field=$('textarea'),filter=$('select'),list=$('div'),status=$('p');field.rows=3;field.placeholder='Descreva a melhoria que sugere';field.setAttribute('aria-label',field.placeholder);filter.setAttribute('aria-label','Tipo de notificação');for(const t of ['Todas','Manual','Código','Sugestão','Vídeos','Retificação'])filter.add(new Option(t,t));
    function draw(){if(!live())return;list.replaceChildren();let items=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('dmSupportNote:')){const row=read(k,null);if(row)items.push(row)}}for(const row of items.sort((a,b)=>b.at-a.at).filter(n=>(filter.value==='Todas'||filter.value===n.kind)&&(!phase.value||n.kind==='Sugestão'&&n.state===phase.value))){const a=$('article');a.append($('small',row.kind+' · '+new Date(row.at).toLocaleString('pt-PT')),$('p',row.title));if(row.kind==='Sugestão'){const state=$('select');for(const t of ['Recebida','Em análise','Concluída'])state.add(new Option(t,t));state.value=row.state;state.setAttribute('aria-label','Estado da sugestão');state.onchange=()=>{if(live()){note('Estado','Sugestão · '+state.value,state.value,null,row.id);draw()}};a.append(state)}list.append(a)}if(!list.children.length)list.append($('p','Sem registos para este filtro.'))}
-   const update=$('details');update.append($('summary','Alterações incluídas nesta versão do INDEX'),$('p','Centro de Assistência · Top 3 de vendas, CRM e visitas com filtros, classificações por categoria e PDF DM.\nGestão Comercial · Rotas com horários por visita, custos, CRM, proximidade, modo viagem, histórico e PDF.\nAssistência · Pesquisa de jantes e AVUS integradas, MAK em separador próprio, gráficos de monitorização, PDF DM e Disponibilidade.\nPortal · 14 temas e personalização de cores no menu de perfil.\nGestão Comercial · Novos cartões da Visão geral, pesquisa e prioridade nos Alertas e indicadores de Clientes configuráveis por secção.\nFiltros do CRM, relatórios de vendas diários, semanais e mensais e opção Sem espera por aba.\nModelo PDF da DM para manual, fichas e relatório CRM · Última medição por aba · Histórico de backups com totais por tabela.\nBackup geral em Dados e suporte · Sino do CCenter com atividade comercial, contactos, registos e consultas · Atualizar na barra da Gestão Comercial.\nClientes e CCenter · filtros de Nutrição e de estado do cliente.\nFicha do cliente · cartões com detalhe por seleção.\nPortal · perfil e sino no menu, pesquisa recolhida e botão retangular Atualizar com logótipo.\nIndicadores · crescimento das vendas junto aos KPI da Visão geral, variação da margem e cartões de mês, semana e dia.\nAssistência · pesquisa de ferramentas e de registos para correção, imagem opcional de Ano Novo, revisão de campos e referência HTML e CSS, modelos de exportação, tempos de abertura, aspeto dos atalhos, manual, editor, notificações e publicação de vídeos.'));root.append(update);filter.onchange=phase.onchange=draw;root.append($('p','Alterações e sugestões da Assistência. Os registos locais pendentes são enviados quando a ligação está disponível.'),field,action('Registar sugestão',()=>{if(!live()||!field.value.trim())return;note('Sugestão',field.value.trim(),'Recebida');field.value='';filter.value='Todas';phase.value='';draw()}),action('Sincronizar agora',syncSupport),filter,phase,status,list);watch(list,'dm:support-data',draw);watch(list,'dm:support-status',()=>status.textContent=syncMessage);draw();const refresh=()=>{if(live()&&list.isConnected)draw();else window.removeEventListener('storage',refresh)};window.addEventListener('storage',refresh)
+   const update=$('details');update.append($('summary','Alterações incluídas nesta versão do INDEX'),$('p','Visibilidade · Top 3, Fases do CRM, Comparações, DM Argus e Disponibilidade configuráveis por perfil.\nTop 3 · Fases do CRM com quantidades, valores, filtro direto e PDF.\nCentro de Assistência · Comparações com gráficos e PDF, novos menus e DM Argus.\nCentro de Assistência · Top 3 de vendas, CRM e visitas com filtros, classificações por categoria e PDF DM.\nGestão Comercial · Rotas com horários por visita, custos, CRM, proximidade, modo viagem, histórico e PDF.\nAssistência · Pesquisa de jantes e AVUS integradas, MAK em separador próprio, gráficos de monitorização, PDF DM e Disponibilidade.\nPortal · 14 temas e personalização de cores no menu de perfil.\nGestão Comercial · Novos cartões da Visão geral, pesquisa e prioridade nos Alertas e indicadores de Clientes configuráveis por secção.\nFiltros do CRM, relatórios de vendas diários, semanais e mensais e opção Sem espera por aba.\nModelo PDF da DM para manual, fichas e relatório CRM · Última medição por aba · Histórico de backups com totais por tabela.\nBackup geral em Dados e suporte · Sino do CCenter com atividade comercial, contactos, registos e consultas · Atualizar na barra da Gestão Comercial.\nClientes e CCenter · filtros de Nutrição e de estado do cliente.\nFicha do cliente · cartões com detalhe por seleção.\nPortal · perfil e sino no menu, pesquisa recolhida e botão retangular Atualizar com logótipo.\nIndicadores · crescimento das vendas junto aos KPI da Visão geral, variação da margem e cartões de mês, semana e dia.\nAssistência · pesquisa de ferramentas e de registos para correção, imagem opcional de Ano Novo, revisão de campos e referência HTML e CSS, modelos de exportação, tempos de abertura, aspeto dos atalhos, manual, editor, notificações e publicação de vídeos.'));root.append(update);filter.onchange=phase.onchange=draw;root.append($('p','Alterações e sugestões da Assistência. Os registos locais pendentes são enviados quando a ligação está disponível.'),field,action('Registar sugestão',()=>{if(!live()||!field.value.trim())return;note('Sugestão',field.value.trim(),'Recebida');field.value='';filter.value='Todas';phase.value='';draw()}),action('Sincronizar agora',syncSupport),filter,phase,status,list);watch(list,'dm:support-data',draw);watch(list,'dm:support-status',()=>status.textContent=syncMessage);draw();const refresh=()=>{if(live()&&list.isConnected)draw();else window.removeEventListener('storage',refresh)};window.addEventListener('storage',refresh)
  }
  function references(root){const area=$('select'),kind=$('select'),list=$('div');for(const n of ['Portal','Gestão Comercial','CRM'])area.add(new Option(n));for(const n of ['Campos HTML','Tabelas HTML','Estilos CSS'])kind.add(new Option(n));
  area.setAttribute('aria-label','Módulo');kind.setAttribute('aria-label','Tipo de elemento');function draw(){list.replaceChildren();let doc=document;if(area.value!=='Portal'){const t=$('template');t.innerHTML=window.dmReferenceDocument(area.value);doc=t.content}let entries=[];

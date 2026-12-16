@@ -16701,7 +16701,7 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  ['Centro de Assistência','DM Studio · Gráficos e disposição','Escolha a página, o tipo de gráfico e a disposição. Pode inverter a ordem e ajustar a altura. Gestão Comercial controla os cartões e a ordem das abas. Em Botões e abas ative o estilo para cada módulo. Guardar projeto conserva o rascunho. Aplicar altera apenas a apresentação da Assistência neste navegador. Repor Portal remove a personalização aplicada.'],
  ['Visão geral','Escolher vários valores','Abra os filtros, clique numa lista e pesquise por parte do nome. Marque vários valores, mesmo com pesquisas sucessivas. Selecionar resultados acrescenta todas as correspondências. Aplicar confirma e Cancelar mantém a escolha anterior. Limpar seguido de Aplicar repõe essa lista. Os valores da mesma lista são alternativas e as diferentes listas cruzam-se. O crescimento compara os dois anos mais recentes selecionados. Os indicadores independentes dos filtros mantêm as suas regras.'],
  ['Centro de Assistência','DM Studio · Editores','Em Conteúdos e apresentação, escolha DM Studio. Experimente o tema, os componentes, os indicadores, a largura responsiva, ícones e ordem das abas. Guarde o projeto no navegador ou exporte JSON. Aplicar altera a apresentação local da Assistência. Repor recupera o aspeto anterior. Esboços, fluxos e formulários são protótipos locais.'],
- ['Centro de Assistência','DM Studio · Fotografias','Ligue a conta Supabase da Assistência em Imagens. Em DM Studio, Fotografias de artigos, obtenha o SQL para essa conta e execute uma vez no projeto. Pesquise código ou descrição, carregue e guarde. Use apenas fotos públicas de produtos. Nas vendas passe o rato pelo artigo. Sem foto disponível verá o logótipo DM.'],
+ ['Centro de Assistência','DM Studio · Fotografias','Ligue a conta Supabase da Assistência em Imagens. Em DM Studio, Fotografias de artigos, obtenha o SQL para essa conta e execute uma vez no projeto. Clique no nome para escolher a fotografia de origem ou carregue um ficheiro. Marque os códigos de destino, mesmo em pesquisas diferentes. Marcar resultados inclui todos os artigos encontrados. Reveja os códigos e confirme em Aplicar. Cada código fica com uma cópia independente. Use apenas fotos públicas de produtos. Nas vendas passe o rato pelo artigo. Sem foto disponível verá o logótipo DM.'],
  ['Geografia','Mapa 3D de clientes','Escolha o período e clique num distrito. Arraste, amplie, rode e consulte os alfinetes ou a lista. A posição é agrupada quando coincide. Os valores sem IVA usam as vendas filtradas. Fichas sem coordenadas ficam na lista. A cartografia requer Internet e WebGL. Use Fechar ou Escape.'],
  ['Portal','Perfil recolhível','No topo do menu lateral, selecione o avatar ou o nome para escolher a cor do Portal, personalizar as cores, repor as predefinições ou terminar a sessão. A campainha abre as notificações.'],
  ['Calendário de Visitas','Marcar clientes próximos','Em Nova visita escolha o distrito e a zona. Clique num nome da lista ou pesquise pelo nome e confirme com Enter. Ver lista reabre os resultados. Indique a hora. O menu Clientes próximos mostra as fichas ativas com coordenadas até 15 km em linha reta. O Administrador e a Assistência consultam todas as carteiras, incluindo clientes sem vendedor. Cada comercial consulta apenas a sua. Utilizador define a agenda de destino. Adicionar permite escolher uma hora diferente para o mesmo dia. Cancelar remove apenas a visita adicional. Guardar regista todas as visitas selecionadas com o mesmo tipo. As observações ficam só na principal.'],
@@ -17257,6 +17257,7 @@ setInterval(()=>{const user=role()==='assistencia'?'assistencia':'';if(user!==ac
 .dsSamples>div,.dsWire{border:1px solid #cad7e5;background:var(--dsBg);padding:var(--dsP);border-radius:var(--dsR);overflow-wrap:anywhere}
 .dsWire{margin:8px 0;text-align:center;border-style:dashed}.dsSamples strong{display:block;font-size:1.4em;color:var(--dsC)}
 #dmAcAdminTools .dsList button{width:100%;text-align:left;overflow-wrap:anywhere}
+#dmAcAdminTools .dsPick{display:grid;align-items:center;grid-template-columns:30px minmax(0,1fr);gap:5px;margin:4px 0}#dmAcAdminTools .dsPick input{width:20px;height:20px;min-height:0;cursor:pointer;accent-color:#0657ff;margin:auto}#dmAcAdminTools .dsPick:has(:checked){background:#deecff;border-radius:10px}#dmAcAdminTools .dsProduct [hidden]{display:none!important}.dsProduct input{max-width:100%}.dsProduct{overflow-wrap:anywhere}
 .dsProduct img,.dsTip img{display:block;width:100%;height:230px;object-fit:contain;background:white;margin-bottom:10px}
 .dsTip{position:fixed;pointer-events:none;z-index:2147483647;width:min(254px,95vw);background:white;border:1px solid #cfdeed;box-shadow:0 12px 40px #0f274837;padding:14px;border-radius:16px;overflow-wrap:anywhere}.dsTip img{height:150px}
 #chartPortugal [data-ds-district]{cursor:pointer;pointer-events:auto!important}
@@ -17332,25 +17333,66 @@ function library(root,connect,live){
  const find=root.querySelector('input'),list=root.querySelector('.dsList'),box=root.querySelector('.dsProduct'),msg=root.querySelector('[role=status]'),ok=()=>live()&&box.isConnected;
  async function auth(){const sb=await connect(),{data,error}=await sb.auth.getUser();if(!ok()||error||!data?.user?.id)throw Error('Inicie sessão com a conta Supabase da Assistência em Conteúdos e apresentação → Imagens.');return {sb,id:data.user.id}}
  root.querySelector('[data-sql]').onclick=async()=>{try{const {id}=await auth();if(!/^[a-f0-9-]{36}$/i.test(id))return;download('ativar_dm_studio.sql',studioSQL.replace('00000000-0000-0000-0000-000000000000',id),'text/plain');msg.textContent='SQL preparado para esta conta. Reveja e execute no SQL Editor do projeto.'}catch(e){msg.textContent=e.message}};
- let limit=60;
- function draw(){const term=norm(find.value),a=catalogue().filter(p=>norm(p.k+' '+p.name).includes(term));
- list.innerHTML='<p>'+a.length+' artigos nas vendas disponíveis</p>'+a.slice(0,limit).map((p,i)=>'<button data-row="'+i+'"><b>'+h(p.k)+'</b> '+h(p.name)+'</button>').join('')+(a.length>limit?'<button data-more>Mostrar mais</button>':'');
- list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-more')){limit+=60;draw()}else select(a[b.dataset.row])};
- if(a.length)select(a[0]);else box.replaceChildren()
+ let limit=60,source=null,busy=false;
+ const selected=new Set();
+ box.innerHTML='<img alt="Pré-visualização"><strong></strong><p data-name></p><label>Nova fotografia <input type="file" accept="image/jpeg,image/webp,image/png"></label><p data-mode></p><div class="dsBar"><button data-save></button><button data-remove>Remover fotografia</button></div><p role="status"></p>';
+ const img=box.querySelector('img'),file=box.querySelector('input'),save=box.querySelector('[data-save]'),remove=box.querySelector('[data-remove]'),status=box.querySelector('[role=status]');
+ const bar=document.createElement('div');bar.className='dsBar';
+ bar.innerHTML='<button data-all>Marcar resultados</button><button data-clear>Limpar seleção</button><strong aria-live="polite"></strong><details style="width:100%"><summary style="cursor:pointer">Ver códigos selecionados</summary><div class="dsBar" style="max-height:120px;overflow:auto"></div></details>';
+ msg.after(bar);const all=bar.querySelector('[data-all]'),clear=bar.querySelector('[data-clear]'),chips=bar.querySelector('div');
+ function sync(){
+  const n=selected.size;
+  bar.querySelector('strong').textContent=n===1?'1 artigo selecionado':n+' artigos selecionados';
+  clear.disabled=!n;bar.querySelector('details').hidden=!n;
+  if(bar.querySelector('details').open)renderCodes();
+  save.textContent=n?'Aplicar a '+n+(n===1?' artigo':' artigos'):'Guardar fotografia';
+  save.disabled=n?(!source&&!file.files.length):!source||!file.files.length;
+  remove.hidden=!!n||!source;remove.disabled=remove.hidden;
+  box.querySelector('[data-mode]').textContent=file.files.length?'Imagem do computador'+(n?'':' para '+(source?.k||'o artigo escolhido')):(n?'Será usada a fotografia guardada de '+(source?.k||'um artigo a escolher')+'.':'Escolha um ficheiro ou marque os artigos que vão receber esta fotografia.');
  }
+ function renderCodes(){chips.replaceChildren();for(const k of selected){const b=document.createElement('button');b.textContent=k+' ×';b.setAttribute('aria-label','Desmarcar '+k);b.onclick=()=>{selected.delete(k);draw()};chips.append(b)}}
+ bar.querySelector('details').ontoggle=()=>{if(bar.querySelector('details').open)renderCodes()};
  function select(p){
- box.innerHTML='<img alt="Fotografia do artigo"><h3>'+h(p.k)+'</h3><p>'+h(p.name)+'</p><input type="file" accept="image/jpeg,image/webp,image/png"><div class="dsBar"><button>Guardar fotografia</button><button>Remover</button></div>';
- const img=box.querySelector('img'),file=box.querySelector('input');pic(img,p.k);
- file.onchange=()=>{const f=file.files[0];if(!f)return;img.dataset.item='';const link=URL.createObjectURL(f);img.onload=()=>URL.revokeObjectURL(link);img.src=link};
- box.querySelectorAll('button').forEach((b,i)=>b.onclick=async()=>{
- if(!ok()||!confirm((i?'Remover a fotografia de ':'Publicar ou substituir a fotografia pública de ')+p.k+'?'))return;
- b.disabled=true;msg.textContent='A processar…';
- try{const blob=i?null:await convert(file.files[0]),name=await path(p.k),{sb}=await auth();if(!ok()||!b.isConnected)return;
- const store=sb.storage.from(bucket),res=i?await store.remove([name]):await store.upload(name,blob,{upsert:true,contentType:'image/webp',cacheControl:'60'});if(res.error)throw res.error;
- version.set(p.k,Date.now());msg.textContent=p.k+(i?' · Fotografia removida.':' · Fotografia guardada.');if(b.isConnected)select(p)
- }catch(e){msg.textContent=e.message}finally{b.disabled=false}
- })
+  source=p;file.value='';status.textContent='';box.querySelector('strong').textContent=p.k;box.querySelector('[data-name]').textContent=p.name;pic(img,p.k);sync()
  }
+ file.onchange=()=>{const f=file.files[0];status.textContent='';if(!f){if(source)pic(img,source.k);sync();return}
+  img.dataset.item='';const link=URL.createObjectURL(f);const tmp=new Image();tmp.onload=()=>{if(file.files[0]===f)img.src=link;setTimeout(()=>URL.revokeObjectURL(link),1000)};tmp.onerror=()=>{URL.revokeObjectURL(link);if(file.files[0]===f){file.value='';if(source)pic(img,source.k);status.textContent='Imagem inválida.';sync()}};tmp.src=link;sync()};
+ function draw(){
+  const term=norm(find.value),a=catalogue().filter(p=>norm(p.k+' '+p.name).includes(term));
+  if(!source&&a.length&&!file.files.length)select(a[0]);
+  all.disabled=!a.length;all.textContent='Marcar resultados ('+a.length+')';
+  all.onclick=()=>{for(const p of a)selected.add(p.k);draw()};
+  clear.onclick=()=>{selected.clear();draw()};
+  list.innerHTML='<p>'+a.length+' artigos · Clique no nome para ver a fotografia. Marque os destinos à esquerda.</p>'+a.slice(0,limit).map((p,i)=>'<div class="dsPick"><input type="checkbox" aria-label="Selecionar '+h(p.k)+'" data-idx="'+i+'" '+(selected.has(p.k)?'checked':'')+'><button data-row="'+i+'" aria-pressed="'+(source===p)+'"><b>'+h(p.k)+'</b> '+h(p.name)+'</button></div>').join('')+(a.length>limit?'<button data-more>Mostrar mais</button>':'');
+  list.onchange=e=>{const p=a[e.target.dataset.idx];if(!p)return;if(e.target.checked)selected.add(p.k);else selected.delete(p.k);sync()};
+  list.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-more')){limit+=60;draw();return}if(file.files.length&&!confirm('Descartar a imagem escolhida no computador e ver a fotografia deste artigo?'))return;select(a[b.dataset.row]);draw()};sync()
+ }
+ async function publish(del){
+  if(busy||!ok()||del&&selected.size)return;
+  const f=file.files[0],batch=selected.size>0,keys=batch?[...selected]:source?[source.k]:[];
+  if(!del&&!f&&source){const i=keys.indexOf(source.k);if(i>=0)keys.splice(i,1)}
+  if(!keys.length){status.textContent='Marque pelo menos um destino diferente da origem.';return}
+  if(!confirm(del?'Remover a fotografia de '+keys[0]+'?':'Publicar '+(f?f.name:'a fotografia de '+source.k)+' em '+keys.length+' artigo(s)? As fotografias existentes serão substituídas.\n'+keys.slice(0,15).join(', ')+(keys.length>15?' …':'')))return;
+  busy=true;const split=box.parentElement;split.inert=bar.inert=find.disabled=true;status.textContent='A preparar…';
+  try{
+   const {sb}=await auth(),store=sb.storage.from(bucket);let blob;
+   if(!del){if(f)blob=await convert(f);else{const res=await store.download(await path(source.k));if(res.error||!res.data?.size)throw Error('Não foi possível obter a fotografia de '+source.k+'. Escolha outra origem ou carregue um ficheiro.');blob=res.data}}
+   let done=0,failed=0,reason='';
+   for(const k of keys){
+    if(!ok())return;
+    try{const name=await path(k);if(!ok())return;
+     const res=del?await store.remove([name]):await store.upload(name,blob,{upsert:true,contentType:'image/webp',cacheControl:'60'});if(res.error)throw res.error;
+     version.set(k,Date.now());selected.delete(k);done++
+    }catch(e){failed++;reason=e.message}
+    status.textContent='Processados '+(done+failed)+' de '+keys.length;
+   }
+   if(!ok())return;
+   if(!failed){selected.clear();select(catalogue().find(p=>p.k===keys[0])||source)}
+   else if(batch&&!f)selected.delete(source.k);
+   draw();status.textContent=failed?done+' guardados · '+failed+' por guardar. '+reason+(batch?' Volte a aplicar aos códigos que ficaram marcados.':''):del?'Fotografia removida.':'Fotografia guardada em '+done+(done===1?' artigo.':' artigos.');
+  }catch(e){status.textContent=e.message}finally{busy=false;split.inert=bar.inert=find.disabled=false}
+ }
+ save.onclick=()=>publish(false);remove.onclick=()=>publish(true);
  find.oninput=()=>{limit=60;draw()};draw()
 }
 

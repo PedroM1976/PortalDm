@@ -10451,6 +10451,40 @@ window.dmOpenVisitReport=window.dmOpenVisitReportDirect;
 
 // Clique numa marcação ativa abre diretamente o formulário/relatório.
 // clique normal da marcação usa o histórico lateral do cliente
+
+window.dmGeoVisitCounts=async function(district,period,names,filters,signal){
+ const viewer=cur(),wide=priv();if(!viewer||!document.querySelector('dialog.dsGeo[open]')||document.getElementById('tab-geografia')?.classList.contains('role-hidden'))throw Error();
+ const key=x=>norm(x).replace(/[^A-Z0-9]+/g,' ').trim();
+ const match=(id,x)=>!filters[id].length||filters[id].includes(x);
+ const years=filters.ano,users=filters.vendedor.map(key),seen=new Set(),visited=new Set();
+ const result={total:0,done:0,pending:0,cancelled:0,clients:0,byName:new Map()};
+ const params=new URLSearchParams({select:'id,utilizador,cliente,data_visita,tipo_visita,estado,anulada',order:'id.asc',limit:500});
+ if(!wide){params.set('utilizador','eq.'+viewer);params.set('anulada','eq.false')}
+ if(years.length){params.append('data_visita','gte.'+Math.min(...years)+'-01-01');params.append('data_visita','lte.'+Math.max(...years)+'-12-31')}
+ for(;;){
+  if(viewer!==cur()||signal.aborted)throw Error();
+  params.set('offset',String(seen.size));
+  const resp=await fetch(SB_URL+'/rest/v1/visitas?'+params,{headers:hdr({Prefer:'count=exact'}),signal,cache:'no-store'});
+  if(!resp.ok)throw Error();
+  const data=await resp.json();if(!Array.isArray(data)||viewer!==cur())throw Error();
+  const range=resp.headers.get('content-range')?.split('/')[1],expected=range&&range!=='*'?Number(range):null;
+  for(const v of data){
+   if(v.id==null||seen.has(v.id))throw Error();seen.add(v.id);
+   if(!wide&&v.utilizador!==viewer||/^CONTACTO CCENTER/.test(key(v.tipo_visita)))continue;
+   const client=key(v.cliente);if(!names.has(client))continue;
+   const date=String(v.data_visita||'').slice(0,10),year=+date.slice(0,4),month=+date.slice(5,7);
+   if(!month||month<period.start||month>period.end||!match('ano',year)||!match('mes',month)||!match('semana',weekOfISO(date)))continue;
+   if(users.length&&![v.utilizador,USER_LABELS[v.utilizador],SELLERS[v.utilizador]].some(x=>x&&users.includes(key(x))))continue;
+   if(v.anulada||/^ANULAD|^CANCELAD/.test(key(v.estado))){result.cancelled++;continue}
+   result.total++;visited.add(client);
+   if(key(v.estado)==='REALIZADA')result.done++;else result.pending++;
+   result.byName.set(client,(result.byName.get(client)||0)+1)
+  }
+  if(expected!==null?seen.size>=expected:data.length===0)break;
+  if(!data.length)throw Error();
+ }
+ result.clients=visited.size;return result
+};
 async function getVisibleVisits(requestUser=cur()){if(!requestUser)return[];let q='select=id,utilizador,cliente,data_visita,hora_visita,tipo_visita,estado,observacoes,anulada,motivo_anulacao&order=data_visita.desc,hora_visita.desc';if(!priv())q+='&utilizador=eq.'+encodeURIComponent(requestUser)+'&anulada=eq.false';const r=await fetch(`${SB_URL}/rest/v1/visitas?${q}`,{headers:hdr()});if(!r.ok)return[];const rows=await r.json();return cur()===requestUser?(Array.isArray(rows)?rows:[]):[]}
 function weekOfISO(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||''))return 0;return isoWeek(new Date(iso+'T12:00:00')).week}
 let historyRows=[];
@@ -11959,7 +11993,7 @@ function render(){
  if(map){
  const open=e=>{const el=e.target.closest('[data-ds-district],[data-detail-type="distrito"]');if(!el)return;
  const name=el.dataset.dsDistrict||el.dataset.detailValue;
- e.preventDefault();e.stopPropagation();window.dmStudioDistrict?.(name,periodRows().filter(r=>norm(districtName(r.distrito))===norm(districtName(name))))};
+ e.preventDefault();e.stopPropagation();window.dmStudioDistrict?.(name,periodRows().filter(r=>norm(districtName(r.distrito))===norm(districtName(name))),periodConfig())};
  if(map.dmStudioClick)map.removeEventListener('click',map.dmStudioClick,true);map.dmStudioClick=open;map.addEventListener('click',open,true);map.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open(e)}
  }
 }
@@ -16702,7 +16736,7 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  ['Visão geral','Escolher vários valores','Abra os filtros, clique numa lista e pesquise por parte do nome. Marque vários valores, mesmo com pesquisas sucessivas. Selecionar resultados acrescenta todas as correspondências. Aplicar confirma e Cancelar mantém a escolha anterior. Limpar seguido de Aplicar repõe essa lista. Os valores da mesma lista são alternativas e as diferentes listas cruzam-se. O crescimento compara os dois anos mais recentes selecionados. Os indicadores independentes dos filtros mantêm as suas regras.'],
  ['Centro de Assistência','DM Studio · Editores','Em Conteúdos e apresentação, escolha DM Studio. Experimente o tema, os componentes, os indicadores, a largura responsiva, ícones e ordem das abas. Guarde o projeto no navegador ou exporte JSON. Aplicar altera a apresentação local da Assistência. Repor recupera o aspeto anterior. Esboços, fluxos e formulários são protótipos locais.'],
  ['Centro de Assistência','DM Studio · Fotografias','Ligue a conta Supabase da Assistência em Imagens. Em DM Studio, Fotografias de artigos, obtenha o SQL para essa conta e execute uma vez no projeto. Clique no nome para escolher a fotografia de origem ou carregue um ficheiro. Marque os códigos de destino, mesmo em pesquisas diferentes. Marcar resultados inclui todos os artigos encontrados. Reveja os códigos e confirme em Aplicar. Cada código fica com uma cópia independente. Use apenas fotos públicas de produtos. Nas vendas passe o rato pelo artigo. Sem foto disponível verá o logótipo DM.'],
- ['Geografia','Mapa 3D de clientes','Escolha o período e clique num distrito. Arraste, amplie, rode e consulte os alfinetes ou a lista. A posição é agrupada quando coincide. Os valores sem IVA usam as vendas filtradas. Fichas sem coordenadas ficam na lista. A cartografia requer Internet e WebGL. Use Fechar ou Escape.'],
+ ['Geografia','Mapa 3D de clientes','Escolha o período e clique num distrito. Arraste, amplie, rode e consulte os alfinetes ou a lista. A posição é agrupada quando coincide. Os valores sem IVA usam as vendas filtradas. O resumo inclui o total sem IVA, as vendas por área de negócio, os clientes e os artigos distintos, mesmo sem coordenadas. As visitas realizadas e agendadas usam o período e o utilizador filtrados. Os filtros de produtos e de clientes limitam as visitas aos clientes das vendas filtradas. A pesquisa local só altera a lista. A cartografia requer Internet e WebGL. Use Fechar ou Escape.'],
  ['Portal','Perfil recolhível','No topo do menu lateral, selecione o avatar ou o nome para escolher a cor do Portal, personalizar as cores, repor as predefinições ou terminar a sessão. A campainha abre as notificações.'],
  ['Calendário de Visitas','Marcar clientes próximos','Em Nova visita escolha o distrito e a zona. Clique num nome da lista ou pesquise pelo nome e confirme com Enter. Ver lista reabre os resultados. Indique a hora. O menu Clientes próximos mostra as fichas ativas com coordenadas até 15 km em linha reta. O Administrador e a Assistência consultam todas as carteiras, incluindo clientes sem vendedor. Cada comercial consulta apenas a sua. Utilizador define a agenda de destino. Adicionar permite escolher uma hora diferente para o mesmo dia. Cancelar remove apenas a visita adicional. Guardar regista todas as visitas selecionadas com o mesmo tipo. As observações ficam só na principal.'],
  ['Gestão Comercial','Clientes próximos e ficha compacta','Em Visitas, clique em Próximos · 15 km. Ajuste o raio entre 1 e 100 km. A lista inclui clientes ativos de todas as carteiras para o Administrador e a Assistência e da própria carteira para cada comercial, com coordenadas válidas e acesso permitido. As distâncias são em linha reta. Se houver nomes repetidos, escolha a ficha. Abra um cliente e selecione o menu pretendido para consultar os detalhes. Ao finalizar uma visita, a lista é de consulta para preservar o formulário.'],
@@ -17264,6 +17298,12 @@ setInterval(()=>{const user=role()==='assistencia'?'assistencia':'';if(user!==ac
 #chartPortugal g[data-ds-district]:is(:focus,:hover) circle{stroke:#ffca23;stroke-width:7}
 .dsFallback{position:absolute;bottom:14px;left:15px;z-index:10}.dsGrid .dsPin small{display:block;color:#a6e8fe}.dsGrid .dsPin:is(:hover,:focus) small{color:#193755}.dsGrid .dsPin i{position:absolute;left:48%;top:100%;width:7px;background:linear-gradient(90deg,#17648e,#3ebfd2);box-shadow:3px 3px 0 #15497760;border-radius:0 0 4px 4px;pointer-events:none}dialog.dsGeo{padding:0;position:fixed;inset:0;margin:auto;width:96vw;height:91dvh;max-width:1900px;max-height:95dvh;border:0;border-radius:18px;overflow:hidden;background:white;display:flex;flex-direction:column}
 .dsGeo::backdrop{background:#071d3acf}.dsGeo .dsHead{border-radius:0;padding:13px 20px}
+.dsGeo .dsMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#dce7ef;border-bottom:1px solid #dce7ef}
+.dsMetrics div{background:#f4f8fc;padding:9px 16px}.dsMetrics small{display:block;color:#465e78;font-weight:600}.dsMetrics strong{font-size:clamp(16px,1.45vw,24px);color:#163d67;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.dsMetrics div:last-child strong{color:#007374}
+.dsGeo .dsGeoBody{grid-template-columns:minmax(0,1fr) clamp(315px,30%,420px)}
+.dsGeo aside{min-height:0}.dsPeriod,.dsBreakdown small{color:#526a80;font-size:12px}.dsBreakdown summary{font-weight:750;cursor:pointer;margin:10px 0}.dsAreaLine{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px;margin:9px 0;overflow-wrap:anywhere}.dsAreaLine i{height:5px;border-radius:4px;grid-column:1/-1}.dsVisits{border-left:3px solid #008385;background:#eff9f7;border-radius:6px;padding:10px;font-size:13px;margin:13px 0}
+@media(max-width:800px){.dsGeo .dsGeoBody{grid-template-columns:1fr;grid-template-rows:44% 56%}.dsGeo .dsMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dsMetrics div{padding:4px 10px}.dsGeo .dsHead h2{font-size:18px}.dsGeo .dsHead{gap:4px;padding:7px}.dsGeo .dsHead small{font-size:10px}}
+@media(max-height:500px){dialog.dsGeo{overflow:auto}.dsGeo .dsGeoBody{min-height:520px}}
 .dsGeoBody{display:grid;grid-template-columns:minmax(0,1fr) min(31%,365px);flex:1;min-height:0}
 .dsGeoBody aside{overflow:auto;padding:16px}.dsGeoBody input{width:100%;padding:10px;border:1px solid #bdcfe0;border-radius:10px}
 .dsCustomers button{display:grid;width:100%;background:white;color:#193961;border:0;border-bottom:1px solid #e2e8ef;border-radius:0;box-shadow:none;grid-template-columns:1fr auto;gap:4px;text-align:left;padding:12px 4px;cursor:pointer}
@@ -17595,31 +17635,74 @@ function coords(r){
  const m=txt(raw).replace(/−/g,'-').match(/^([+-]?\d+(?:[.,]\d+)?)(?:\s*;\s*|\s*,\s*|\s+)([+-]?\d+(?:[.,]\d+)?)$/);
  if(!m)continue;const y=Number(m[1].replace(',','.')),x=Number(m[2].replace(',','.'));if(Math.abs(y)<=90&&Math.abs(x)<=180&&(x||y))return [x,y]
  }}
-function closeMap(){activeMap?.remove();activeMap=null;dialog?.remove();dialog=null}
-async function district(name,sales){
+function closeMap(){dialog?.dmAbort?.abort();activeMap?.remove();activeMap=null;dialog?.remove();dialog=null}
+async function district(name,sales,period={start:1,end:12,label:'Ano completo'}){
  if(!user()||!$('tab-geografia')||$('tab-geografia').classList.contains('role-hidden'))return;
  closeMap();const viewer=user(),d=dialog=document.createElement('dialog'),live=()=>dialog===d&&viewer===user()&&d.open;
  d.className='dsGeo';d.setAttribute('aria-label','Geografia · '+name);
- d.innerHTML='<div class="dsHead"><div><small>GEOGRAFIA · VENDAS SEM IVA</small><h2>'+h(name)+'</h2></div><div class="dsBar"><button data-fit>Enquadrar</button><button data-pitch>2D / 3D</button><button data-end>Fechar ×</button></div></div><div class="dsGeoBody"><div class="dsMap"><div class="dsCanvas"></div><div class="dsMapInfo" role="status">A localizar clientes…</div></div><aside><b></b><p></p><input type="search" placeholder="Localidade ou cliente" aria-label="Localidade ou cliente"><div class="dsCustomers"></div></aside></div>';
+ d.innerHTML='<div class="dsHead"><div><small>GEOGRAFIA · VENDAS SEM IVA</small><h2>'+h(name)+'</h2></div><div class="dsBar"><button data-fit>Enquadrar</button><button data-pitch>2D / 3D</button><button data-end>Fechar ×</button></div></div><div class="dsMetrics"></div><div class="dsGeoBody"><div class="dsMap"><div class="dsCanvas"></div><div class="dsMapInfo" role="status">A localizar clientes…</div></div><aside><div class="dsBreakdown"></div><b></b><p></p><input type="search" placeholder="Localidade ou cliente" aria-label="Localidade ou cliente"><div class="dsCustomers"></div></aside></div>';
  document.body.append(d);d.showModal();d.oncancel=closeMap;d.querySelector('[data-end]').onclick=closeMap;
  const info=d.querySelector('.dsMapInfo'),list=d.querySelector('.dsCustomers'),input=d.querySelector('input'),groups=new Map(),num=x=>txt(x).replace(/\D/g,'').replace(/^0+/,'');
- for(const r of roleVisibleRows(sales)){
+ const visible=roleVisibleRows(sales),abort=new AbortController();d.dmAbort=abort;let activeLocation='';for(const r of visible){
  const id=num(r.nif||r.contribuinte),key=id?'n'+id:'c'+norm(r.cliente);
  if(!groups.has(key))groups.set(key,{name:txt(r.cliente)||'Sem cliente',id,value:0,area:txt(r.localidade||r.cidade||r.zona),point:coords(r)});
  const c=groups.get(key);c.value+=Number(r.valor_liquido)||0;c.point ||=coords(r)
  }
  const a=[...groups.values()].sort((x,y)=>y.value-x.value);
- d.querySelector('aside b').textContent=a.length+(a.length===1?' cliente · ':' clientes · ')+money(a.reduce((s,x)=>s+x.value,0));
+
+ const areas=new Map(),productsSold=new Set(),aliases=new Map();
+ function alias(label,id){
+  const k=norm(label);if(!k||['sem cliente','consumidor final','n d','nd'].includes(k))return;
+  if(!aliases.has(k))aliases.set(k,id);else if(aliases.get(k)!==id)aliases.set(k,null)
+ }
+ for(const r of visible){
+  const area=txt(r.area)||'Sem área atribuída',id=num(r.nif||r.contribuinte),key=id?'n'+id:'c'+norm(r.cliente);
+  alias(r.cliente,key);areas.set(area,(areas.get(area)||0)+(Number(r.valor_liquido)||0));
+  if(txt(r.artigo)&&!['N/D','ND','—'].includes(code(r.artigo)))productsSold.add(code(r.artigo))
+ }
+ const total=a.reduce((s,c)=>s+c.value,0),rank=[...areas].sort((a,b)=>b[1]-a[1]),max=Math.max(1,...rank.map(x=>Math.abs(x[1])));
+ const picks=id=>window.dmMF?.read(id)||($(id)?.value?[$(id).value]:[]);
+ const filters={ano:picks('ano').map(Number),mes:picks('mes').map(Number),semana:picks('semana').map(v=>Number(String(v).match(/\d{1,2}/)?.[0])),vendedor:picks('vendedor')};
+ const restricted=['area','grupo','familia','subfamilia','grupoCliente','associado','cliente'].some(k=>picks(k).length)||!!txt($('artigoPesquisa')?.value)||!!$('dmGeoArea')?.value;
+ const fmt=n=>n.toLocaleString('pt-PT',{style:'currency',currency:'EUR',minimumFractionDigits:2});
+ const metrics=d.querySelector('.dsMetrics');
+ metrics.innerHTML=[['Vendas sem IVA',fmt(total)],['Clientes com vendas',a.length],['Artigos distintos',productsSold.size],['Total de visitas','A consultar…']].map(([label,v])=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>').join('');
+ const panel=d.querySelector('.dsBreakdown'),visitMetric=metrics.lastElementChild.lastElementChild;
+ panel.innerHTML='<div class="dsPeriod">'+h([period.label,filters.ano.join(', ')||'Todos os anos',filters.mes.length?'Meses '+filters.mes.join(', '):'',filters.semana.length?'Semanas '+filters.semana.join(', '):'',filters.vendedor.join(', ')].filter(Boolean).join(' · '))+'</div><details open><summary>Vendas por área de negócio</summary>'+rank.map(([label,n])=>'<div class="dsAreaLine"><span>'+h(label)+'</span><b>'+fmt(n)+'</b><i style="width:'+Math.abs(n)*100/max+'%;background:'+(n<0?'#be485b':'#087b83')+'"></i></div>').join('')+'<small>Inclui vendas sem coordenadas. A pesquisa abaixo filtra apenas a lista.</small></details><div class="dsVisits" role="status">A consultar o histórico de visitas…</div>';
+ const note=panel.querySelector('.dsVisits');
+ async function countVisits(crm){
+  try{
+   const districts=new Map();
+   for(const r of crm){
+    const label=norm(r.name||r.cliente||r.nome),district=txt(r.district||r.distrito),id=num(r.nif||r.contribuinte);
+    if(!label)continue;
+    if(district){if(!districts.has(label))districts.set(label,new Set());districts.get(label).add(norm(normDistrictName(district)))}
+    const existing=id&&groups.has('n'+id);
+    if(existing)alias(label,'n'+id);
+    else if(!restricted&&district&&norm(normDistrictName(district))===norm(normDistrictName(name))&&!aliases.has(label))alias(label,id?'n'+id:'c'+label);
+    if(id&&aliases.get(label)?.startsWith('n')&&aliases.get(label)!=='n'+id)aliases.set(label,null)
+   }
+   const names=new Set();
+   for(const [k,v] of aliases)if(v&&(!districts.has(k)||districts.get(k).size===1&&districts.get(k).has(norm(normDistrictName(name)))))names.add(k.toUpperCase());
+   const stats=await window.dmGeoVisitCounts(name,period,names,filters,abort.signal);if(!live())return;
+   visitMetric.textContent=stats.total;
+   const label=(n,one,many)=>n+' '+(n===1?one:many);
+   note.innerHTML='<strong>'+label(stats.done,'realizada','realizadas')+' · '+label(stats.pending,'agendada','agendadas')+'</strong><br>'+label(stats.clients,'cliente com visitas','clientes com visitas')+' · '+label(stats.cancelled,'anulada','anuladas')+' fora do total<br><small>'+(restricted?'Visitas aos clientes das vendas filtradas.':'Visitas a clientes do distrito, incluindo fichas do CRM sem vendas.')+' Sem contactos CCenter nem nomes não identificados.</small>';
+   for(const [label,n] of stats.byName){const c=groups.get(aliases.get(label.toLowerCase()));if(c)c.visits=(c.visits||0)+n}
+   listing(activeLocation)
+  }catch{if(live()){visitMetric.textContent='Indisponível';note.textContent='Não foi possível consultar todas as visitas.'}}
+ }
+ d.querySelector('aside > b').textContent='Clientes com vendas · '+a.length;
  const points=new Map();let focus=()=>{},failed=false;
  function listing(filter=''){
- const query=norm(input.value);
- list.innerHTML=a.map((c,i)=>(filter&&filter!==c.loc)||!norm(c.name+' '+c.area).includes(query)?'':'<button data-c="'+i+'" '+(c.loc?'':'disabled')+'><b>'+h(c.name)+'</b><strong>'+money(c.value)+'</strong><small>'+h([c.area,!c.loc?'Sem posição confirmada':''].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>Sem resultados.</p>'
+ activeLocation=filter;const query=norm(input.value);
+ list.innerHTML=a.map((c,i)=>(filter&&filter!==c.loc)||!norm(c.name+' '+c.area).includes(query)?'':'<button data-c="'+i+'" '+(c.loc?'':'disabled')+'><b>'+h(c.name)+'</b><strong>'+money(c.value)+'</strong><small>'+h([c.area,c.visits?c.visits+(c.visits===1?' visita':' visitas'):'',!c.loc?'Sem posição confirmada':''].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>Sem resultados.</p>'
  }
  input.oninput=()=>listing();list.onclick=e=>{const b=e.target.closest('button');if(b)focus(a[b.dataset.c])};
  listing();if(!a.length){info.textContent='Sem vendas neste distrito para os filtros atuais.';return}
  const ready=loadMap().catch(()=>null);
  try{
- const crm=await window.dmStudioReadCRM();if(!live())return;
+ const crm=await window.dmStudioReadCRM();if(!live())return;countVisits(crm);
  const ix=new Map();
  for(const r of crm){
  const id=num(r.nif||r.contribuinte),label=norm(r.name||r.cliente||r.nome);
@@ -17631,7 +17714,7 @@ async function district(name,sales){
  if(options.length!==1)continue;const r=options[0];
  c.point ||=coords(r);c.area ||=txt(r.localidade||r.cidade||r.city||r.zona||r.zone||r.concelho||r.extra_fields?.localidade)
  }
- }catch{failed=true}
+ }catch{failed=true;visitMetric.textContent='Indisponível';note.textContent='CRM indisponível. Não foi possível confirmar as visitas.'}
  if(!live())return;
  for(const c of a)if(c.point){c.loc=c.point.join(',');if(!points.has(c.loc))points.set(c.loc,[]);points.get(c.loc).push(c)}
  const count=a.filter(x=>!x.point).length;

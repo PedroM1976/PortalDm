@@ -5536,6 +5536,7 @@ async function refresh(){
       window.dmLoginInProgress=false;
       window.dmScheduleGestaoWarmup?.();
       applyInitialTab(role);
+      window.dispatchEvent(new Event('dm:login-images'));
 
       // Trabalho essencial numa fase curta após a interface ficar disponível.
       setTimeout(()=>{
@@ -7200,10 +7201,10 @@ function decorateIntro(cfg,logo){
     const hat=document.createElement('span');hat.className='dm-intro-hat';hat.innerHTML=introHat;wrap.append(hat);
     paintHat(hat,cfg.hatColor);
   }
-  const gallery=safeIntroImages(cfg).filter(item=>item.enabled);
+  const gallery=safeIntroImages(cfg).filter(item=>item.enabled&&destinations(item).includes('intro'));
   if(!gallery.length)return;
   const strip=document.createElement('div');strip.className='dm-intro-gallery';strip.setAttribute('aria-hidden','true');
-  for(const item of gallery){const img=document.createElement('img');img.src=item.data;img.alt='';tintImage(img,item.tint);strip.append(img);}
+  for(const item of gallery){const img=document.createElement('img');img.src=item.data;img.alt='';if(item.format==='banner')img.className='dmWideIntro';tintImage(img,item.tint);strip.append(img);}
   stage.append(strip);
 }
 let loginAudioTimer=0;
@@ -7267,9 +7268,59 @@ function syncIntroBaubles(){
 const sharedIntroCache='dmPortalSharedIntroCacheV1';
 let sharedIntro=null;
 try{sharedIntro=cleanSharedIntro(JSON.parse(localStorage.getItem(sharedIntroCache)||'null'));}catch(_){}
+const dmPlaces=[['intro','Antes da palavra-passe'],['login','Depois da palavra-passe'],['sales','Ao abrir a Gestão Comercial']];
+function destinations(item){return Array.isArray(item.places)?dmPlaces.map(p=>p[0]).filter(k=>item.places.includes(k)):['intro']}
+function wireDecor(draft){
+ const cfg=cleanSharedIntro(draft);if(!cfg)return null;
+ const {hatColor,ballCount,...settings}=cfg;
+ if(!settings.gallery.length)settings.gallery.push({enabled:false});
+ settings.gallery[0].decoration={hatColor,ballCount};
+ return settings
+}
+let closeCampaign=()=>{};
+function displayCampaign(items,mode){
+ closeCampaign();if(!items.length)return;
+ let index=0,clock;
+ const wrap=document.createElement('div'),img=new Image(),bar=document.createElement('div'),close=document.createElement('button'),next=document.createElement('button'),counter=document.createElement('span');
+ wrap.className='dmCampaign';wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Imagem do Portal');wrap.dataset.mode=mode;
+ close.type=next.type='button';close.textContent='Fechar ×';next.textContent='Seguinte ›';bar.append(counter,next,close);wrap.append(img,bar);
+ const stop=()=>{clearTimeout(clock);wrap.remove();document.removeEventListener('keydown',key,true)};
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();stop()}};
+ closeCampaign=stop;close.onclick=stop;
+ function render(){clearTimeout(clock);const item=items[index];if(!item){stop();return}
+ wrap.dataset.kind=item.format==='banner'?'banner':'image';img.alt=item.name||'Imagem do Portal';img.src=item.data;tintImage(img,item.tint);
+ next.hidden=index===items.length-1;counter.textContent=items.length>1?(index+1)+' / '+items.length:'';clock=setTimeout(move,8000)}
+ function move(){index++;render()}
+ next.onclick=move;wrap.onmouseenter=()=>clearTimeout(clock);wrap.onmouseleave=()=>{clearTimeout(clock);clock=setTimeout(move,8000)};
+ document.addEventListener('keydown',key,true);document.body.append(wrap);render()
+}
+function runCampaign(place){if(!sessionStorage.getItem('dmCurrentUser'))return;
+ const items=safeIntroImages(effectiveIntro()).filter(i=>i.enabled&&destinations(i).includes(place));
+ if(items.length)displayCampaign(items,place)}
+window.addEventListener('dm:login-images',()=>runCampaign('login'));
+function observeCampaign(){
+ let shown=false;
+ const sync=()=>{const open=!!document.getElementById('dmGestaoComercialView')?.classList.contains('dm-open');
+ if(open!==shown){shown=open;if(open)runCampaign('sales');else if(document.querySelector('.dmCampaign[data-mode="sales"]'))closeCampaign()}
+ if(!sessionStorage.getItem('dmCurrentUser')||document.body.classList.contains('auth-locked'))closeCampaign()
+ };
+ const obs=new MutationObserver(sync);obs.observe(document.body,{attributes:true,attributeFilter:['class']});const view=document.getElementById('dmGestaoComercialView');if(view)obs.observe(view,{attributes:true,attributeFilter:['class']});sync()
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observeCampaign,{once:true});else observeCampaign();
+function campaignEditor(row,item,check){
+ const panel=document.createElement('div');panel.className='dmPlacement';
+ item.places=destinations(item);
+ panel.innerHTML='<label>Formato<select><option value="image">Imagem ao centro</option><option value="banner">Banner horizontal</option></select></label><fieldset><legend>Onde mostrar</legend></fieldset><button type="button">Ver exemplo</button>';
+ const select=panel.querySelector('select');select.value=item.format==='banner'?'banner':'image';select.onchange=()=>item.format=select.value;
+ for(const [key,label] of dmPlaces){const control=document.createElement('label'),tick=document.createElement('input');tick.type='checkbox';tick.checked=item.places.includes(key);tick.value=key;
+ tick.onchange=()=>{item.places=Array.from(panel.querySelectorAll('input:checked'),x=>x.value);if(!item.places.length)check.checked=item.enabled=false;else if(tick.checked)check.checked=item.enabled=true};
+ control.append(tick,label);panel.querySelector('fieldset').append(control)}
+ check.onchange=()=>{item.enabled=check.checked;if(check.checked&&!item.places.length){panel.querySelector('input').checked=true;item.places=['intro']}};
+ panel.querySelector('button').onclick=()=>displayCampaign([item],'preview');row.append(panel)
+}
 function cleanSharedIntro(cfg){
  if(!cfg||typeof cfg.music!=='boolean'||typeof cfg.hat!=='boolean'||typeof cfg.baubles!=='boolean'||!Array.isArray(cfg.gallery))return null;
- return {music:cfg.music,hat:cfg.hat,hatColor:decorColor(cfg.hatColor,'#d52236'),baubles:cfg.baubles,ballCount:ballCount(cfg.ballCount),track:['natal','piano','ambiente'].includes(cfg.track)?cfg.track:'original',volume:Number.isFinite(cfg.volume)?Math.max(0,Math.min(.5,cfg.volume)):.22,gallery:safeIntroImages(cfg).map(item=>({name:String(item.name||'Imagem').slice(0,120),enabled:!!item.enabled,data:item.data,tint:decorColor(item.tint)}))};
+ return {music:cfg.music,hat:cfg.hat,hatColor:decorColor(cfg.hatColor??cfg.gallery[0]?.decoration?.hatColor,'#d52236'),baubles:cfg.baubles,ballCount:ballCount(cfg.ballCount??cfg.gallery[0]?.decoration?.ballCount),track:['natal','piano','ambiente'].includes(cfg.track)?cfg.track:'original',volume:Number.isFinite(cfg.volume)?Math.max(0,Math.min(.5,cfg.volume)):.22,gallery:safeIntroImages(cfg).map(item=>({name:String(item.name||'Imagem').slice(0,120),enabled:!!item.enabled,data:item.data,tint:decorColor(item.tint),format:item.format==='banner'?'banner':'image',places:destinations(item)}))};
 }
 function sharedEndpoint(){
  const cfg=window.DM_SUPABASE_CONFIG;
@@ -7294,22 +7345,32 @@ async function publishSharedIntro(draft,getToken){
  if(!token)throw Error('Ligue a conta Supabase da Assistência em Portal e perfis → Imagens.');
  if(!isAssistance())throw Error('Reabra a ferramenta com o perfil Assistência.');
  const {url,key}=sharedEndpoint();
- const settings=cleanSharedIntro(draft);
+ const settings=wireDecor(draft);
  if(!settings)throw Error('A configuração da entrada está incompleta.');
  const response=await fetch(url,{method:'PATCH',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({settings}),signal:AbortSignal.timeout(20000)});
- if(response.status===404)throw Error('Aplique primeiro o ficheiro ativar_entrada_partilhada.sql no Supabase.');
- if(!response.ok)throw Error('Não foi possível publicar. Confirme a conta Supabase da Assistência e a instalação do SQL.');
+ if(!response.ok){
+  const detail=await response.json().catch(()=>({})),code=String(detail.code||'');
+  const label=' (HTTP '+response.status+(/^[A-Z0-9_]{2,18}$/.test(code)?' · '+code:'')+')';
+  let reason='A publicação foi recusada.';
+  if(response.status===401)reason='A sessão Supabase expirou. Volte a ligar a conta da Assistência em Imagens.';
+  else if(response.status===403||code==='42501')reason='A conta ligada não tem permissão para atualizar a decoração. Confirme a conta em Imagens e as permissões de atualização de settings.';
+  else if(response.status===413||code==='54000')reason='A configuração é demasiado grande. Reduza o tamanho das imagens e tente novamente.';
+  else if(code==='23514')reason='A configuração não cumpre uma regra da tabela de entrada. '+(String(detail.message||'').match(/constraint "[a-z0-9_]+"/i)?.[0]||'');
+  else if(response.status===404||code==='PGRST204')reason='Não foi encontrada a tabela de entrada ou a coluna settings.';
+  else if(response.status>=500)reason='O servidor não conseguiu guardar a configuração. Tente novamente.';
+  throw Error(reason.trim()+label)
+ }
  const rows=await response.json();
- if(!Array.isArray(rows)||rows.length!==1||!cleanSharedIntro(rows[0].settings))throw Error('A alteração não foi autorizada pelo Supabase.');
+ if(!Array.isArray(rows)||rows.length!==1||!cleanSharedIntro(rows[0].settings))throw Error('Nenhum registo confirmado. Verifique se a linha 1 existe e se a conta da Assistência pode editar a entrada.');
  applySharedIntro(rows[0].settings);
 }
 function effectiveIntro(){return {...loadCfg(),...sharedIntro};}
 
 function openSeasonalIntro(root,getToken){
   if(!isAssistance())return;
-  root.innerHTML='<form class="dm-v3-settings"><h2>Entrada, música e decoração</h2><p>Publique a música e a decoração para todos. As imagens publicadas são visíveis antes do início de sessão.</p><div class="dm-v3-fields"><label><span><input type="checkbox" name="music"> Ativar música da entrada</span></label><label>Faixa<select name="track"><option value="original">Som original do Portal</option><option value="natal">Natal · Jingle Bells instrumental</option><option value="piano">Piano suave</option><option value="ambiente">Ambiente calmo</option></select></label><label>Volume <input type="range" name="volume" min="0" max="0.5" step="0.01"></label><label><span><input type="checkbox" name="hat"> Gorro de Natal na entrada e no início de sessão</span></label><label><span><input type="checkbox" name="baubles"> Bolas translúcidas a cair após entrar no Portal</span></label><label>Carregar imagens da entrada<input type="file" name="upload" accept="image/png,image/jpeg,image/webp" multiple><small>Até 4 imagens PNG, JPG ou WebP. Máximo de 600 KB por imagem.</small></label></div><div class="dm-intro-gallery-editor"></div><button type="submit">Publicar para todos</button> <button type="button" data-preview>Pré-visualizar entrada</button><p role="status" aria-live="polite"></p></form>';
+  root.innerHTML='<form class="dm-v3-settings dmSeason"><h2>Entrada, música e decoração</h2><p>Publique a música e a decoração para todos. Escolha o formato e um ou mais locais por imagem. Depois da entrada, cada imagem aparece durante 8 segundos. Todos os ficheiros publicados são públicos, mesmo quando só aparecem após a palavra-passe.</p><div class="dm-v3-fields"><label><span><input type="checkbox" name="music"> Ativar música da entrada</span></label><label>Faixa<select name="track"><option value="original">Som original do Portal</option><option value="natal">Natal · Jingle Bells instrumental</option><option value="piano">Piano suave</option><option value="ambiente">Ambiente calmo</option></select></label><label>Volume <input type="range" name="volume" min="0" max="0.5" step="0.01"></label><label><span><input type="checkbox" name="hat"> Gorro de Natal na entrada e no início de sessão</span></label><label><span><input type="checkbox" name="baubles"> Bolas translúcidas a cair após entrar no Portal</span></label><label>Carregar imagens da entrada<input type="file" name="upload" accept="image/png,image/jpeg,image/webp" multiple><small>Até 4 imagens PNG, JPG ou WebP. Máximo de 600 KB por imagem.</small></label></div><div class="dm-intro-gallery-editor"></div><button type="submit">Publicar para todos</button> <button type="button" data-preview>Pré-visualizar entrada</button><p role="status" aria-live="polite"></p></form>';
   const form=root.querySelector('form'),status=form.querySelector('[role=status]'),list=form.querySelector('.dm-intro-gallery-editor');
-  const cfg=effectiveIntro();let gallery=safeIntroImages(cfg).map(item=>({...item}));
+  const cfg=effectiveIntro();let gallery=safeIntroImages(cfg).map(item=>({...item,places:destinations(item)}));
   form.elements.hat.closest('label').insertAdjacentHTML('afterend','<label>Cor do gorro<input type="color" name="hatColor"></label>');
   form.elements.baubles.closest('label').insertAdjacentHTML('afterend','<label>Quantidade de bolas <output></output><input type="range" min="0" max="40" step="1" name="ballCount"></label>');
   form.elements.hatColor.value=decorColor(cfg.hatColor,'#d52236');
@@ -7333,7 +7394,7 @@ function openSeasonalIntro(root,getToken){
       tint.oninput=()=>{item.tint=tint.value;tintImage(image,item.tint);};
       reset.type='button';reset.textContent='Cores originais';
       reset.onclick=()=>{item.tint='';tint.value='#ffffff';tintImage(image,'');};
-      const swap=document.createElement('label'),pick=document.createElement('input');swap.append('Substituir imagem ',pick);pick.type='file';pick.accept='image/png,image/jpeg,image/webp';pick.onchange=async()=>{const f=pick.files[0];if(!f)return;try{if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>614400)throw Error();const reader=new FileReader();const data=await new Promise((ok,no)=>{reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(f)});const preview=new Image();preview.src=data;await preview.decode();if(!isAssistance()||!form.isConnected)return;Object.assign(item,{data,name:f.name});draw();status.textContent='Substituição pronta para publicar.'}catch{status.textContent='Escolha uma imagem PNG, JPG ou WebP até 600 KB.'}};row.append(image,label,caption,reset,swap,remove);list.append(row);
+      const swap=document.createElement('label'),pick=document.createElement('input');swap.append('Substituir imagem ',pick);pick.type='file';pick.accept='image/png,image/jpeg,image/webp';pick.onchange=async()=>{const f=pick.files[0];if(!f)return;try{if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>614400)throw Error();const reader=new FileReader();const data=await new Promise((ok,no)=>{reader.onload=()=>ok(reader.result);reader.onerror=no;reader.readAsDataURL(f)});const preview=new Image();preview.src=data;await preview.decode();if(!isAssistance()||!form.isConnected)return;Object.assign(item,{data,name:f.name,enabled:true,places:destinations(item).length?destinations(item):['intro']});draw();status.textContent='A imagem escolhida substituiu a anterior e ficou ativa. Confirme onde mostrar e publique.'}catch{status.textContent='Escolha uma imagem PNG, JPG ou WebP até 600 KB.'}};row.append(image,label,caption,reset,swap,remove);campaignEditor(row,item,check);list.append(row);
     });
   }
   draw();
@@ -7353,7 +7414,7 @@ function openSeasonalIntro(root,getToken){
           gallery.push({name:file.name,data,enabled:true});
         }catch(_){skipped++;}
       }
-      draw();status.textContent=skipped?'Algumas imagens foram ignoradas. Confirme o formato, o tamanho e o limite de quatro imagens.':'Imagens prontas. Clique em Guardar para aplicar.';
+      draw();status.textContent=skipped?'Algumas imagens foram ignoradas. Confirme o formato, o tamanho e o limite de quatro imagens.':'Imagens prontas. Clique em Publicar para todos para aplicar.';
     }finally{upload.value='';upload.disabled=false;}
   };
   function draft(){return {...loadCfg(),music:form.elements.music.checked,track:form.elements.track.value,volume:Number(form.elements.volume.value),hat:form.elements.hat.checked,hatColor:form.elements.hatColor.value,baubles:form.elements.baubles.checked,ballCount:Number(form.elements.ballCount.value),gallery};}
@@ -7363,7 +7424,7 @@ function openSeasonalIntro(root,getToken){
     const button=form.querySelector('button[type=submit]');button.disabled=true;
     status.textContent='A publicar a configuração…';
     try{await publishSharedIntro(draft(),getToken);status.textContent='Publicado. Os utilizadores recebem a configuração ao abrir ou atualizar o Portal.';}
-    catch(error){status.textContent=error.message||'Não foi possível publicar.';}
+    catch(error){status.textContent=error.name==='TimeoutError'?'O pedido demorou demasiado. Verifique a entrada antes de repetir.':error instanceof TypeError?'Não foi possível comunicar com o Supabase. Verifique a ligação.':error.message||'Publicação não confirmada.';}
     finally{button.disabled=false;}
   };
 }
@@ -9596,7 +9657,7 @@ body.dm-clientes-no-scroll{overflow:hidden}
    }
    return '';
  };
- window.dmStudioReadCRM=()=>currentUser()?dmLoadCrmClientes():Promise.resolve([]);
+ window.dmStudioReadCRM=()=>currentUser()?dmLoadCrmClientes(true):Promise.resolve([]);
  async function dmLoadCrmClientes(force=false){
    if(force)dmCrmClientesCachePromise=null;
    if(dmCrmClientesCachePromise)return dmCrmClientesCachePromise;
@@ -9613,11 +9674,12 @@ body.dm-clientes-no-scroll{overflow:hidden}
          while(true){
            const url=new URL(cfg.url.replace(/\/$/,'')+'/rest/v1/'+encodeURIComponent(table));
            url.searchParams.set('select','*');
-           const rr=await fetch(url.href,{headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,Range:from+'-'+(from+pageSize-1)},cache:'no-store'});
+           if(table==='crm_clients')url.searchParams.set('order','id.asc');
+           const rr=await fetch(url.href,{headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,...(force?{Prefer:'count=exact'}:{}),Range:from+'-'+(from+pageSize-1)},cache:force?'reload':'no-store'});
            if(!rr.ok){const detail=await rr.text().catch(()=>'');throw new Error(table+' HTTP '+rr.status+(detail?' · '+detail:''))}
-           const batch=await rr.json();out.push(...batch);
-           if(batch.length<pageSize)break;
-           from+=pageSize;
+           const batch=await rr.json();if(!Array.isArray(batch))throw Error('Resposta do CRM inválida');out.push(...batch);
+           const total=rr.headers.get('content-range')?.split('/')[1];if(!batch.length||(+total>0?out.length>=+total:batch.length<pageSize))break;
+           from+=batch.length;
          }
          if(out.length || table===tables[tables.length-1]){
            window.dmCrmClientsTableUsed=table;
@@ -15094,7 +15156,7 @@ function dmTopThree(root,loadCrm,allowed,lines=false,shared=null,crmFirst=false)
   }
   window.dmSharedVideoURL=file=>{if(!/^[a-z0-9-]+\.(mp4|webm|mov|ogv|m4v)$/i.test(file))throw Error('Ficheiro inválido.');return publicVideoURL(file)};
   window.dmReadVideoList=async()=>{
-    const r=await fetch(publicVideoURL('lista.json')+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(3500)});
+    const r=await fetch(publicVideoURL('lista.json')+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});
     if(!r.ok){const body=await r.json().catch(()=>({}));if(r.status===404||String(body.statusCode)==='404'||(r.status===400&&/^(object|resource) not found$/i.test(body.message||'')))return null;throw Error('Não foi possível consultar a lista de vídeos publicada.')}
     const cfg=await r.json();if(!Array.isArray(cfg.items)||typeof cfg.version!=='string')throw Error('Lista de vídeos inválida.');
     for(const i of cfg.items)window.dmSharedVideoURL(i.file);
@@ -16736,7 +16798,7 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  ['Visão geral','Escolher vários valores','Abra os filtros, clique numa lista e pesquise por parte do nome. Marque vários valores, mesmo com pesquisas sucessivas. Selecionar resultados acrescenta todas as correspondências. Aplicar confirma e Cancelar mantém a escolha anterior. Limpar seguido de Aplicar repõe essa lista. Os valores da mesma lista são alternativas e as diferentes listas cruzam-se. O crescimento compara os dois anos mais recentes selecionados. Os indicadores independentes dos filtros mantêm as suas regras.'],
  ['Centro de Assistência','DM Studio · Editores','Em Conteúdos e apresentação, escolha DM Studio. Experimente o tema, os componentes, os indicadores, a largura responsiva, ícones e ordem das abas. Guarde o projeto no navegador ou exporte JSON. Aplicar altera a apresentação local da Assistência. Repor recupera o aspeto anterior. Esboços, fluxos e formulários são protótipos locais.'],
  ['Centro de Assistência','DM Studio · Fotografias','Ligue a conta Supabase da Assistência em Imagens. Em DM Studio, Fotografias de artigos, obtenha o SQL para essa conta e execute uma vez no projeto. Clique no nome para escolher a fotografia de origem ou carregue um ficheiro. Marque os códigos de destino, mesmo em pesquisas diferentes. Marcar resultados inclui todos os artigos encontrados. Reveja os códigos e confirme em Aplicar. Cada código fica com uma cópia independente. Use apenas fotos públicas de produtos. Nas vendas passe o rato pelo artigo. Sem foto disponível verá o logótipo DM.'],
- ['Geografia','Mapa 3D de clientes','Escolha o período e clique num distrito. Arraste, amplie, rode e consulte os alfinetes ou a lista. A posição é agrupada quando coincide. Os valores sem IVA usam as vendas filtradas. O resumo inclui o total sem IVA, as vendas por área de negócio, os clientes e os artigos distintos, mesmo sem coordenadas. As visitas realizadas e agendadas usam o período e o utilizador filtrados. Os filtros de produtos e de clientes limitam as visitas aos clientes das vendas filtradas. A pesquisa local só altera a lista. A cartografia requer Internet e WebGL. Use Fechar ou Escape.'],
+ ['Geografia','Mapa 3D de clientes','Escolha o período e clique num distrito. Arraste, amplie, rode e consulte os alfinetes ou a lista. A posição é agrupada quando coincide. Os valores sem IVA usam as vendas filtradas. O resumo inclui o total sem IVA, as vendas por área de negócio, os clientes e os artigos distintos, mesmo sem coordenadas. As visitas realizadas e agendadas usam o período e o utilizador filtrados. Os filtros de produtos e de clientes limitam as visitas aos clientes das vendas filtradas. Pesquise por cliente, NIF ou localidade. A pesquisa local só altera a lista. A posição é verificada no CRM a cada abertura. Quando há várias localizações incompatíveis, a lista indica o motivo. A cartografia requer Internet e WebGL. Use Fechar ou Escape.'],
  ['Portal','Perfil recolhível','No topo do menu lateral, selecione o avatar ou o nome para escolher a cor do Portal, personalizar as cores, repor as predefinições ou terminar a sessão. A campainha abre as notificações.'],
  ['Calendário de Visitas','Marcar clientes próximos','Em Nova visita escolha o distrito e a zona. Clique num nome da lista ou pesquise pelo nome e confirme com Enter. Ver lista reabre os resultados. Indique a hora. O menu Clientes próximos mostra as fichas ativas com coordenadas até 15 km em linha reta. O Administrador e a Assistência consultam todas as carteiras, incluindo clientes sem vendedor. Cada comercial consulta apenas a sua. Utilizador define a agenda de destino. Adicionar permite escolher uma hora diferente para o mesmo dia. Cancelar remove apenas a visita adicional. Guardar regista todas as visitas selecionadas com o mesmo tipo. As observações ficam só na principal.'],
  ['Gestão Comercial','Clientes próximos e ficha compacta','Em Visitas, clique em Próximos · 15 km. Ajuste o raio entre 1 e 100 km. A lista inclui clientes ativos de todas as carteiras para o Administrador e a Assistência e da própria carteira para cada comercial, com coordenadas válidas e acesso permitido. As distâncias são em linha reta. Se houver nomes repetidos, escolha a ficha. Abra um cliente e selecione o menu pretendido para consultar os detalhes. Ao finalizar uma visita, a lista é de consulta para preservar o formulário.'],
@@ -16755,7 +16817,8 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
  ['Portal','Crescimento na Visão geral','Junto das vendas sem IVA, consulte a variação em euros, a percentagem quando existe uma base comparável e os dois anos usados. Os filtros e a carteira limitam os dados do cartão.'],
  ['Gestão Comercial','Filtrar clientes inativos','Em Clientes e CCenter, Assistência e CCenter podem escolher Sem inativos, Com inativos ou Só inativos nas abas autorizadas ao perfil. Os restantes perfis consultam clientes ativos.'],
  ['Centro de Assistência','Pedir a correção de um registo','Escolha o tipo de correção e pesquise pelo nome, NIF, ID ou referência. Selecione a correspondência, mesmo quando só há uma. Indique o campo e a correção pretendida. Criar pedido guarda a ocorrência neste navegador.'],
- ['Centro de Assistência','Imagem Feliz Ano Novo','Em Entrada, música e decoração, escolha Adicionar imagem Feliz Ano Novo 2027 para a colocar na galeria desativada. Mostrar e Publicar são decisões separadas.'],
+ ['Centro de Assistência','Imagem Feliz Ano Novo','Em Entrada, música e decoração, escolha Adicionar imagem Feliz Ano Novo 2027 para a colocar na galeria desativada. Pode substituir a imagem por uma do computador. A substituição ativa a imagem. Escolha Imagem ao centro ou Banner horizontal e marque os locais pretendidos. Depois da palavra-passe, a imagem aparece após os vídeos. Na Gestão Comercial aparece ao entrar no módulo. Ver exemplo permite testar antes de publicar.'],
+ ['Centro de Assistência','Testar vídeos após o login','Em Vídeos após o login, use Testar entrada publicada. Esta opção lê a sequência pública sem substituir os vídeos em preparação. Se o navegador bloquear o arranque, clique em Reproduzir.'],
  ['Centro de Assistência','Recolher e personalizar o menu','O botão Menu recolhe ou expande a barra. Em Aspeto do menu escolha as cores e o formato. Perfis e navegação contém acessos e preferências. Conteúdos e apresentação reúne imagens, vídeos e ferramentas de edição. Em Atalhos rápidos pode configurar também o fundo, o título e o contorno da área do perfil selecionado.'],
  ['Centro de Assistência','Histórico e tipos de correção','Em Notificações, filtre as sugestões por Recebidas, Em análise ou Concluídas. As concluídas ficam no histórico. Em Pedidos de correção, abra Adicionar tipo de correção e escolha a origem de pesquisa. O sino da Assistência assinala alterações e retificações.'],
  ['Portal','Escolher cores pessoais','Abra o menu lateral e clique no seu nome. Selecione a cor atual para ver os 14 temas. Em Personalizar cores, escolha os destaques, o cabeçalho e o fundo. Confirme a pré-visualização e clique em Guardar cores. Repor azul original recupera o tema inicial. As preferências ficam neste navegador, por perfil.'],
@@ -16836,25 +16899,67 @@ html body #dmGestaoComercialBar #dmFloatingReloadBtn#dmFloatingReloadBtn{positio
    const save=()=>localStorage.setItem(vk,JSON.stringify(cfg));
    enabled.type='checkbox';enabled.checked=cfg.on;label.append(enabled,' Reproduzir depois de entrar com palavra-passe');enabled.onchange=()=>{if(live()){cfg.on=enabled.checked;save()}};
    file.type='file';file.accept='video/*';file.multiple=true;file.setAttribute('aria-label','Adicionar vídeos');
-   async function preview(v){try{let url;if(v.file)url=window.dmSharedVideoURL(v.file);else{const blob=await clip('readonly',s=>s.get(v.id));if(!blob)throw Error('Volte a escolher o vídeo.');url=URL.createObjectURL(blob)}if(!live()){if(!v.file)URL.revokeObjectURL(url);return}const modal=$('dialog'),player=$('video');player.controls=true;player.style.cssText='max-width:80vw;max-height:70vh';player.src=url;modal.append(player,action('Fechar',()=>modal.close()));document.body.append(modal);modal.onclose=()=>{player.pause();player.removeAttribute('src');player.load();if(!v.file)URL.revokeObjectURL(url);modal.remove()};modal.showModal()}catch(e){status.textContent=e.message}}
+   async function preview(v){try{let url;if(v.file)url=window.dmSharedVideoURL(v.file);else{const blob=await clip('readonly',s=>s.get(v.id));if(!blob)throw Error('Volte a escolher o vídeo.');url=URL.createObjectURL(blob)}if(!live()){if(!v.file)URL.revokeObjectURL(url);return}const modal=$('dialog'),player=$('video');player.controls=true;player.style.cssText='max-width:80vw;max-height:70vh';player.playsInline=true;player.muted=true;player.onerror=()=>{modal.append($('p','Não foi possível reproduzir este ficheiro. Verifique o formato ou substitua o vídeo.'))};player.src=url;modal.append(player,action('Fechar',()=>modal.close()));document.body.append(modal);modal.onclose=()=>{player.pause();player.removeAttribute('src');player.load();if(!v.file)URL.revokeObjectURL(url);modal.remove()};modal.showModal();player.play().catch(()=>{if(!player.error)modal.append($('p','Clique no vídeo para iniciar.'))})}catch(e){status.textContent=e.message}}
    function draw(){list.replaceChildren();cfg.items.forEach((v,i)=>{const row=$('article');row.append(action('Pré-visualizar',()=>preview(v)));row.append($('strong',(i+1)+'. '+v.name));const swap=$('input'),lab=$('label','Substituir vídeo ');swap.type='file';swap.accept='video/*';lab.append(swap);row.append(action(v.enabled===false?'Ativar':'Desativar',()=>{if(live()){v.enabled=v.enabled===false;save();draw()}}),lab);swap.onchange=async()=>{const f=swap.files[0];if(!live()||!f)return;try{if(!f.type.startsWith('video/'))throw Error();await clip('readwrite',s=>s.put(f,v.id));v.name=f.name;delete v.file;save();draw()}catch{status.textContent='Não foi possível substituir o vídeo.'}};for(const [text,delta] of [['Subir',-1],['Descer',1]]){const b=action(text,()=>{if(!live())return;[cfg.items[i],cfg.items[i+delta]]=[cfg.items[i+delta],cfg.items[i]];save();draw()});b.disabled=!cfg.items[i+delta];row.append(b)}row.append(action('Retirar',async()=>{if(!live())return;cfg.items.splice(i,1);save();draw();await clip('readwrite',s=>s.delete(v.id)).catch(()=>{})}));list.append(row)})}
    file.onchange=async()=>{file.disabled=true;try{for(const f of file.files){if(!live())break;const id=crypto.randomUUID();await clip('readwrite',s=>s.put(f,id));if(!cfg.items.length){cfg.on=true;enabled.checked=true}cfg.items.push({id,name:f.name});save()}status.textContent='Vídeo preparado neste navegador. Carregue em Publicar vídeos para todos para o mostrar na próxima entrada.'}catch{status.textContent='Não foi possível guardar o vídeo. Verifique o espaço disponível.'}finally{file.disabled=false;file.value='';draw()}};
    const publish=action('Publicar vídeos para todos',async()=>{if(!live())return;const lock=document.createElement('fieldset');for(const n of [label,file,list,publish,reload])lock.append(n);root.append(lock);lock.disabled=true;
-     try{cfg=await window.dmPublishVideoList(cfg,id=>clip('readonly',s=>s.get(id)),t=>status.textContent=t);save();localStorage.setItem('dmPublishedEntryVideos',JSON.stringify(cfg));note('Vídeos','Lista de entrada publicada para todos os perfis');status.textContent='Lista publicada para todos.'}catch(e){status.textContent='Publicação por concluir. '+e.message}finally{lock.disabled=false;lock.replaceWith(...lock.childNodes);draw()}});
+     try{cfg=await window.dmPublishVideoList(cfg,id=>clip('readonly',s=>s.get(id)),t=>status.textContent=t);save();enabled.checked=cfg.on;localStorage.setItem('dmPublishedEntryVideos',JSON.stringify(cfg));note('Vídeos','Lista de entrada publicada para todos os perfis');const check=await window.dmReadVideoList();if(check?.version!==cfg.version)throw Error('O envio terminou, mas a versão pública ainda não foi confirmada. Teste a entrada publicada.');status.textContent=cfg.on&&cfg.items.some(i=>i.enabled!==false)?'Lista publicada e confirmada. Clique em Testar entrada publicada.':'Lista publicada sem reprodução ativa.'}catch(e){status.textContent='Publicação por concluir. '+e.message}finally{lock.disabled=false;lock.replaceWith(...lock.childNodes);draw()}});
    const reload=action('Carregar lista publicada',async()=>{if(!live()||!confirm('Substituir a lista de trabalho pela versão publicada?'))return;try{const next=await window.dmReadVideoList();if(!live())return;if(next){cfg=next;save();enabled.checked=cfg.on;draw();status.textContent='Lista publicada carregada.'}else status.textContent='Ainda não foi publicada uma lista.'}catch(e){status.textContent=e.message}});
-   root.append($('p','Escolha os vídeos do computador, ative a reprodução e publique para todos. Os ficheiros publicados ficam no armazenamento público do Portal e são acessíveis através do endereço direto.'),label,file,status,list,publish,reload);draw();
+   root.append($('p','Escolha os vídeos do computador, ative a reprodução e publique para todos. Os ficheiros publicados ficam no armazenamento público do Portal e são acessíveis através do endereço direto.'),label,file,status,list,publish,reload,action("Testar entrada publicada",()=>{if(live())play(sessionStorage.getItem("dmCurrentUser"),true)}));draw();
  }
- async function play(role){
-   let cfg;try{cfg=await window.dmReadVideoList();try{localStorage.setItem('dmPublishedEntryVideos',JSON.stringify(cfg))}catch{}}catch{cfg=read('dmPublishedEntryVideos',null)}if(!cfg||sessionStorage.getItem('dmCurrentUser')!==role)return;cfg.items=cfg.items.filter(item=>item.enabled!==false);if(!cfg.on||!cfg.items.length)return;
-   return new Promise(resolve=>{const overlay=$('dialog'),video=$('video'),title=$('h2'),note=$('p');let index=0,stamp=0,url,done=false;
-     video.controls=true;video.playsInline=true;video.muted=true;overlay.className='dm-entry-cinema';
-     function cleanup(){video.pause();video.removeAttribute('src');video.load();if(url)URL.revokeObjectURL(url);url=null}
-     function finish(){if(done)return;done=true;++stamp;cleanup();overlay.remove();resolve()}
-     async function next(){const seq=++stamp;if(done)return;if(index>=cfg.items.length||sessionStorage.getItem('dmCurrentUser')!==role){finish();return}const v=cfg.items[index++];cleanup();title.textContent=v.name;note.textContent='A carregar vídeo…';
-       try{if(done||seq!==stamp)return;video.src=window.dmSharedVideoURL(v.file);note.textContent='Use os controlos do vídeo para ativar o som.';video.play().catch(()=>{})}catch{if(seq===stamp)note.textContent='Vídeo indisponível. Avance ou entre no Portal.'}}
-     video.onended=next;video.onerror=()=>{if(video.hasAttribute('src'))note.textContent='Formato indisponível. Avance ou entre no Portal.'};overlay.oncancel=e=>{e.preventDefault();finish()};
-     overlay.append(title,video,note,action('Seguinte',next),action('Entrar no Portal',finish));document.body.append(overlay);try{overlay.showModal();next()}catch{finish()}
-   });
+ async function play(role,test=false){
+   if(!role||sessionStorage.getItem('dmCurrentUser')!==role)return;
+   const overlay=$('dialog'),video=$('video'),title=$('h2','Vídeos de entrada'),note=$('p','A consultar a lista publicada…');
+   let temp,controller,index=0,stamp=0,done=false,items=[],timer,watch,resolve;
+   const complete=new Promise(ok=>resolve=ok),current=()=>!done&&sessionStorage.getItem('dmCurrentUser')===role;
+   const skip=action('Seguinte',next),exit=action(test?'Fechar teste':'Entrar no Portal',finish),retry=action('Tentar novamente',readList),start=action('Reproduzir',()=>begin(stamp,true));
+   overlay.className='dm-entry-cinema';video.controls=true;video.playsInline=true;video.muted=true;video.preload='auto';
+   overlay.append(title,video,note,start,retry,skip,exit);
+   function display(){if(!current())return finish();if(!overlay.open){document.body.append(overlay);try{overlay.showModal()}catch{finish()}}}
+   function cleanup(){controller?.abort();if(temp)URL.revokeObjectURL(temp);temp=null;clearTimeout(watch);video.onended=video.onerror=video.onplaying=null;video.pause();video.removeAttribute('src');video.load()}
+   function finish(){if(done)return;done=true;stamp++;clearTimeout(timer);clearInterval(guard);cleanup();overlay.remove();resolve()}
+   const guard=setInterval(()=>{if(!current())finish()},500);
+   overlay.oncancel=e=>{e.preventDefault();finish()};
+   function message(text,fn){display();note.textContent=text;retry.onclick=fn;retry.hidden=false;start.hidden=true}
+   async function readList(){
+    const seq=++stamp;cleanup();clearTimeout(timer);video.hidden=skip.hidden=start.hidden=retry.hidden=true;
+    note.textContent='A consultar a lista publicada…';timer=setTimeout(display,test?0:900);let cfg;
+    try{cfg=await window.dmReadVideoList()}catch(e){
+     if(!current()||seq!==stamp)return;
+     cfg=test?null:read('dmPublishedEntryVideos',null);
+     if(!cfg?.on||!cfg?.items?.length){message('Não foi possível ler a lista publicada. '+(e.name==='TimeoutError'?'A ligação demorou demasiado.':e.message),readList);return}
+    }
+    if(!current()||seq!==stamp)return;
+    clearTimeout(timer);
+    try{if(cfg)localStorage.setItem('dmPublishedEntryVideos',JSON.stringify(cfg));else localStorage.removeItem('dmPublishedEntryVideos')}catch{}
+    items=Array.isArray(cfg?.items)?cfg.items.filter(i=>i&&i.enabled!==false):[];index=0;
+    if(!cfg?.on||!items.length){if(!test)return finish();message(!cfg?'Ainda não há lista publicada.':!cfg.on?'Reprodução desativada na lista publicada.':'Não há vídeos ativos na lista publicada.',readList);return}
+    display();next()
+   }
+   function next(){if(!current()||index>=items.length)return finish();loadVideo(items[index++])}
+   async function loadVideo(item,download=false){
+    const seq=++stamp;cleanup();title.textContent=index+' / '+items.length+' · '+item.name;note.textContent='A carregar vídeo…';
+    retry.hidden=start.hidden=true;skip.hidden=index>=items.length;video.hidden=false;
+    const failed=()=>{if(!current()||seq!==stamp)return;clearTimeout(watch);const code=video.error?.code;if(!download&&code!==3)return loadVideo(item,true);
+     message(code===3?'Não foi possível descodificar o vídeo. Experimente MP4 com H.264 e áudio AAC.':code===2?'A ligação ao vídeo foi interrompida.':'Não foi possível abrir o ficheiro publicado. Confirme se está disponível e se o formato é compatível.',()=>loadVideo(item))};
+    video.onerror=failed;video.onended=()=>{if(seq===stamp)next()};
+    video.onplaying=()=>{if(seq===stamp){clearTimeout(watch);start.hidden=retry.hidden=true;note.textContent=video.muted?'Use os controlos do vídeo para ativar o som.':'Em reprodução.'}};
+    try{const url=window.dmSharedVideoURL(item.file);
+     if(download){
+       note.textContent='A tentar outra forma de carregar o vídeo…';controller=new AbortController();
+       const response=await fetch(url+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(30000)])});
+       if(!response.ok||Number(response.headers.get('content-length'))>100*1024*1024){if(seq===stamp)message(response.ok?'Vídeo demasiado grande para o carregamento alternativo.':'Ficheiro indisponível (HTTP '+response.status+'). Confirme a publicação.',()=>loadVideo(item));return}
+       const blob=await response.blob();if(!current()||seq!==stamp)return;
+       temp=URL.createObjectURL(blob);video.src=temp
+     }else video.src=url+(test||seq>2?'?v='+Date.now():'');
+     watch=setTimeout(()=>{if(current()&&seq===stamp){if(!download&&video.readyState<2)loadVideo(item,true);else message('O vídeo está a demorar a carregar.',()=>loadVideo(item))}},download?12000:6500);
+     video.load();begin(seq,false)}catch{failed()}
+   }
+   async function begin(seq,manual){
+    if(manual)video.muted=false;
+    try{await video.play()}catch(e){if(!current()||seq!==stamp||video.error)return;clearTimeout(watch);start.hidden=false;note.textContent='Clique em Reproduzir para iniciar o vídeo.'}
+   }
+   readList().catch(()=>{if(current())message('Não foi possível iniciar o leitor.',readList)});return complete
  }
  const mediaKey='dmLibraryOverrides2', activeUrls=new Map(), watched=new WeakSet();
  let libraryGeneration=0, libraryCSS='';
@@ -17307,6 +17412,7 @@ setInterval(()=>{const user=role()==='assistencia'?'assistencia':'';if(user!==ac
 .dsGeoBody{display:grid;grid-template-columns:minmax(0,1fr) min(31%,365px);flex:1;min-height:0}
 .dsGeoBody aside{overflow:auto;padding:16px}.dsGeoBody input{width:100%;padding:10px;border:1px solid #bdcfe0;border-radius:10px}
 .dsCustomers button{display:grid;width:100%;background:white;color:#193961;border:0;border-bottom:1px solid #e2e8ef;border-radius:0;box-shadow:none;grid-template-columns:1fr auto;gap:4px;text-align:left;padding:12px 4px;cursor:pointer}
+.dsGeo .dsCustomers button{grid-template-columns:minmax(0,1fr) auto;column-gap:8px;overflow-wrap:anywhere}.dsGeo .dsCustomers button strong{white-space:nowrap}.dsGeo .dsCustomers button:disabled{opacity:1}
 .dsCustomers button:hover{background:#edf5ff}.dsCustomers small{grid-column:1/-1;color:#566b83}.dsCustomers button:disabled{opacity:.8;cursor:default}
 .dsMap{position:relative;background:#eff5fa;min-height:0;overflow:hidden}.dsCanvas{position:absolute;inset:0}
 .dsMap .dsPin{width:auto;max-width:154px;border-radius:12px 12px 12px 2px;padding:6px 9px;border:2px solid white;color:white;background:#123d68;box-shadow:0 3px 12px #16365738;font:700 12px "Segoe UI";cursor:pointer;position:absolute}.dsPin span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -17640,13 +17746,13 @@ async function district(name,sales,period={start:1,end:12,label:'Ano completo'})
  if(!user()||!$('tab-geografia')||$('tab-geografia').classList.contains('role-hidden'))return;
  closeMap();const viewer=user(),d=dialog=document.createElement('dialog'),live=()=>dialog===d&&viewer===user()&&d.open;
  d.className='dsGeo';d.setAttribute('aria-label','Geografia · '+name);
- d.innerHTML='<div class="dsHead"><div><small>GEOGRAFIA · VENDAS SEM IVA</small><h2>'+h(name)+'</h2></div><div class="dsBar"><button data-fit>Enquadrar</button><button data-pitch>2D / 3D</button><button data-end>Fechar ×</button></div></div><div class="dsMetrics"></div><div class="dsGeoBody"><div class="dsMap"><div class="dsCanvas"></div><div class="dsMapInfo" role="status">A localizar clientes…</div></div><aside><div class="dsBreakdown"></div><b></b><p></p><input type="search" placeholder="Localidade ou cliente" aria-label="Localidade ou cliente"><div class="dsCustomers"></div></aside></div>';
+ d.innerHTML='<div class="dsHead"><div><small>GEOGRAFIA · VENDAS SEM IVA</small><h2>'+h(name)+'</h2></div><div class="dsBar"><button data-fit>Enquadrar</button><button data-pitch>2D / 3D</button><button data-end>Fechar ×</button></div></div><div class="dsMetrics"></div><div class="dsGeoBody"><div class="dsMap"><div class="dsCanvas"></div><div class="dsMapInfo" role="status">A localizar clientes…</div></div><aside><div class="dsBreakdown"></div><b></b><p></p><input type="search" placeholder="Cliente, NIF ou localidade" aria-label="Cliente, NIF ou localidade"><div class="dsCustomers"></div></aside></div>';
  document.body.append(d);d.showModal();d.oncancel=closeMap;d.querySelector('[data-end]').onclick=closeMap;
- const info=d.querySelector('.dsMapInfo'),list=d.querySelector('.dsCustomers'),input=d.querySelector('input'),groups=new Map(),num=x=>txt(x).replace(/\D/g,'').replace(/^0+/,'');
+ const info=d.querySelector('.dsMapInfo'),list=d.querySelector('.dsCustomers'),input=d.querySelector('input'),groups=new Map(),num=x=>txt(x).replace(/^(\d{9})[.,]0+$/,'$1').replace(/\D/g,'').replace(/^0+/,'');
  const visible=roleVisibleRows(sales),abort=new AbortController();d.dmAbort=abort;let activeLocation='';for(const r of visible){
  const id=num(r.nif||r.contribuinte),key=id?'n'+id:'c'+norm(r.cliente);
- if(!groups.has(key))groups.set(key,{name:txt(r.cliente)||'Sem cliente',id,value:0,area:txt(r.localidade||r.cidade||r.zona),point:coords(r)});
- const c=groups.get(key);c.value+=Number(r.valor_liquido)||0;c.point ||=coords(r)
+ if(!groups.has(key))groups.set(key,{name:txt(r.cliente)||'Sem cliente',id,sellers:new Set(),value:0,area:txt(r.localidade||r.cidade||r.zona),point:coords(r)});
+ const c=groups.get(key);c.value+=Number(r.valor_liquido)||0;c.point ||=coords(r);if(norm(r.vendedor))c.sellers.add(norm(r.vendedor));
  }
  const a=[...groups.values()].sort((x,y)=>y.value-x.value);
 
@@ -17696,7 +17802,7 @@ async function district(name,sales,period={start:1,end:12,label:'Ano completo'})
  const points=new Map();let focus=()=>{},failed=false;
  function listing(filter=''){
  activeLocation=filter;const query=norm(input.value);
- list.innerHTML=a.map((c,i)=>(filter&&filter!==c.loc)||!norm(c.name+' '+c.area).includes(query)?'':'<button data-c="'+i+'" '+(c.loc?'':'disabled')+'><b>'+h(c.name)+'</b><strong>'+money(c.value)+'</strong><small>'+h([c.area,c.visits?c.visits+(c.visits===1?' visita':' visitas'):'',!c.loc?'Sem posição confirmada':''].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>Sem resultados.</p>'
+ list.innerHTML=a.map((c,i)=>(filter&&filter!==c.loc)||!norm(c.name+' '+c.area+' '+c.id).includes(query)?'':'<button data-c="'+i+'" '+(c.loc?'':'disabled')+'><b>'+h(c.name)+'</b><strong>'+money(c.value)+'</strong><small>'+h([c.area,c.visits?c.visits+(c.visits===1?' visita':' visitas'):'',c.loc?'':failed?'CRM indisponível':c.reason||'A verificar coordenadas…'].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>Sem resultados.</p>'
  }
  input.oninput=()=>listing();list.onclick=e=>{const b=e.target.closest('button');if(b)focus(a[b.dataset.c])};
  listing();if(!a.length){info.textContent='Sem vendas neste distrito para os filtros atuais.';return}
@@ -17704,15 +17810,34 @@ async function district(name,sales,period={start:1,end:12,label:'Ano completo'})
  try{
  const crm=await window.dmStudioReadCRM();if(!live())return;countVisits(crm);
  const ix=new Map();
+ const canonical=v=>norm(v).replace(/\b(unipessoal|lda|ltda|limitada|sa|s a|sociedade por quotas|sociedade anonima)\b/g,' ').replace(/\s+/g,' ').trim();
+ const labelOf=r=>txt(r.name||r.cliente||r.nome);
+ const tax=r=>num(r.nif||r.contribuinte||r.NIF||r.vat);
+ const usable=k=>k&&!['n d','nd','sem cliente','consumidor final','desconhecido'].includes(k);
  for(const r of crm){
- const id=num(r.nif||r.contribuinte),label=norm(r.name||r.cliente||r.nome);
- for(const key of [id&&'n'+id,label&&'c'+label])if(key){if(!ix.has(key))ix.set(key,[]);ix.get(key).push(r)}
+  const id=tax(r),label=norm(labelOf(r)),brief=canonical(label);
+  for(const key of [id&&'n'+id,usable(label)&&'c'+label,usable(brief)&&'b'+brief])if(key){if(!ix.has(key))ix.set(key,[]);ix.get(key).push(r)}
  }
  for(const c of a){
- const exact=c.id&&ix.get('n'+c.id);
- const options=exact||(!['n d','sem cliente','consumidor final'].includes(norm(c.name))?ix.get('c'+norm(c.name))||[]:[]).filter(r=>!c.id||!num(r.nif||r.contribuinte));
- if(options.length!==1)continue;const r=options[0];
- c.point ||=coords(r);c.area ||=txt(r.localidade||r.cidade||r.city||r.zona||r.zone||r.concelho||r.extra_fields?.localidade)
+  const exact=c.id&&ix.get('n'+c.id),label=norm(c.name);
+  let options=exact||ix.get('c'+label)||ix.get('b'+canonical(label))||[];
+  if(!exact){
+   const safe=options.filter(r=>!c.id||!tax(r)||tax(r)===c.id);
+   if(!safe.length){c.reason=options.length?'NIF diferente na ficha do CRM':'Ficha não encontrada no CRM';continue}
+   options=safe;
+  }
+  function prefer(test){const hit=options.filter(test);if(hit.length)options=hit}
+  prefer(r=>norm(normDistrictName(r.district||r.distrito))===norm(normDistrictName(name)));
+  prefer(r=>norm(labelOf(r))===label);
+  if(!exact&&new Set(options.map(tax).filter(Boolean)).size>1){c.reason='Vários NIF para este nome';continue}
+  prefer(r=>r.active!==false);
+  if(options.length>1&&c.sellers.size===1)prefer(r=>c.sellers.has(norm(r.Vendedor||r.vendedor)));
+  const located=options.filter(r=>coords(r));
+  if(new Set(located.map(r=>coords(r).join(','))).size>1){c.reason='Coordenadas diferentes em várias fichas';continue}
+  const r=located[0]||options[0];
+  c.point=coords(r)||c.point;
+  c.area ||=txt(r.localidade||r.cidade||r.city||r.zona||r.zone||r.concelho||r.extra_fields?.localidade);
+  if(!c.point)c.reason='Ficha sem coordenadas válidas';
  }
  }catch{failed=true;visitMetric.textContent='Indisponível';note.textContent='CRM indisponível. Não foi possível confirmar as visitas.'}
  if(!live())return;
@@ -17915,5 +18040,35 @@ sync()
 #dmPortalNavDrawer #themeMenu .theme-choice.active{outline:2px solid var(--accent)}
 #dmPortalNavDrawer #themeMenu button:not(.theme-choice){font-size:11px;color:#223a54;background:#eff4fa;padding:7px;border-radius:7px;border:none;flex:auto}
 #dmPortalNavDrawer .dmProfileBox #logoutBtn svg{width:17px!important;height:17px!important;flex:0 0 17px!important}#dmPortalNavDrawer .dmProfileBox #logoutBtn{display:flex!important;align-items:center;gap:8px;color:#b51f33!important;border:0;border-top:1px solid #e1e6ed;border-radius:0;background:white!important;padding:12px 0 2px;width:100%;font-size:13px;box-shadow:none}
+</style><style>
+#dmAcAdminTools form.dmSeason{width:100%;max-width:min(970px,calc(100% - 8px));box-sizing:border-box;container-type:inline-size}
+.dmSeason .dm-v3-fields{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));align-items:center}
+#dmAcAdminTools .dmSeason label{font-size:13px;font-weight:650;text-transform:none;letter-spacing:normal;color:#264464;min-width:0;overflow-wrap:anywhere}
+#dmAcAdminTools .dmSeason input[type=checkbox],#dmAcAdminTools .dm-support-tools input[type=checkbox]{display:inline-block;width:17px;height:17px;vertical-align:middle;margin:0 6px 0 0}
+#dmAcAdminTools .dmSeason input[type=color]{height:38px;padding:4px}
+#dmAcAdminTools .dmSeason .dm-intro-gallery-editor>div{grid-template-columns:80px minmax(0,1fr) minmax(140px,200px);padding:14px;border:1px solid #d5e0ed;background:white;border-radius:12px;margin:10px 0}
+#dmAcAdminTools .dmSeason .dm-intro-gallery-editor img{width:100%;height:62px;object-fit:contain}
+#dmAcAdminTools .dmSeason .dm-intro-gallery-editor button:first-of-type{grid-column:1/3;grid-row:3;justify-self:start}
+#dmAcAdminTools .dmSeason .dm-intro-gallery-editor label:last-of-type{grid-column:1/3;grid-row:2}
+#dmAcAdminTools .dmSeason .dm-intro-gallery-editor button:last-child{grid-column:3;grid-row:3;background:#fff0f1;color:#a42338}
+#dmAcAdminTools .dmSeason input,#dmAcAdminTools .dmSeason select{min-width:0;max-width:100%;box-sizing:border-box}
+#dmAcAdminTools .dmSeason button,#dmAcAdminTools.dm-support-tools button,dialog.dm-entry-cinema button{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;height:auto;min-height:38px;line-height:1.35}
+#dmAcAdminTools .dmSeason [role=status]{overflow-wrap:anywhere;white-space:pre-line}
+@container(max-width:540px){#dmAcAdminTools .dmSeason .dm-intro-gallery-editor>div{display:flex;flex-direction:column;align-items:stretch}}
+dialog.dm-entry-cinema[open]{display:block!important;visibility:visible!important;max-height:92dvh;overflow:auto;box-sizing:border-box;color:#153458;background:white}
+dialog.dm-entry-cinema [hidden]{display:none!important}dialog.dm-entry-cinema h2{overflow-wrap:anywhere;font-size:19px}
+</style><style>
+.dm-intro-gallery img.dmWideIntro{width:min(650px,84vw);height:clamp(74px,17vh,165px)}
+.dmCampaign{position:fixed;z-index:2147483647;max-width:94vw;background:#fff;box-shadow:0 12px 50px #08182f55;border:1px solid #d5dfeb;border-radius:16px;padding:8px;box-sizing:border-box;left:50%;top:50%;transform:translate(-50%,-50%);width:fit-content}
+.dmCampaign[data-kind=banner]{width:min(1100px,94vw);top:auto;bottom:2vh;transform:translateX(-50%)}
+.dmCampaign img{display:block;width:auto;max-width:88vw;max-height:70dvh;object-fit:contain;border-radius:10px;margin:auto}
+.dmCampaign[data-kind=banner] img{width:100%;max-height:24dvh}
+.dmCampaign>div{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#23436a;margin-top:6px}
+.dmCampaign button{background:#163859;color:white;padding:7px 12px;border:0;border-radius:8px;cursor:pointer}
+.dmCampaign button[hidden]{display:none!important}
+#dmAcAdminTools .dmSeason .dm-intro-gallery-editor .dmPlacement{grid-row:4;grid-column:1/-1;width:100%;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-top:1px solid #d6e0eb;padding-top:12px}
+#dmAcAdminTools .dmSeason .dmPlacement fieldset{border:0;min-width:0;margin:0;padding:0;flex:1 1 220px}
+#dmAcAdminTools .dmSeason .dmPlacement legend{font-weight:700;color:#123052;margin-bottom:6px}
+#dmAcAdminTools .dmSeason .dmPlacement label{display:block;margin-bottom:6px}
 </style></body>
 </html>

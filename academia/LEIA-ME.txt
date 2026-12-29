@@ -1,0 +1,47 @@
+PORTAL DM | UMA VIAGEM INTERATIVA
+Domingos & Morgado — Conceção e desenvolvimento: Pedro Morgado
+Edição integral — 29 de dezembro de 2026
+
+EXTRAIR TODOS OS FICHEIROS para a mesma pasta antes de abrir.
+
+TRÊS FORMAS DE UTILIZAÇÃO
+1. Filme-Portal-DM-Narrado.mp4
+   Filme completo, com voz e música, abertura cinematográfica, transições,
+   mascote a orientar os principais controlos e créditos só visuais.
+2. Academia-Portal-DM.html
+   Academia com capítulos, vídeos, narração PT-PT, música, legendas,
+   pesquisa, favoritos, progresso e controlos independentes. Para ver
+   o filme sem voz mas com música, desliga a voz e mantém a música.
+3. Manual-Portal-DM-Interativo.html
+   Manual silencioso: pesquisa, regras, capítulos e vídeos sem narração
+   nem música. Para ouvir, abre a Academia.
+
+MAIS: Manual-Portal-DM-Ilustrado.pdf — 98 páginas com imagens, 72 temas,
+regras, índice clicável e os 129 guias completos do index.
+
+Mantém a pasta Recursos inteira junto dos ficheiros HTML; contém os dados, a capa e os áudios.
+O navegador recomendado é Chrome ou Microsoft Edge. A música original
+reproduz-se em ciclo após a abertura. Os créditos finais não têm voz.
+
+72 temas e 710 instruções de referência. Os módulos exclusivos
+da Assistência mantêm-se curtos; os que outros perfis podem utilizar
+quando autorizados são explicados com maior detalhe. A ficha de cliente
+inclui os nove menus, Geografia mostra a lista lateral e coordenadas,
+CRM explica os alertas e Estúdio DM inclui exercícios de inserir artigo
+e remover fundo branco com o editor de imagem. Segue a regra: Clientes
+primeiro; CRM depois. Não trabalhes bases diretamente no CRM como
+primeira operação.
+
+As imagens de formação baseiam-se no index fornecido em 29/12/2026.
+Os totais agregados nos ecrãs anteriores são reais da base de dados na
+data indicada. As novas reconstituições offline são esquemas dos
+controlos identificados no código, com exemplos fictícios e cenários
+originais do index. Não existe acesso ao Portal em produção nem
+gravação de alterações. Nenhuma ligação externa é necessária.
+
+Uso interno. Conceção e desenvolvimento: Pedro Morgado.
+Domingos & Morgado | ChatGPT · Supabase · GitHub · Skills.
+Mapa da abertura: Natural Earth (domínio público). Música original.
+Símbolos OpenAI, Supabase e GitHub: Simple Icons (marcas respetivas).
+Skills é representado por um ícone genérico de ferramentas.
+Mascote Domingos & Morgado fornecida pelo Pedro, adaptada para orientar.
